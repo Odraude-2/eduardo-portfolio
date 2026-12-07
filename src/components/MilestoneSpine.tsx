@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowUpRight, CheckCircle2, Palette } from 'lucide-react';
@@ -6,11 +6,23 @@ import {
   MILESTONES,
   UI_COPY,
   type Lang,
+  type PastelTone,
   type Perspective,
 } from '../data/site';
 import { FeaturedTech3D, SupportingTechBadge } from './TechLogo';
+import { HardwareModelCard } from './HardwareModelCard';
+import type { SceneChapter } from './AmbientTerrain3D';
 
 gsap.registerPlugin(ScrollTrigger);
+
+const MILESTONE_TO_CHAPTER: Record<string, SceneChapter> = {
+  'sysadmin-virtualization': 'sysadmin',
+  'core-networking-security': 'network',
+  'on-premise-ai-cluster': 'ai',
+  'clinical-interop-iot': 'iot',
+  'fullstack-production': 'fullstack',
+  'oss-homelab-maker': 'lab',
+};
 
 interface MilestoneSpineProps {
   lang: Lang;
@@ -18,6 +30,9 @@ interface MilestoneSpineProps {
   motionAmp: number;
   onOpenCase: (caseId: string) => void;
   onOpenMixer: () => void;
+  onActiveToneChange: (tone: PastelTone | null) => void;
+  onActiveChapterChange: (chapter: SceneChapter) => void;
+  onTriggerPulse: (tone: PastelTone) => void;
 }
 
 export const MilestoneSpine: React.FC<MilestoneSpineProps> = ({
@@ -26,9 +41,18 @@ export const MilestoneSpine: React.FC<MilestoneSpineProps> = ({
   motionAmp,
   onOpenCase,
   onOpenMixer,
+  onActiveToneChange,
+  onActiveChapterChange,
+  onTriggerPulse,
 }) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const activeRailRef = useRef<HTMLDivElement | null>(null);
+  const [pulsedIds, setPulsedIds] = useState<Record<string, number>>({});
+
+  const fireNodePulse = (id: string, tone: PastelTone) => {
+    setPulsedIds((prev) => ({ ...prev, [id]: (prev[id] ?? 0) + 1 }));
+    onTriggerPulse(tone);
+  };
 
   useEffect(() => {
     const container = containerRef.current;
@@ -56,10 +80,12 @@ export const MilestoneSpine: React.FC<MilestoneSpineProps> = ({
 
       if (reduced) return;
 
-      // 2. Alternating Left / Right milestone birth choreography + selective 3D emblem turns
+      // 2. Alternating Left / Right entrances + Spine Node Ripple + 3D Scroll Rotation Feed
       const rows = gsap.utils.toArray<HTMLElement>('.milestone-row');
       rows.forEach((row) => {
         const side = row.dataset.side === 'right' ? 'right' : 'left';
+        const rowId = row.dataset.milestoneId || '';
+        const rowTone = (row.dataset.tone as PastelTone) || 'sky';
         const card = row.querySelector<HTMLElement>('.milestone-card');
         const cluster = row.querySelector<HTMLElement>('.milestone-logos');
         const dot = row.querySelector<HTMLElement>('.milestone-node-dot');
@@ -102,64 +128,77 @@ export const MilestoneSpine: React.FC<MilestoneSpineProps> = ({
         }
 
         if (dot) {
-          gsap.fromTo(
-            dot,
-            { scale: 0.65, opacity: 0.45 },
-            {
-              scale: 1.14,
-              opacity: 1,
-              duration: 0.45,
-              ease: 'back.out(2)',
-              scrollTrigger: {
-                trigger: row,
-                start: 'top 66%',
-                toggleActions: 'play none none reverse',
-              },
-            }
-          );
+          const mappedChapter = MILESTONE_TO_CHAPTER[rowId] ?? 'sysadmin';
+          ScrollTrigger.create({
+            trigger: row,
+            start: 'top 62%',
+            end: 'bottom 42%',
+            onEnter: () => {
+              gsap.to(dot, { scale: 1.18, opacity: 1, duration: 0.42, ease: 'back.out(2)' });
+              if (rowId) fireNodePulse(rowId, rowTone);
+              onActiveToneChange(rowTone);
+              onActiveChapterChange(mappedChapter);
+            },
+            onEnterBack: () => {
+              onActiveToneChange(rowTone);
+              onActiveChapterChange(mappedChapter);
+            },
+            onLeaveBack: () => {
+              gsap.to(dot, { scale: 0.75, opacity: 0.55, duration: 0.3, ease: 'power2.out' });
+            },
+          });
         }
 
-        // 3. ONLY the 1–2 featured 3D plaques rotate sculpturally in 3D perspective on scroll!
+        // 3. Drive scroll rotation angles cleanly via dataset so they compose seamlessly
+        //    with BOTH WebGL ExtrudeGeometry AND pointer drag/click spin inertia!
         const amp = Math.max(0.45, motionAmp);
-        row.querySelectorAll<HTMLElement>('.scroll-rot-3d').forEach((emblemEl, idx) => {
+        const emblems = row.querySelectorAll<HTMLElement>('.scroll-rot-3d');
+        emblems.forEach((emblemEl, idx) => {
           const dir = emblemEl.dataset.rot3d === '-1' ? -1 : 1;
-          const yawStart = -dir * Math.round(32 * amp);
-          const yawEnd = dir * Math.round(44 * amp);
+          const yawStart = -dir * 34 * amp;
+          const yawEnd = dir * 48 * amp;
           const pitchStart = idx % 2 === 0 ? 14 : -10;
           const pitchEnd = idx % 2 === 0 ? -12 : 14;
+          const rollStart = -dir * 4;
+          const rollEnd = dir * 5;
 
-          gsap.fromTo(
-            emblemEl,
-            {
-              rotateY: yawStart,
-              rotateX: pitchStart,
-              rotateZ: -dir * 4,
-              y: 10,
+          ScrollTrigger.create({
+            trigger: row,
+            start: 'top bottom',
+            end: 'bottom top',
+            scrub: true,
+            onUpdate: (self) => {
+              const p = self.progress;
+              emblemEl.dataset.scrollRy = (yawStart + (yawEnd - yawStart) * p).toFixed(2);
+              emblemEl.dataset.scrollRx = (pitchStart + (pitchEnd - pitchStart) * p).toFixed(2);
+              emblemEl.dataset.scrollRz = (rollStart + (rollEnd - rollStart) * p).toFixed(2);
             },
-            {
-              rotateY: yawEnd,
-              rotateX: pitchEnd,
-              rotateZ: dir * 5,
-              y: -10,
-              ease: 'none',
-              scrollTrigger: {
-                trigger: row,
-                start: 'top bottom',
-                end: 'bottom top',
-                scrub: 0.6,
-              },
-            }
-          );
+          });
         });
+
+        // 4. Gently orbit the real Blender .glb hardware model as you scroll past its milestone
+        const modelEl = row.querySelector<HTMLElement>('.scroll-model-3d');
+        if (modelEl) {
+          ScrollTrigger.create({
+            trigger: row,
+            start: 'top bottom',
+            end: 'bottom top',
+            scrub: true,
+            onUpdate: (self) => {
+              const deg = (-22 + 44 * self.progress) * amp;
+              modelEl.dataset.scrollModelRy = deg.toFixed(2);
+            },
+          });
+        }
       });
     }, container);
 
     return () => ctx.revert();
-  }, [motionAmp]);
+  }, [motionAmp, onActiveToneChange, onActiveChapterChange, onTriggerPulse]);
 
   return (
     <div ref={containerRef} className="relative py-4">
-      {/* Continuous Vertical Milestone Spine (left rail on mobile, center spine on lg+) */}
+      {/* Continuous Vertical Milestone Spine */}
       <div
         aria-hidden="true"
         className="absolute top-0 bottom-0 left-5 lg:left-1/2 lg:-translate-x-1/2 w-[2px]"
@@ -180,18 +219,22 @@ export const MilestoneSpine: React.FC<MilestoneSpineProps> = ({
       />
 
       {/* Alternating Left / Right Milestones */}
-      <div className="space-y-16 lg:space-y-22">
+      <div className="space-y-16 lg:space-y-24">
         {MILESTONES.map((item, idx) => {
           const isRight = item.side === 'right';
           const emphasized =
             perspective === 'overview' || item.perspective.includes(perspective);
+          const pulseKey = pulsedIds[item.id] ?? 0;
 
           const cardBlock = (
             <article
+              onMouseEnter={() => onActiveToneChange(item.tone)}
+              onMouseLeave={() => onActiveToneChange(null)}
               className="milestone-card card-interactive rounded-2xl border p-6 sm:p-7 space-y-4"
               style={{
                 backgroundColor: 'var(--surface-elevated)',
                 borderColor: emphasized ? 'var(--border-strong)' : 'var(--border-hairline)',
+                boxShadow: '0 14px 36px rgba(14, 17, 24, 0.06)',
                 opacity: emphasized ? 1 : 0.48,
                 transition: 'opacity 260ms var(--ease-snap), border-color 240ms var(--ease-snap), transform 280ms var(--ease-snap)',
               }}
@@ -296,6 +339,8 @@ export const MilestoneSpine: React.FC<MilestoneSpineProps> = ({
 
           const logoStage = (
             <div
+              onMouseEnter={() => onActiveToneChange(item.tone)}
+              onMouseLeave={() => onActiveToneChange(null)}
               className={`milestone-logos flex flex-col justify-center ${
                 isRight ? 'lg:items-end' : 'lg:items-start'
               }`}
@@ -305,29 +350,40 @@ export const MilestoneSpine: React.FC<MilestoneSpineProps> = ({
               }}
             >
               <div
-                className="rounded-2xl border p-6 sm:p-8 w-full max-w-[440px] space-y-7"
+                className="rounded-2xl border p-5 sm:p-6 w-full max-w-[440px] space-y-5"
                 style={{
-                  backgroundColor: 'color-mix(in srgb, var(--surface-elevated) 82%, transparent)',
+                  backgroundColor: 'color-mix(in srgb, var(--surface-elevated) 88%, transparent)',
                   borderColor: 'var(--border-hairline)',
-                  backdropFilter: 'blur(6px)',
+                  backdropFilter: 'blur(8px)',
+                  boxShadow: '0 14px 34px rgba(14, 17, 24, 0.06)',
                 }}
               >
-                {/* 1–2 Featured True 3D Extruded Emblems (ONLY these rotate in 3D on scroll!) */}
+                {/* Real Industrial-Design Blender 5.3 Draco .glb Hardware Model (Interactive 360°!) */}
+                {item.hardwareModel && (
+                  <HardwareModelCard
+                    modelId={item.hardwareModel}
+                    lang={lang}
+                    onInteract={(t) => fireNodePulse(item.id, t)}
+                  />
+                )}
+
+                {/* 2 Featured True 3D Sculptural Emblems (Drag 360° or click to spin!) */}
                 <div className="flex items-center justify-center gap-8 sm:gap-10 pt-2">
                   {item.featuredBrands.map((brand, bIdx) => (
                     <FeaturedTech3D
                       key={brand}
                       brand={brand}
                       tone={item.tone}
-                      size="lg"
+                      size={item.hardwareModel ? 'md' : 'lg'}
                       rotateDir={(bIdx + idx) % 2 === 0 ? 1 : -1}
+                      onInteract={(t) => fireNodePulse(item.id, t)}
                     />
                   ))}
                 </div>
 
                 {/* Calm, Static Supporting Technologies */}
                 <div
-                  className="pt-5 border-t flex flex-wrap items-center justify-center gap-2"
+                  className="pt-4 border-t flex flex-wrap items-center justify-center gap-2"
                   style={{ borderColor: 'var(--border-hairline)' }}
                 >
                   {item.supportingBrands.map((brand) => (
@@ -342,9 +398,24 @@ export const MilestoneSpine: React.FC<MilestoneSpineProps> = ({
             <div
               key={item.id}
               id={`milestone-${item.id}`}
+              data-milestone-id={item.id}
+              data-tone={item.tone}
               data-side={item.side}
               className="milestone-row relative pl-12 lg:pl-0 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 items-center"
             >
+              {/* Expanding pastel pulse ring on spine activation */}
+              {pulseKey > 0 && (
+                <span
+                  key={`${item.id}-pulse-${pulseKey}`}
+                  aria-hidden="true"
+                  className="milestone-pulse-ring absolute left-5 top-8 lg:top-1/2 lg:left-1/2 z-0 w-7 h-7 rounded-full border-2 pointer-events-none"
+                  style={{
+                    borderColor: `var(--pastel-${item.tone}-ink)`,
+                    backgroundColor: `var(--pastel-${item.tone})`,
+                  }}
+                />
+              )}
+
               {/* Anchor Junction Node on the Spine */}
               <div
                 aria-hidden="true"

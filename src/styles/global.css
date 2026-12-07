@@ -241,6 +241,21 @@ a {
   }
 }
 
+@keyframes milestone-ripple {
+  0% {
+    transform: translate(-50%, -50%) scale(0.9);
+    opacity: 0.72;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(2.8);
+    opacity: 0;
+  }
+}
+
+.milestone-pulse-ring {
+  animation: milestone-ripple 1.25s var(--ease-snap) forwards;
+}
+
 /* Print view hidden on screen */
 .print-only-cv {
   display: none;

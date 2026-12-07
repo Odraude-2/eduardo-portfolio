@@ -130,12 +130,12 @@ export const CaseDrawer: React.FC<CaseDrawerProps> = ({ study, lang, onClose }) 
           </button>
         </div>
 
-        {/* Interactive Diagram */}
+        {/* Accurate Multi-Lane Architectural Schematic */}
         <TextbookDiagram
           figureCode={study.figureCode}
           caption={study.diagramCaption[lang]}
           hoverHint={UI_COPY.projects.hoverHint[lang]}
-          nodes={study.nodes}
+          tracks={study.tracks}
           lang={lang}
         />
 

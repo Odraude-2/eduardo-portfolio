@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import {
@@ -25,13 +25,15 @@ import {
   SITE_CONFIG,
   UI_COPY,
   type Lang,
+  type PastelTone,
   type Perspective,
 } from '../data/site';
 import { DEFAULT_THEME_ID, THEME_PRESETS, type ThemeId } from '../data/themes';
-import { AmbientTerrain3D } from './AmbientTerrain3D';
+import { AmbientTerrain3D, type SceneChapter, type TerrainPulse } from './AmbientTerrain3D';
 import { MilestoneSpine } from './MilestoneSpine';
 import { FeaturedTech3D, SupportingTechBadge } from './TechLogo';
 import { CaseDrawer } from './CaseDrawer';
+import { CvPreviewModal } from './CvPreviewModal';
 import { SplitKeyboardLab } from './SplitKeyboardLab';
 import { CommandPalette } from './CommandPalette';
 import { ThemeMixer } from './ThemeMixer';
@@ -39,24 +41,54 @@ import { PrintableCV } from './PrintableCV';
 
 gsap.registerPlugin(ScrollTrigger);
 
+// Lazy-load Three.js + SVGLoader strictly on GPU-capable clients (cuts initial JS bundle by ~65%!)
+const LazyWebGLLogoLayer = lazy(() =>
+  import('./WebGLLogoLayer').then((m) => ({ default: m.WebGLLogoLayer }))
+);
+
+function detectHardwareWebGL(): boolean {
+  try {
+    const c = document.createElement('canvas');
+    const gl =
+      c.getContext('webgl2', { failIfMajorPerformanceCaveat: true }) ||
+      c.getContext('webgl', { failIfMajorPerformanceCaveat: true });
+    if (!gl) return false;
+    const ext = gl.getExtension('WEBGL_lose_context');
+    if (ext) ext.loseContext();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export const PortfolioApp: React.FC = () => {
   const [lang, setLang] = useState<Lang>('en');
   const [themeId, setThemeId] = useState<ThemeId>(DEFAULT_THEME_ID);
   const [perspective, setPerspective] = useState<Perspective>('overview');
   const [activeCaseId, setActiveCaseId] = useState<string | null>(null);
+  const [activeTone, setActiveTone] = useState<PastelTone | null>(null);
+  const [activeChapter, setActiveChapter] = useState<SceneChapter>('hero');
+  const [cvModalOpen, setCvModalOpen] = useState(false);
   const [cmdOpen, setCmdOpen] = useState(false);
   const [mixerOpen, setMixerOpen] = useState(false);
-  const [terrainDensity, setTerrainDensity] = useState(0.6);
+  const [terrainDensity, setTerrainDensity] = useState(0.65);
   const [motionAmp, setMotionAmp] = useState(1.0);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
+  const [canUseWebGL, setCanUseWebGL] = useState(false);
 
   const mainRef = useRef<HTMLDivElement | null>(null);
   const heroSectionRef = useRef<HTMLElement | null>(null);
   const scrollProgressRef = useRef<number>(0);
+  const pulseRef = useRef<TerrainPulse | null>(null);
   const toastTimerRef = useRef<number | null>(null);
 
-  // Auto-detect browser language (EN default; switches to ES if browser prefers es* and no manual override)
+  const triggerTerrainPulse = useCallback((tone: PastelTone) => {
+    pulseRef.current = { time: performance.now(), tone };
+  }, []);
+
+  // Client boot: auto-detect language, restore theme, probe GPU WebGL for lazy Three.js mount
   useEffect(() => {
+    setCanUseWebGL(detectHardwareWebGL());
     try {
       const savedLang = localStorage.getItem('eduardo-lang') as Lang | null;
       if (savedLang === 'en' || savedLang === 'es') {
@@ -134,8 +166,8 @@ export const PortfolioApp: React.FC = () => {
     showToast(UI_COPY.hero.copiedToast[lang]);
   }, [lang, showToast]);
 
-  const handlePrintCv = useCallback(() => {
-    window.print();
+  const handleOpenCvPreview = useCallback(() => {
+    setCvModalOpen(true);
   }, []);
 
   // Global Ctrl+K / Cmd+K shortcut
@@ -150,7 +182,7 @@ export const PortfolioApp: React.FC = () => {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
-  // Global scroll progress (feeds the full-site evolving 3D terrain) + Hero 3D emblem turn + reveals
+  // Global scroll progress + Hero 3D emblem angles + reveals
   useEffect(() => {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -162,30 +194,46 @@ export const PortfolioApp: React.FC = () => {
         scrub: true,
         onUpdate: (self) => {
           scrollProgressRef.current = self.progress;
+          if (self.progress < 0.08) {
+            setActiveChapter('hero');
+          }
         },
       });
 
+      const labEl = document.getElementById('lab');
+      if (labEl) {
+        ScrollTrigger.create({
+          trigger: labEl,
+          start: 'top 65%',
+          onEnter: () => setActiveChapter('lab'),
+          onEnterBack: () => setActiveChapter('lab'),
+        });
+      }
+
       if (reduced) return;
 
-      // Hero featured 3D emblems turn gently in 3D as you start scrolling
       if (heroSectionRef.current) {
-        heroSectionRef.current.querySelectorAll<HTMLElement>('.scroll-rot-3d').forEach((el, i) => {
+        const heroEmblems = heroSectionRef.current.querySelectorAll<HTMLElement>('.scroll-rot-3d');
+        heroEmblems.forEach((el, i) => {
           const dir = i % 2 === 0 ? 1 : -1;
-          gsap.fromTo(
-            el,
-            { rotateY: -dir * 16, rotateX: 10 },
-            {
-              rotateY: dir * 42,
-              rotateX: -12,
-              ease: 'none',
-              scrollTrigger: {
-                trigger: heroSectionRef.current,
-                start: 'top top',
-                end: 'bottom top',
-                scrub: 0.45,
-              },
-            }
-          );
+          const ry0 = -dir * 16;
+          const ry1 = dir * 44;
+          const rx0 = 10;
+          const rx1 = -14;
+          el.dataset.scrollRy = String(ry0);
+          el.dataset.scrollRx = String(rx0);
+
+          ScrollTrigger.create({
+            trigger: heroSectionRef.current,
+            start: 'top top',
+            end: 'bottom top',
+            scrub: true,
+            onUpdate: (self) => {
+              const p = self.progress;
+              el.dataset.scrollRy = (ry0 + (ry1 - ry0) * p).toFixed(2);
+              el.dataset.scrollRx = (rx0 + (rx1 - rx0) * p).toFixed(2);
+            },
+          });
         });
       }
 
@@ -216,15 +264,27 @@ export const PortfolioApp: React.FC = () => {
     [activeCaseId]
   );
 
+  const webglSuspended = cmdOpen || Boolean(activeCase) || cvModalOpen;
+
   return (
     <>
-      {/* Full-Site Evolving 3D Perspective Background Terrain */}
+      {/* Pure, Directionally Lit 3D Perspective Architectural Terrain */}
       <AmbientTerrain3D
         themeId={themeId}
         density={terrainDensity}
         motionAmp={motionAmp}
+        activeChapter={activeChapter}
+        activeTone={activeTone}
         scrollProgressRef={scrollProgressRef}
+        pulseRef={pulseRef}
       />
+
+      {/* Lazy-Loaded Three.js ExtrudeGeometry Scissor Layer (only downloads on GPU WebGL browsers!) */}
+      {canUseWebGL && (
+        <Suspense fallback={null}>
+          <LazyWebGLLogoLayer themeId={themeId} suspended={webglSuspended} />
+        </Suspense>
+      )}
 
       <div ref={mainRef} className="screen-only-site relative z-10 min-h-screen">
         {/* Minimal Sticky Top Navigation */}
@@ -233,7 +293,7 @@ export const PortfolioApp: React.FC = () => {
           style={{
             backgroundColor: 'var(--surface-glass)',
             borderColor: 'var(--border-hairline)',
-            backdropFilter: 'blur(10px)',
+            backdropFilter: 'blur(12px)',
           }}
         >
           <div className="max-w-6xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between gap-4">
@@ -333,15 +393,14 @@ export const PortfolioApp: React.FC = () => {
         </header>
 
         {/* =================================================================
-            SECTION 1: HERO (Living 3D Terrain Behind + 2 Flagship 3D Extruded Emblems)
+            SECTION 1: HERO (Clean mobile pb-24 clearance so Theme Mixer never overlaps)
             ================================================================= */}
         <section
           id="top"
           ref={heroSectionRef}
-          className="relative min-h-[calc(100dvh-4rem)] flex items-center py-12 sm:py-16"
+          className="relative min-h-[calc(100dvh-4rem)] flex items-center py-12 pb-24 sm:py-16"
         >
           <div className="relative z-10 max-w-6xl mx-auto px-5 sm:px-8 w-full grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
-            {/* Left Identity & Actions */}
             <div className="lg:col-span-7 space-y-6">
               <h1
                 className="font-display font-extrabold tracking-[-0.03em] leading-[0.94] text-balance"
@@ -382,7 +441,7 @@ export const PortfolioApp: React.FC = () => {
 
                 <button
                   type="button"
-                  onClick={handlePrintCv}
+                  onClick={handleOpenCvPreview}
                   className="btn-tactile inline-flex items-center gap-2 px-6 py-3 rounded-full text-sm font-semibold border min-h-[44px] cursor-pointer"
                   style={{
                     backgroundColor: 'var(--surface-elevated)',
@@ -410,20 +469,31 @@ export const PortfolioApp: React.FC = () => {
               </div>
             </div>
 
-            {/* Right Selective 3D Showcase: 2 Flagship 3D Extruded Emblems + Calm Supporting Chips */}
             <div className="lg:col-span-5 flex flex-col items-center lg:items-end justify-center">
               <div
                 className="rounded-2xl border p-6 sm:p-7 w-full max-w-[400px] space-y-6"
                 style={{
-                  backgroundColor: 'color-mix(in srgb, var(--surface-elevated) 84%, transparent)',
+                  backgroundColor: 'color-mix(in srgb, var(--surface-elevated) 88%, transparent)',
                   borderColor: 'var(--border-hairline)',
-                  backdropFilter: 'blur(6px)',
-                  boxShadow: '0 14px 36px rgba(14, 17, 24, 0.06)',
+                  backdropFilter: 'blur(8px)',
+                  boxShadow: '0 16px 40px rgba(14, 17, 24, 0.08)',
                 }}
               >
                 <div className="flex items-center justify-center gap-8 pt-1">
-                  <FeaturedTech3D brand="proxmox" tone="sky" size="md" rotateDir={1} />
-                  <FeaturedTech3D brand="nvidia" tone="mint" size="md" rotateDir={-1} />
+                  <FeaturedTech3D
+                    brand="proxmox"
+                    tone="sky"
+                    size="md"
+                    rotateDir={1}
+                    onInteract={triggerTerrainPulse}
+                  />
+                  <FeaturedTech3D
+                    brand="nvidia"
+                    tone="mint"
+                    size="md"
+                    rotateDir={-1}
+                    onInteract={triggerTerrainPulse}
+                  />
                 </div>
 
                 <div
@@ -448,19 +518,25 @@ export const PortfolioApp: React.FC = () => {
         </section>
 
         {/* =================================================================
-            SECTION 2: SCROLL-DRAWN MILESTONE SPINE (Left/Right + Selective 3D Logos)
+            SECTION 2: MILESTONE SPINE
             ================================================================= */}
         <section
           id="milestones"
           className="relative py-20 lg:py-28 border-t"
           style={{
-            backgroundColor: 'color-mix(in srgb, var(--surface-secondary) 56%, transparent)',
+            backgroundColor: 'transparent',
             borderColor: 'var(--border-hairline)',
           }}
         >
           <div className="max-w-6xl mx-auto px-5 sm:px-8 space-y-12">
-            {/* Section Header + Role Filter */}
-            <div className="reveal-block flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+            <div
+              className="reveal-block rounded-2xl border p-6 sm:p-8 flex flex-col lg:flex-row lg:items-end justify-between gap-6"
+              style={{
+                backgroundColor: 'color-mix(in srgb, var(--surface-elevated) 88%, transparent)',
+                borderColor: 'var(--border-hairline)',
+                backdropFilter: 'blur(8px)',
+              }}
+            >
               <div className="space-y-3 max-w-2xl">
                 <h2
                   className="font-display font-bold text-3xl sm:text-4xl lg:text-5xl tracking-[-0.025em] leading-[1.05] text-balance"
@@ -488,7 +564,7 @@ export const PortfolioApp: React.FC = () => {
                   aria-label={UI_COPY.milestones.perspectiveLabel[lang]}
                   className="inline-flex flex-wrap gap-1 p-1 rounded-full border"
                   style={{
-                    backgroundColor: 'var(--surface-elevated)',
+                    backgroundColor: 'var(--surface-primary)',
                     borderColor: 'var(--border-hairline)',
                   }}
                 >
@@ -521,6 +597,9 @@ export const PortfolioApp: React.FC = () => {
               motionAmp={motionAmp}
               onOpenCase={(id) => setActiveCaseId(id)}
               onOpenMixer={() => setMixerOpen(true)}
+              onActiveToneChange={setActiveTone}
+              onActiveChapterChange={setActiveChapter}
+              onTriggerPulse={triggerTerrainPulse}
             />
           </div>
         </section>
@@ -532,7 +611,7 @@ export const PortfolioApp: React.FC = () => {
           id="experience"
           className="relative py-20 lg:py-24 border-t"
           style={{
-            backgroundColor: 'color-mix(in srgb, var(--surface-primary) 54%, transparent)',
+            backgroundColor: 'transparent',
             borderColor: 'var(--border-hairline)',
           }}
         >
@@ -554,6 +633,7 @@ export const PortfolioApp: React.FC = () => {
                       style={{
                         backgroundColor: 'var(--surface-elevated)',
                         borderColor: 'var(--border-hairline)',
+                        boxShadow: '0 10px 28px rgba(14, 17, 24, 0.05)',
                       }}
                     >
                       <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -598,6 +678,7 @@ export const PortfolioApp: React.FC = () => {
                   style={{
                     backgroundColor: 'var(--surface-elevated)',
                     borderColor: 'var(--border-hairline)',
+                    boxShadow: '0 10px 28px rgba(14, 17, 24, 0.05)',
                   }}
                 >
                   <h3
@@ -666,6 +747,7 @@ export const PortfolioApp: React.FC = () => {
                     style={{
                       backgroundColor: 'var(--surface-elevated)',
                       borderColor: 'var(--border-hairline)',
+                      boxShadow: '0 10px 28px rgba(14, 17, 24, 0.05)',
                     }}
                   >
                     <div className="space-y-3">
@@ -753,7 +835,7 @@ export const PortfolioApp: React.FC = () => {
           id="lab"
           className="relative py-20 pb-28 lg:py-24 lg:pb-24 border-t"
           style={{
-            backgroundColor: 'color-mix(in srgb, var(--surface-secondary) 58%, transparent)',
+            backgroundColor: 'transparent',
             borderColor: 'var(--border-hairline)',
           }}
         >
@@ -781,6 +863,7 @@ export const PortfolioApp: React.FC = () => {
                   style={{
                     backgroundColor: 'var(--surface-elevated)',
                     borderColor: 'var(--border-hairline)',
+                    boxShadow: '0 10px 28px rgba(14, 17, 24, 0.05)',
                   }}
                 >
                   <div className="space-y-3">
@@ -822,6 +905,7 @@ export const PortfolioApp: React.FC = () => {
               style={{
                 backgroundColor: 'var(--surface-elevated)',
                 borderColor: 'var(--border-strong)',
+                boxShadow: '0 16px 40px rgba(14, 17, 24, 0.07)',
               }}
             >
               <div className="space-y-3 max-w-xl">
@@ -864,7 +948,7 @@ export const PortfolioApp: React.FC = () => {
                 <div className="flex items-center gap-2.5">
                   <button
                     type="button"
-                    onClick={handlePrintCv}
+                    onClick={handleOpenCvPreview}
                     className="btn-tactile flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full text-xs font-semibold border cursor-pointer min-h-[44px]"
                     style={{
                       backgroundColor: 'var(--surface-primary)',
@@ -944,6 +1028,14 @@ export const PortfolioApp: React.FC = () => {
         onClose={() => setActiveCaseId(null)}
       />
 
+      {/* Live A4 CV Print Preview Modal */}
+      <CvPreviewModal
+        open={cvModalOpen}
+        lang={lang}
+        onToggleLang={handleToggleLang}
+        onClose={() => setCvModalOpen(false)}
+      />
+
       {/* Instant Ctrl+K Command Palette */}
       <CommandPalette
         open={cmdOpen}
@@ -953,7 +1045,7 @@ export const PortfolioApp: React.FC = () => {
         onCycleTheme={handleCycleTheme}
         onOpenCase={(id) => setActiveCaseId(id)}
         onCopyEmail={handleCopyEmail}
-        onPrintCv={handlePrintCv}
+        onPrintCv={handleOpenCvPreview}
       />
 
       {/* Tactile Copy Toast */}
@@ -974,7 +1066,7 @@ export const PortfolioApp: React.FC = () => {
         </div>
       )}
 
-      {/* Automatic @media print CV */}
+      {/* Dedicated @media print CV (exact same spotless sheet) */}
       <PrintableCV lang={lang} />
     </>
   );

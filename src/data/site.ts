@@ -1,4 +1,5 @@
 import type { TechBrandId } from '../components/TechLogo';
+import type { HardwareModelId } from '../lib/glbModels';
 
 export type Lang = 'en' | 'es';
 export type Perspective = 'overview' | 'infra' | 'ai-dev';
@@ -17,6 +18,14 @@ export interface SimpleDiagramNode {
   note: Bilingual;
 }
 
+export interface DiagramTrack {
+  id: string;
+  label: Bilingual;
+  isolationNote?: Bilingual;
+  bidirectional?: boolean;
+  nodes: SimpleDiagramNode[];
+}
+
 export interface MilestoneItem {
   id: string;
   side: 'left' | 'right';
@@ -29,6 +38,7 @@ export interface MilestoneItem {
   specs: Bilingual<string[]>;
   featuredBrands: TechBrandId[];
   supportingBrands: TechBrandId[];
+  hardwareModel?: HardwareModelId;
   stackTags: string[];
   caseStudyId?: string;
   opensThemeMixer?: boolean;
@@ -43,7 +53,7 @@ export interface CaseStudy {
   summary: Bilingual;
   tags: string[];
   diagramCaption: Bilingual;
-  nodes: SimpleDiagramNode[];
+  tracks: DiagramTrack[];
   drawer: {
     context: Bilingual;
     architecture: Bilingual;
@@ -119,8 +129,8 @@ export const UI_COPY = {
     copyEmail: { en: 'Copy Email', es: 'Copiar Correo' },
     copiedToast: { en: 'Email copied to clipboard', es: 'Correo copiado al portapapeles' },
     orbitHint: {
-      en: 'Hover to tilt in 3D · Scroll to shift the landscape',
-      es: 'Pasa el cursor para inclinar en 3D · Baja para transformar el fondo',
+      en: 'Drag or click 3D emblems to spin · Scroll to fly the 3D terrain',
+      es: 'Arrastra o haz clic en los logos 3D · Baja para recorrer el terreno 3D',
     },
   },
   milestones: {
@@ -278,6 +288,7 @@ export const MILESTONES: MilestoneItem[] = [
     },
     featuredBrands: ['proxmox', 'vmware'],
     supportingBrands: ['linux', 'debian', 'arch', 'nixos'],
+    hardwareModel: 'server-rack',
     stackTags: ['Proxmox VE / PBS / PDM', 'VMware ESXi', 'Windows Server / AD', 'Debian / Ubuntu / Arch', 'Docker / Podman', 'SLA & Leadership'],
   },
   {
@@ -309,6 +320,7 @@ export const MILESTONES: MilestoneItem[] = [
     },
     featuredBrands: ['cisco', 'opnsense'],
     supportingBrands: ['mikrotik', 'wireguard', 'tailscale', 'cloudflare'],
+    hardwareModel: 'network-switch',
     stackTags: ['Cisco Switching', 'MikroTik Routing', 'VLAN Segmentation', 'WatchGuard & OPNsense', 'WireGuard / Tailscale', 'Cloudflare Tunnels'],
   },
   {
@@ -340,6 +352,7 @@ export const MILESTONES: MilestoneItem[] = [
     },
     featuredBrands: ['nvidia', 'docker'],
     supportingBrands: ['kubernetes', 'python'],
+    hardwareModel: 'dgx-cluster',
     stackTags: ['6× NVIDIA DGX Spark', '100GbE QSFP28', 'vLLM', 'llama.cpp RPC', 'Speculative Decoding', 'Bifrost Proxy'],
     caseStudyId: 'dgx-cluster',
   },
@@ -348,31 +361,31 @@ export const MILESTONES: MilestoneItem[] = [
     side: 'right',
     tone: 'butter',
     perspective: ['infra', 'ai-dev'],
-    tag: { en: 'Clinical Interoperability & Facility IoT', es: 'Interoperabilidad Clínica e IoT' },
-    periodOrScope: { en: 'HL7 · RIS/PACS · MQTT / Modbus', es: 'HL7 · RIS/PACS · MQTT / Modbus' },
+    tag: { en: 'Clinical HL7 · Building BMS · Observability', es: 'HL7 Clínico · BMS IoT · Observabilidad' },
+    periodOrScope: { en: 'Isolated Planes · SNMP / Telegraf', es: 'Planos Aislados · SNMP / Telegraf' },
     title: {
-      en: 'Mirth Connect HL7 Bridges, Smart Hospital Telemetry & QA',
-      es: 'Canales HL7 en Mirth Connect, Automatización Eléctrica y QA',
+      en: 'RIS/PACS HL7 Interoperability, Building IoT & Cross-Stack Monitoring',
+      es: 'Integración RIS/PACS (HL7), Automatización BMS y Monitoreo Unificado',
     },
     summary: {
-      en: 'Bridging hospital information systems with diagnostic imaging while automating facility lighting, power monitoring, and observability dashboards.',
-      es: 'Integración de mensajería clínica con sistemas de imagenología junto a automatización de iluminación, medición eléctrica hospitalaria y monitoreo continuo.',
+      en: 'Three strictly separated hospital engineering initiatives: clinical HL7 messaging for RIS/PACS, dedicated building IoT (lighting, HVAC & power), and unified read-only monitoring via SNMP, APIs, and Telegraf.',
+      es: 'Tres frentes hospitalarios estrictamente separados: mensajería clínica HL7 para RIS/PACS, automatización edilicia independiente (luces, aires y energía) y monitoreo unificado vía SNMP, APIs y Telegraf.',
     },
     specs: {
       en: [
-        'Built and maintained HL7 integration channels in Mirth Connect orchestrating reliable exchanges between clinical platforms and RIS/PACS.',
-        'Deployed MQTT & Modbus facility automation with Tasmota-flashed Sonoff devices to schedule lighting and monitor live electrical load.',
-        'Instrumented infrastructure visibility with Prometheus & Grafana and protected web workflows using Cypress E2E testing.',
+        'Clinical Integration (Isolated Medical Plane): Mirth Connect HL7 channels bridging hospital systems with RIS/PACS imaging workflows—completely segregated from facility IoT.',
+        'Building Automation / BMS (Dedicated IoT VLAN): Lighting schedules, HVAC/AC control, and electrical power telemetry built on Sonoff/Tasmota, MQTT, and Modbus.',
+        'Cross-Infrastructure Observability: Telegraf agents, SNMP switch/server polling, and API collectors feeding Prometheus & Grafana for unified visibility across every layer.',
       ],
       es: [
-        'Desarrollo y mantenimiento de canales HL7 en Mirth Connect conectando flujos clínicos con RIS/PACS.',
-        'Automatización hospitalaria sobre MQTT y Modbus con nodos Sonoff/Tasmota para control de iluminación y telemetría de consumo eléctrico.',
-        'Observabilidad en tiempo real con Prometheus y Grafana, complementada con pruebas automatizadas E2E en Cypress.',
+        'Integración Clínica (Plano Médico Aislado): Canales HL7 en Mirth Connect conectando sistemas hospitalarios con RIS/PACS, totalmente segregados del IoT edilicio.',
+        'Automatización Edilicia / BMS (VLAN IoT Propia): Control de iluminación, aires acondicionados (HVAC) y consumo eléctrico sobre Sonoff/Tasmota, MQTT y Modbus.',
+        'Monitoreo Transversal: Recolección de métricas vía Telegraf, SNMP y APIs hacia Prometheus y Grafana para supervisar servidores, switches, energía y servicios.',
       ],
     },
     featuredBrands: ['mqtt', 'grafana'],
     supportingBrands: ['prometheus', 'cypress'],
-    stackTags: ['Mirth Connect HL7', 'RIS / PACS', 'MQTT / Modbus', 'Sonoff / Tasmota', 'Prometheus & Grafana', 'Cypress E2E'],
+    stackTags: ['Mirth Connect HL7', 'RIS / PACS', 'BMS IoT (MQTT)', 'Telegraf / SNMP / API', 'Prometheus & Grafana'],
     caseStudyId: 'hospital-interop',
   },
   {
@@ -436,6 +449,7 @@ export const MILESTONES: MilestoneItem[] = [
     },
     featuredBrands: ['github', 'tailscale'],
     supportingBrands: ['alpine', 'proxmox', 'opnsense', 'cloudflare'],
+    hardwareModel: 'split-keyboard',
     stackTags: ['Theme Picker', 'Input Remapper', 'Alpine + Kopia', 'OpenMediaVault', 'RP2040 / QMK', 'ESP8266 / SDR'],
     opensThemeMixer: true,
   },
@@ -470,10 +484,10 @@ export const PILLARS: PillarItem[] = [
     tone: 'mint',
     perspective: ['infra', 'ai-dev'],
     purpose: {
-      en: '6× NVIDIA DGX Spark 100GbE clusters, vLLM, llama.cpp RPC, Bifrost, Mirth Connect HL7, MQTT/Modbus.',
-      es: 'Clústeres 6× NVIDIA DGX Spark 100GbE, vLLM, llama.cpp RPC, Bifrost, Mirth Connect HL7, MQTT/Modbus.',
+      en: '6× NVIDIA DGX Spark 100GbE clusters, vLLM, llama.cpp RPC, Bifrost, Mirth Connect HL7, BMS MQTT/Modbus & Telegraf/SNMP/Grafana.',
+      es: 'Clústeres 6× NVIDIA DGX Spark 100GbE, vLLM, llama.cpp RPC, Bifrost, Mirth Connect HL7, BMS MQTT/Modbus y Telegraf/SNMP/Grafana.',
     },
-    stack: ['NVIDIA DGX Spark', '100GbE QSFP28', 'vLLM / llama.cpp', 'Mirth Connect HL7', 'MQTT / Modbus'],
+    stack: ['NVIDIA DGX Spark', '100GbE QSFP28', 'vLLM / llama.cpp', 'Mirth Connect HL7', 'BMS MQTT / Modbus', 'Telegraf / SNMP / Grafana'],
   },
   {
     id: 'dev',
@@ -508,13 +522,13 @@ export const EXPERIENCE: ExperienceItem[] = [
         'Administer Debian/Ubuntu Linux servers and redundant Windows Server 2019 Active Directory domain controllers & OUs.',
         'Operate Proxmox VE / VMware ESXi clusters with automated multi-site replication via Proxmox Backup Server (PBS) & PDM.',
         'Architect core networking (Cisco switches, MikroTik routers, VLAN segmentation) and hardened WatchGuard / OPNsense firewalls.',
-        'Build HL7 clinical integration channels in Mirth Connect (RIS/PACS) and MQTT/Sonoff facility automation.',
+        'Maintain isolated Mirth Connect HL7 clinical channels (RIS/PACS), separate building BMS IoT (lighting/HVAC/power via MQTT/Modbus), and cross-stack Telegraf/SNMP/API monitoring in Prometheus & Grafana.',
       ],
       es: [
         'Administración integral de servidores Linux (Debian/Ubuntu) y controladores redundantes Windows Server 2019 / Active Directory.',
         'Operación de clústeres Proxmox VE y VMware ESXi con respaldos multisitio automatizados vía PBS y PDM.',
         'Diseño de red corporativa (switches Cisco, routers MikroTik, VLANs) y endurecimiento perimetral en firewalls WatchGuard y OPNsense.',
-        'Canales clínicos HL7 en Mirth Connect (RIS/PACS) y automatización hospitalaria sobre MQTT/Tasmota.',
+        'Mantenimiento de canales clínicos HL7 en Mirth Connect (RIS/PACS), automatización edilicia BMS independiente (luces, aires y energía por MQTT/Modbus) y monitoreo transversal con Telegraf, SNMP y APIs en Prometheus y Grafana.',
       ],
     },
   },
@@ -584,49 +598,46 @@ export const CASE_STUDIES: CaseStudy[] = [
     },
     tags: ['6× DGX Spark 128GB', '100GbE QSFP28', 'vLLM', 'llama.cpp RPC', 'Bifrost'],
     diagramCaption: {
-      en: 'Private inference path from client request to distributed GPU memory',
-      es: 'Recorrido de inferencia privada desde la consulta hasta los nodos distribuidos',
+      en: 'Request routing and distributed multi-node inference across the 100GbE QSFP28 fabric',
+      es: 'Enrutamiento de consultas e inferencia distribuida sobre la red 100GbE QSFP28',
     },
-    nodes: [
+    tracks: [
       {
-        id: 'bifrost',
-        label: 'Bifrost',
-        sub: { en: 'Gateway', es: 'Enrutador' },
-        tone: 'butter',
-        note: {
-          en: 'Routes OpenAI-compatible requests across local models with automatic fallback.',
-          es: 'Enruta peticiones compatibles con OpenAI entre modelos locales con respaldo automático.',
-        },
-      },
-      {
-        id: 'fabric',
-        label: '100GbE',
-        sub: { en: 'QSFP28 Link', es: 'Red QSFP28' },
-        tone: 'sky',
-        note: {
-          en: 'High-throughput 100 Gbps interconnect minimizing tensor-transfer overhead between nodes.',
-          es: 'Interconexión de 100 Gbps que reduce la latencia al repartir tensores entre nodos.',
-        },
-      },
-      {
-        id: 'runtime',
-        label: 'vLLM / RPC',
-        sub: { en: 'Distributed', es: 'Distribuido' },
-        tone: 'mint',
-        note: {
-          en: 'Combines vLLM serving, llama.cpp RPC workers, and speculative decoding for speed.',
-          es: 'Combina vLLM, workers RPC de llama.cpp y decodificación especulativa.',
-        },
-      },
-      {
-        id: 'nodes',
-        label: '6× DGX',
-        sub: { en: '768 GB Pool', es: 'Pool 768 GB' },
-        tone: 'peach',
-        note: {
-          en: 'Six 128 GB unified-memory nodes hosting large quantized & full-context local models.',
-          es: 'Seis nodos de 128 GB de memoria unificada alojando modelos grandes en local.',
-        },
+        id: 'dgx-inference',
+        label: { en: 'Inference & Routing Flow', es: 'Flujo de Inferencia y Enrutamiento' },
+        isolationNote: { en: '100% On-Premise', es: '100% Local' },
+        nodes: [
+          {
+            id: 'bifrost',
+            label: 'Bifrost Proxy',
+            sub: { en: 'OpenAI API', es: 'API Unificada' },
+            tone: 'butter',
+            note: {
+              en: 'Single OpenAI-compatible gateway routing local apps and RAG pipelines across models with fallback.',
+              es: 'Gateway único compatible con OpenAI que enruta aplicaciones y RAG entre modelos locales.',
+            },
+          },
+          {
+            id: 'runtime',
+            label: 'vLLM / RPC',
+            sub: { en: 'Coordinator', es: 'Coordinador' },
+            tone: 'mint',
+            note: {
+              en: 'Serving engine running vLLM or llama.cpp RPC with speculative decoding to shard layers across nodes.',
+              es: 'Motor de inferencia con vLLM o llama.cpp RPC y decodificación especulativa distribuyendo capas.',
+            },
+          },
+          {
+            id: 'nodes',
+            label: '6× DGX Spark',
+            sub: { en: '100GbE QSFP28', es: 'Red 100GbE' },
+            tone: 'sky',
+            note: {
+              en: 'Six 128 GB unified-memory nodes (768 GB total) linked over 100GbE QSFP28 for low-latency tensor exchange.',
+              es: 'Seis nodos de 128 GB (768 GB totales) unidos por 100GbE QSFP28 para intercambio rápido de tensores.',
+            },
+          },
+        ],
       },
     ],
     drawer: {
@@ -665,85 +676,158 @@ export const CASE_STUDIES: CaseStudy[] = [
     tone: 'sky',
     perspective: ['infra', 'ai-dev'],
     title: {
-      en: 'Clinical Interoperability & Smart Hospital IoT',
-      es: 'Interoperabilidad Clínica y Automatización Hospitalaria',
+      en: 'Clinical HL7 (RIS/PACS), Facility BMS IoT & Unified Telemetry',
+      es: 'HL7 Clínico (RIS/PACS), BMS IoT Edilicio y Monitoreo Unificado',
     },
     summary: {
-      en: 'Connecting HL7 clinical systems (Mirth Connect, RIS/PACS) while automating hospital lighting and power monitoring via MQTT/Sonoff and E2E QA.',
-      es: 'Integración de sistemas clínicos mediante HL7 (Mirth Connect, RIS/PACS), automatización eléctrica/iluminación sobre MQTT/Sonoff y pruebas E2E.',
+      en: 'Strictly segregated hospital projects: HL7 medical integration (Mirth Connect ↔ RIS/PACS), independent building IoT (lighting, HVAC & power over MQTT), and cross-stack telemetry via SNMP, APIs & Telegraf.',
+      es: 'Proyectos hospitalarios estrictamente separados: integración médica HL7 (Mirth Connect ↔ RIS/PACS), IoT edilicio independiente (luces, aires y consumo por MQTT) y monitoreo transversal con SNMP, APIs y Telegraf.',
     },
-    tags: ['Mirth Connect HL7', 'RIS / PACS', 'MQTT / Tasmota', 'Proxmox HA', 'Cypress'],
+    tags: ['Mirth Connect HL7', 'RIS / PACS', 'BMS IoT (MQTT)', 'Telegraf / SNMP / API', 'Grafana'],
     diagramCaption: {
-      en: 'Clinical messaging and physical facility telemetry sharing monitored infrastructure',
-      es: 'Mensajería clínica y telemetría física conviviendo sobre infraestructura monitoreada',
+      en: 'Three separated operational planes: clinical HL7 and building IoT stay isolated while telemetry reads across infrastructure',
+      es: 'Tres planos operativos separados: HL7 clínico e IoT edilicio permanecen aislados mientras el monitoreo recolecta métricas',
     },
-    nodes: [
+    tracks: [
       {
-        id: 'his',
-        label: 'HIS / RIS',
-        sub: { en: 'Clinical Data', es: 'Datos Clínicos' },
-        tone: 'sky',
-        note: {
-          en: 'Hospital orders and diagnostic imaging workflows requiring reliable message delivery.',
-          es: 'Órdenes clínicas y flujos de imagenología que exigen entrega confiable.',
-        },
+        id: 'clinical-plane',
+        label: { en: '1. Clinical Plane (Medical Only)', es: '1. Plano Clínico (Netamente Médico)' },
+        isolationNote: { en: 'Isolated Medical VLAN', es: 'VLAN Médica Aislada' },
+        bidirectional: true,
+        nodes: [
+          {
+            id: 'his',
+            label: 'HIS System',
+            sub: { en: 'Clinical Orders', es: 'Órdenes Clínicas' },
+            tone: 'sky',
+            note: {
+              en: 'Hospital Information System originating patient & imaging study orders strictly inside the clinical network.',
+              es: 'Sistema Hospitalario (HIS) que origina órdenes de pacientes y estudios dentro de la red médica.',
+            },
+          },
+          {
+            id: 'mirth',
+            label: 'Mirth Connect',
+            sub: { en: 'HL7 Channels', es: 'Canales HL7' },
+            tone: 'butter',
+            note: {
+              en: 'Dedicated HL7 integration engine transforming and routing clinical messages exclusively between medical systems.',
+              es: 'Motor HL7 dedicado a transformar y enrutar mensajería clínica exclusivamente entre sistemas médicos.',
+            },
+          },
+          {
+            id: 'ris-pacs',
+            label: 'RIS / PACS',
+            sub: { en: 'Imaging Archive', es: 'Imagenología' },
+            tone: 'sky',
+            note: {
+              en: 'Radiology Information System & PACS receiving structured HL7 study metadata and returning diagnostic status.',
+              es: 'Sistema de Radiología (RIS) y archivo PACS recibiendo órdenes HL7 y devolviendo estados diagnósticos.',
+            },
+          },
+        ],
       },
       {
-        id: 'mirth',
-        label: 'Mirth HL7',
-        sub: { en: 'Bridge Bus', es: 'Bus HL7' },
-        tone: 'butter',
-        note: {
-          en: 'Transforms and routes HL7 messages between clinical platforms and RIS/PACS.',
-          es: 'Transforma y enruta mensajes HL7 entre plataformas clínicas y RIS/PACS.',
-        },
+        id: 'bms-plane',
+        label: { en: '2. Building Automation / BMS (Facility Only)', es: '2. Automatización Edilicia / BMS (Solo Edificio)' },
+        isolationNote: { en: 'Separate IoT VLAN', es: 'VLAN IoT Separada' },
+        bidirectional: true,
+        nodes: [
+          {
+            id: 'facility',
+            label: 'Lights & HVAC',
+            sub: { en: 'AC / Power Loads', es: 'Aires y Energía' },
+            tone: 'peach',
+            note: {
+              en: 'Physical hospital facility lighting circuits, air conditioning (HVAC) units, and electrical power meters.',
+              es: 'Circuitos de iluminación, aires acondicionados (HVAC) y medición eléctrica del edificio.',
+            },
+          },
+          {
+            id: 'sonoff',
+            label: 'Sonoff / Modbus',
+            sub: { en: 'Tasmota Nodes', es: 'Nodos Tasmota' },
+            tone: 'peach',
+            note: {
+              en: 'Local Tasmota-flashed relays and Modbus controllers operating independently from medical systems.',
+              es: 'Controladores locales Tasmota y dispositivos Modbus operando totalmente aparte de la red clínica.',
+            },
+          },
+          {
+            id: 'mqtt-bms',
+            label: 'MQTT Broker',
+            sub: { en: 'BMS Automation', es: 'Control BMS' },
+            tone: 'butter',
+            note: {
+              en: 'Dedicated MQTT broker automating schedules, zone power states, and energy consumption logging.',
+              es: 'Broker MQTT dedicado a horarios de iluminación, climatización y registro de consumo energético.',
+            },
+          },
+        ],
       },
       {
-        id: 'mqtt',
-        label: 'MQTT Bus',
-        sub: { en: 'Sonoff / IoT', es: 'Sonoff / IoT' },
-        tone: 'peach',
-        note: {
-          en: 'Controls facility lighting schedules and monitors electrical consumption on Tasmota nodes.',
-          es: 'Controla horarios de iluminación y mide consumo eléctrico con nodos Tasmota.',
-        },
-      },
-      {
-        id: 'ops',
-        label: 'Proxmox HA',
-        sub: { en: 'VLAN + PBS', es: 'VLAN + PBS' },
-        tone: 'mint',
-        note: {
-          en: 'Segmented VLANs, WatchGuard/OPNsense firewalls, and automated PBS backups.',
-          es: 'VLANs segmentadas, firewalls WatchGuard/OPNsense y respaldos automáticos en PBS.',
-        },
+        id: 'observability-plane',
+        label: { en: '3. Cross-Stack Observability (Read-Only Telemetry)', es: '3. Monitoreo Transversal (Solo Lectura)' },
+        isolationNote: { en: 'SNMP · API · Telegraf', es: 'SNMP · API · Telegraf' },
+        nodes: [
+          {
+            id: 'collectors',
+            label: 'Telegraf / SNMP',
+            sub: { en: 'APIs & Agents', es: 'Agentes y APIs' },
+            tone: 'mint',
+            note: {
+              en: 'Collects read-only telemetry across switches (SNMP), servers (Telegraf), service APIs, and BMS power feeds.',
+              es: 'Recolecta telemetría de solo lectura de switches (SNMP), servidores (Telegraf), APIs y consumo BMS.',
+            },
+          },
+          {
+            id: 'tsdb',
+            label: 'Prometheus',
+            sub: { en: 'Metrics Store', es: 'Series de Tiempo' },
+            tone: 'mint',
+            note: {
+              en: 'Centralized time-series storage retaining uptime, network health, hardware thermals, and power trends.',
+              es: 'Almacenamiento central de series de tiempo para disponibilidad, salud de red, servidores y energía.',
+            },
+          },
+          {
+            id: 'grafana',
+            label: 'Grafana',
+            sub: { en: 'Live Dashboards', es: 'Paneles y Alertas' },
+            tone: 'sky',
+            note: {
+              en: 'Unified operational dashboards and SLA alerting without ever bridging clinical data into facility IoT.',
+              es: 'Tableros operativos unificados y alertas de SLA sin mezclar nunca datos clínicos con el IoT edilicio.',
+            },
+          },
+        ],
       },
     ],
     drawer: {
       context: {
-        en: 'Hospital environments cannot afford silent downtime: clinical systems must exchange HL7 messages cleanly while physical infrastructure and electrical loads require visibility and control.',
-        es: 'En un hospital no hay margen para caídas silenciosas: los sistemas clínicos deben intercambiar mensajes HL7 con precisión mientras la infraestructura física y eléctrica exige control continuo.',
+        en: 'In hospital infrastructure, separation of concerns is mandatory: clinical messaging (HIS ↔ RIS/PACS) must stay strictly isolated from building automation (lights, HVAC, power), yet IT still needs unified observability across servers, switches, and facility telemetry.',
+        es: 'En infraestructura hospitalaria la separación de planos es obligatoria: la mensajería clínica (HIS ↔ RIS/PACS) debe permanecer totalmente aislada de la automatización edilicia (luces, aires, energía), mientras TI necesita monitoreo unificado de todo el entorno.',
       },
       architecture: {
-        en: 'Implemented Mirth Connect HL7 channels bridging clinical workflows with RIS/PACS, deployed an MQTT-driven automation stack with Tasmota-flashed Sonoff devices for lighting & energy telemetry, and validated web workflows with Cypress E2E tests.',
-        es: 'Implementación de canales HL7 en Mirth Connect para RIS/PACS, automatización de iluminación y consumo eléctrico con Sonoff/Tasmota sobre MQTT/Modbus, y validación de flujos web mediante pruebas E2E con Cypress.',
+        en: 'Maintained three clean domains: (1) Mirth Connect HL7 channels strictly serving HIS ↔ RIS/PACS on the medical network; (2) an independent BMS/IoT stack using Sonoff/Tasmota, Modbus, and MQTT for lighting, AC, and power control; and (3) read-only observability using Telegraf, SNMP, and API collectors feeding Prometheus & Grafana.',
+        es: 'Tres dominios bien delimitados: (1) canales HL7 en Mirth Connect exclusivamente para HIS ↔ RIS/PACS en red médica; (2) un stack BMS/IoT independiente con Sonoff/Tasmota, Modbus y MQTT para iluminación, aires y consumo eléctrico; y (3) observabilidad de solo lectura con Telegraf, SNMP y APIs hacia Prometheus y Grafana.',
       },
       outcome: {
-        en: 'Reduced manual clinical handoffs, added real-time power visibility across hospital zones, and strengthened overall uptime backed by Proxmox PBS/PDM.',
-        es: 'Menor fricción en flujos clínicos, visibilidad energética por zonas hospitalarias y mayor continuidad operativa respaldada por Proxmox PBS/PDM.',
+        en: 'Clean security boundaries between medical and facility systems, reliable diagnostic imaging messaging, automated building energy control, and single-pane-of-glass monitoring across all infrastructure.',
+        es: 'Fronteras claras entre red médica y edificio, mensajería confiable en imagenología, control energético automatizado y visibilidad centralizada de servidores, switches y telemetría.',
       },
       highlights: {
         en: [
-          'HL7 channels orchestrating HIS ↔ RIS/PACS exchanges via Mirth Connect',
-          'Automated lighting schedules & live power telemetry over MQTT/Tasmota',
-          'Segmented hospital VLANs protected with WatchGuard & OPNsense',
-          'Cypress E2E verification protecting user-facing web flows',
+          'Medical plane: dedicated Mirth Connect HL7 channels bridging HIS ↔ RIS/PACS only',
+          'Facility BMS plane: isolated VLAN automating lighting, HVAC/AC, and electrical metering via MQTT/Modbus',
+          'Cross-stack observability: Telegraf, SNMP, and API polling feeding Prometheus & Grafana',
+          'Strict VLAN segmentation enforced by WatchGuard & OPNsense firewalls',
         ],
         es: [
-          'Canales HL7 conectando flujos clínicos con RIS/PACS en Mirth Connect',
-          'Automatización de iluminación y lectura eléctrica sobre MQTT/Tasmota',
-          'Segmentación por VLANs protegida con WatchGuard y OPNsense',
-          'Pruebas E2E con Cypress para proteger flujos web críticos',
+          'Plano médico: canales HL7 en Mirth Connect dedicados exclusivamente a HIS ↔ RIS/PACS',
+          'Plano BMS edilicio: VLAN separada automatizando luces, aires (HVAC) y medición eléctrica por MQTT/Modbus',
+          'Observabilidad transversal: Telegraf, SNMP y APIs alimentando Prometheus y Grafana',
+          'Segmentación estricta por VLANs respaldada por firewalls WatchGuard y OPNsense',
         ],
       },
     },
@@ -763,49 +847,73 @@ export const CASE_STUDIES: CaseStudy[] = [
     },
     tags: ['Vue.js', 'Node.js', 'PostgreSQL', 'Data Modeling', 'REST API'],
     diagramCaption: {
-      en: 'Clean separation between domain UI, business API rules, and relational integrity',
-      es: 'Separación clara entre interfaz operativa, reglas de negocio e integridad relacional',
+      en: 'Production runtime layers separated cleanly from pre-release API & E2E verification',
+      es: 'Capas de ejecución en producción separadas de la verificación API y E2E previa al despliegue',
     },
-    nodes: [
+    tracks: [
       {
-        id: 'vue',
-        label: 'Vue.js UI',
-        sub: { en: 'Operations', es: 'Operación' },
-        tone: 'mint',
-        note: {
-          en: 'Fast operational views tailored for daily field records and client timelines.',
-          es: 'Vistas ágiles diseñadas para registros diarios de campo y cronogramas de clientes.',
-        },
+        id: 'app-runtime',
+        label: { en: '1. Production Application Stack', es: '1. Stack en Producción' },
+        bidirectional: true,
+        nodes: [
+          {
+            id: 'vue',
+            label: 'Vue.js UI',
+            sub: { en: 'Operations', es: 'Operación' },
+            tone: 'mint',
+            note: {
+              en: 'Fast operational views tailored for daily livestock field records and destination-wedding timelines.',
+              es: 'Vistas ágiles para registros ganaderos de campo y cronogramas de bodas destino.',
+            },
+          },
+          {
+            id: 'api',
+            label: 'Node.js API',
+            sub: { en: 'Domain Rules', es: 'Reglas REST' },
+            tone: 'butter',
+            note: {
+              en: 'Structured REST endpoints enforcing validation, permissions, and predictable business workflows.',
+              es: 'Endpoints REST estructurados con validación, permisos y trazabilidad de negocio.',
+            },
+          },
+          {
+            id: 'pg',
+            label: 'PostgreSQL',
+            sub: { en: 'Relational DB', es: 'BD Relacional' },
+            tone: 'sky',
+            note: {
+              en: 'Normalized schemas preserving relational integrity across herd histories, vendors, and event budgets.',
+              es: 'Esquemas normalizados garantizando integridad entre hato, proveedores y presupuestos.',
+            },
+          },
+        ],
       },
       {
-        id: 'api',
-        label: 'Node API',
-        sub: { en: 'Domain Logic', es: 'Reglas API' },
-        tone: 'butter',
-        note: {
-          en: 'Structured REST endpoints enforcing validation, roles, and clean audit trails.',
-          es: 'Endpoints REST estructurados con validación, permisos y trazabilidad.',
-        },
-      },
-      {
-        id: 'pg',
-        label: 'PostgreSQL',
-        sub: { en: 'Relational DB', es: 'BD Relacional' },
-        tone: 'sky',
-        note: {
-          en: 'Normalized schemas modeling herd events, logistics, vendors, and event budgets.',
-          es: 'Esquemas normalizados para trazabilidad ganadera, proveedores y presupuestos.',
-        },
-      },
-      {
-        id: 'qa',
-        label: 'API QA',
-        sub: { en: 'Postman / Tests', es: 'Pruebas API' },
-        tone: 'peach',
-        note: {
-          en: 'Automated request collections verifying edge cases and relational integrity.',
-          es: 'Colecciones automatizadas validando casos borde e integridad de datos.',
-        },
+        id: 'app-qa',
+        label: { en: '2. Pre-Release Quality Gate', es: '2. Validación Previa a Producción' },
+        isolationNote: { en: 'QA Pipeline', es: 'Pruebas QA' },
+        nodes: [
+          {
+            id: 'postman',
+            label: 'Postman QA',
+            sub: { en: 'API Suites', es: 'Pruebas API' },
+            tone: 'peach',
+            note: {
+              en: 'Automated request suites validating API contracts, edge cases, and database consistency.',
+              es: 'Colecciones automatizadas validando contratos API, casos borde e integridad de datos.',
+            },
+          },
+          {
+            id: 'cypress',
+            label: 'Cypress E2E',
+            sub: { en: 'Browser Flows', es: 'Flujos E2E' },
+            tone: 'butter',
+            note: {
+              en: 'End-to-end UI tests verifying critical user journeys before code reaches production.',
+              es: 'Pruebas E2E verificando los flujos críticos de interfaz antes de cada pase a producción.',
+            },
+          },
+        ],
       },
     ],
     drawer: {
