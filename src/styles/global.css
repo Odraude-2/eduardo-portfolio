@@ -1,0 +1,261 @@
+@import "tailwindcss";
+@import "./print.css";
+
+/* ==========================================================================
+   TECHNICAL MONOGRAPH · PASTEL TEXTBOOK DESIGN SYSTEM
+   VibeCurb Physical Motion Personality (3-curve maximum, zero keyword easings)
+   ========================================================================== */
+
+:root,
+[data-theme="paper"] {
+  --surface-primary: #F6F4EE;
+  --surface-secondary: #ECE9E0;
+  --surface-elevated: #FAF9F5;
+  --surface-glass: rgba(246, 244, 238, 0.84);
+  --ink-primary: #14171F;
+  --ink-secondary: #495264;
+  --ink-subtle: #667085;
+  --border-hairline: rgba(20, 23, 31, 0.13);
+  --border-strong: rgba(20, 23, 31, 0.28);
+  --dot-grid: rgba(20, 23, 31, 0.085);
+
+  /* Pastel Textbook Semantic Washes */
+  --pastel-sky: #CBE0FA;
+  --pastel-sky-ink: #1D457C;
+  --pastel-mint: #C6E8D4;
+  --pastel-mint-ink: #165236;
+  --pastel-peach: #F7D4C0;
+  --pastel-peach-ink: #7F3416;
+  --pastel-butter: #F5E6AF;
+  --pastel-butter-ink: #644A0B;
+
+  --accent-primary: #14171F;
+  --accent-primary-ink: #F6F4EE;
+  --accent-focus: #255392;
+  --selection-bg: #CBE0FA;
+  --selection-ink: #14171F;
+
+  /* 3-Curve Maximum — Physical Personality (Tier 1 linear() springs + snap) */
+  --spring-snappy: linear(
+    0, 0.009, 0.035 2.1%, 0.141 4.4%, 0.723 12.9%,
+    0.938 16.7%, 1.017 19.4%, 1.067 22.5%, 1.089 26.0%,
+    1.079 30.3%, 1.049 36.0%, 1.024 42.6%, 1.011 50.3%,
+    1.004 59.2%, 1.001 69.3%, 1
+  );
+  --spring-smooth: linear(
+    0, 0.004, 0.016 2.3%, 0.063 4.7%, 0.141 7.2%,
+    0.25 9.9%, 0.601 16.5%, 0.815 21.0%, 0.929 25.2%,
+    0.987 29.0%, 1.025 33.5%, 1.042 38.0%, 1.04 43.5%,
+    1.027 50.0%, 1.013 57.5%, 1.005 67.0%, 1.001 79.0%, 1
+  );
+  --ease-snap: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --font-display: 'Cabinet Grotesk', system-ui, -apple-system, sans-serif;
+  --font-body: 'Source Sans 3', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+[data-theme="mint"] {
+  --surface-primary: #EFF5F2;
+  --surface-secondary: #E2ECE7;
+  --surface-elevated: #F7FBF9;
+  --surface-glass: rgba(239, 245, 242, 0.84);
+  --ink-primary: #10201B;
+  --ink-secondary: #3C554C;
+  --ink-subtle: #577168;
+  --border-hairline: rgba(16, 32, 27, 0.13);
+  --border-strong: rgba(16, 32, 27, 0.28);
+  --dot-grid: rgba(16, 32, 27, 0.08);
+  --pastel-sky: #C4DCF7;
+  --pastel-sky-ink: #184276;
+  --pastel-mint: #B7E2CB;
+  --pastel-mint-ink: #124C31;
+  --pastel-peach: #F4CFC0;
+  --pastel-peach-ink: #7A3217;
+  --pastel-butter: #F2E5B5;
+  --pastel-butter-ink: #5D460B;
+  --accent-primary: #10201B;
+  --accent-primary-ink: #EFF5F2;
+  --accent-focus: #1B6142;
+  --selection-bg: #B7E2CB;
+  --selection-ink: #10201B;
+}
+
+[data-theme="peach"] {
+  --surface-primary: #F8F2EC;
+  --surface-secondary: #EFE5DB;
+  --surface-elevated: #FCF9F5;
+  --surface-glass: rgba(248, 242, 236, 0.84);
+  --ink-primary: #1F1714;
+  --ink-secondary: #5B4B43;
+  --ink-subtle: #78665D;
+  --border-hairline: rgba(31, 23, 20, 0.13);
+  --border-strong: rgba(31, 23, 20, 0.28);
+  --dot-grid: rgba(31, 23, 20, 0.08);
+  --pastel-sky: #C8DCF6;
+  --pastel-sky-ink: #1F4478;
+  --pastel-mint: #C6E4D4;
+  --pastel-mint-ink: #195035;
+  --pastel-peach: #F4C9B3;
+  --pastel-peach-ink: #7D3113;
+  --pastel-butter: #F3E3AA;
+  --pastel-butter-ink: #62470B;
+  --accent-primary: #1F1714;
+  --accent-primary-ink: #F8F2EC;
+  --accent-focus: #99421E;
+  --selection-bg: #F4C9B3;
+  --selection-ink: #1F1714;
+}
+
+[data-theme="obsidian"] {
+  --surface-primary: #111419;
+  --surface-secondary: #171B23;
+  --surface-elevated: #1C212B;
+  --surface-glass: rgba(17, 20, 25, 0.84);
+  --ink-primary: #F2EFE8;
+  --ink-secondary: #B4BCCB;
+  --ink-subtle: #8C95A6;
+  --border-hairline: rgba(242, 239, 232, 0.12);
+  --border-strong: rgba(242, 239, 232, 0.28);
+  --dot-grid: rgba(242, 239, 232, 0.06);
+  --pastel-sky: rgba(169, 204, 245, 0.18);
+  --pastel-sky-ink: #C9E0FA;
+  --pastel-mint: rgba(168, 223, 196, 0.18);
+  --pastel-mint-ink: #C3ECD8;
+  --pastel-peach: rgba(243, 190, 164, 0.18);
+  --pastel-peach-ink: #F8D5C4;
+  --pastel-butter: rgba(241, 225, 166, 0.18);
+  --pastel-butter-ink: #F6E9B9;
+  --accent-primary: #F2EFE8;
+  --accent-primary-ink: #111419;
+  --accent-focus: #A9CCF5;
+  --selection-bg: rgba(169, 204, 245, 0.34);
+  --selection-ink: #F2EFE8;
+}
+
+/* Browser Surface Theming */
+html {
+  scroll-behavior: smooth;
+  background-color: var(--surface-primary);
+  color: var(--ink-primary);
+  font-family: var(--font-body);
+  caret-color: var(--accent-focus);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  margin: 0;
+  background-color: var(--surface-primary);
+  color: var(--ink-primary);
+  transition: background-color 320ms var(--ease-snap), color 320ms var(--ease-snap);
+  overflow-x: clip;
+}
+
+::selection {
+  background-color: var(--selection-bg);
+  color: var(--selection-ink);
+}
+
+::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--surface-secondary);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 999px;
+  border: 2px solid var(--surface-secondary);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent-focus);
+  outline-offset: 2px;
+}
+
+a {
+  text-underline-offset: 4px;
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono-tech {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle drafting paper surface strictly anchored to schematic/canvas regions */
+.drafting-surface {
+  background-image: radial-gradient(var(--dot-grid) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+/* Tactile press compression & hover physics (no transition: all) */
+.btn-tactile {
+  transition: transform 240ms var(--ease-snap),
+              background-color 220ms var(--ease-snap),
+              border-color 220ms var(--ease-snap),
+              color 220ms var(--ease-snap),
+              box-shadow 240ms var(--ease-snap);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn-tactile:hover {
+    transform: translateY(-2px);
+  }
+}
+
+.btn-tactile:active {
+  transform: translateY(0) scale(0.97);
+  transition: transform 150ms var(--ease-snap);
+}
+
+.card-interactive {
+  transition: transform 320ms var(--ease-snap),
+              border-color 240ms var(--ease-snap),
+              background-color 260ms var(--ease-snap);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .card-interactive:hover {
+    transform: translateY(-3px);
+    border-color: var(--border-strong);
+  }
+}
+
+/* Pastel textbook diagram active signal dash */
+.signal-flow-active {
+  stroke-dasharray: 6 5;
+  animation: textbook-dash 0.9s linear infinite;
+}
+
+@keyframes textbook-dash {
+  to {
+    stroke-dashoffset: -22;
+  }
+}
+
+/* Print view hidden on screen */
+.print-only-cv {
+  display: none;
+}
+
+/* Accessibility: reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .signal-flow-active {
+    animation: none;
+  }
+  .btn-tactile:hover,
+  .card-interactive:hover {
+    transform: none;
+  }
+}

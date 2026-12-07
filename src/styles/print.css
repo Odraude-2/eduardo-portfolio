@@ -1,0 +1,47 @@
+/* ==========================================================================
+   AUTOMATIC PRINTABLE CV STYLESHEET (@media print)
+   Converts the interactive web portfolio into a crisp, ATS-friendly white CV
+   ========================================================================== */
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 14mm 15mm;
+  }
+
+  html,
+  body {
+    background: #FFFFFF !important;
+    color: #111318 !important;
+    font-size: 10.5pt !important;
+    line-height: 1.42 !important;
+    overflow: visible !important;
+  }
+
+  /* Hide interactive screen-only layers */
+  .screen-only-site,
+  .three-stage-layer,
+  .theme-mixer-widget,
+  .cmd-palette-overlay,
+  .case-drawer-overlay,
+  .toast-banner {
+    display: none !important;
+  }
+
+  /* Reveal dedicated structured print CV */
+  .print-only-cv {
+    display: block !important;
+    color: #111318 !important;
+    background: #FFFFFF !important;
+  }
+
+  .print-only-cv a {
+    color: #111318 !important;
+    text-decoration: none !important;
+  }
+
+  .print-section {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}
