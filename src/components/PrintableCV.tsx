@@ -20,6 +20,7 @@ export const PrintableCV: React.FC<PrintableCVProps> = ({ lang, previewMode = fa
     <article
       className={previewMode ? 'cv-sheet' : 'print-only-cv cv-sheet'}
       aria-label={lang === 'en' ? 'Curriculum Vitae' : 'Currículum Vitae'}
+      aria-hidden={!previewMode || undefined}
     >
       {/* Header — Faithful executive structure inspired by Eduardo's reference CVs */}
       <header className="cv-header flex flex-wrap justify-between items-start gap-4 pb-3.5 mb-4">
@@ -165,10 +166,10 @@ export const PrintableCV: React.FC<PrintableCVProps> = ({ lang, previewMode = fa
         </div>
       </section>
 
-      {/* Privacy-safe References footer note */}
-      <footer className="cv-footer cv-item pt-2 mt-2">
+      {/* Privacy-safe References footer note (div instead of footer to keep single page landmark) */}
+      <div className="cv-footer cv-item pt-2 mt-2">
         <span className="cv-lead">{s.references[lang]}:</span> {CV_DATA.referencesNote[lang]}
-      </footer>
+      </div>
     </article>
   );
 };

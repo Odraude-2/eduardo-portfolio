@@ -11,6 +11,7 @@ import {
 } from '../data/site';
 import { FeaturedTech3D, SupportingTechBadge } from './TechLogo';
 import { HardwareModelCard } from './HardwareModelCard';
+import { HospitalPlaneSimulator, FullStackSchemaProbe } from './MilestoneVisualizers';
 import type { SceneChapter } from './AmbientTerrain3D';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -27,6 +28,7 @@ const MILESTONE_TO_CHAPTER: Record<string, SceneChapter> = {
 interface MilestoneSpineProps {
   lang: Lang;
   perspective: Perspective;
+  hideNonMatching?: boolean;
   motionAmp: number;
   onOpenCase: (caseId: string) => void;
   onOpenMixer: () => void;
@@ -38,6 +40,7 @@ interface MilestoneSpineProps {
 export const MilestoneSpine: React.FC<MilestoneSpineProps> = ({
   lang,
   perspective,
+  hideNonMatching = false,
   motionAmp,
   onOpenCase,
   onOpenMixer,
@@ -47,7 +50,12 @@ export const MilestoneSpine: React.FC<MilestoneSpineProps> = ({
 }) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const activeRailRef = useRef<HTMLDivElement | null>(null);
+  const motionAmpRef = useRef(motionAmp);
   const [pulsedIds, setPulsedIds] = useState<Record<string, number>>({});
+
+  useEffect(() => {
+    motionAmpRef.current = motionAmp;
+  }, [motionAmp]);
 
   const fireNodePulse = (id: string, tone: PastelTone) => {
     setPulsedIds((prev) => ({ ...prev, [id]: (prev[id] ?? 0) + 1 }));
@@ -149,14 +157,10 @@ export const MilestoneSpine: React.FC<MilestoneSpineProps> = ({
           });
         }
 
-        // 3. Drive scroll rotation angles cleanly via dataset so they compose seamlessly
-        //    with BOTH WebGL ExtrudeGeometry AND pointer drag/click spin inertia!
-        const amp = Math.max(0.45, motionAmp);
+        // 3. Drive scroll rotation angles via motionAmpRef (dragging slider NEVER resets ScrollTriggers!)
         const emblems = row.querySelectorAll<HTMLElement>('.scroll-rot-3d');
         emblems.forEach((emblemEl, idx) => {
           const dir = emblemEl.dataset.rot3d === '-1' ? -1 : 1;
-          const yawStart = -dir * 34 * amp;
-          const yawEnd = dir * 48 * amp;
           const pitchStart = idx % 2 === 0 ? 14 : -10;
           const pitchEnd = idx % 2 === 0 ? -12 : 14;
           const rollStart = -dir * 4;
@@ -168,6 +172,9 @@ export const MilestoneSpine: React.FC<MilestoneSpineProps> = ({
             end: 'bottom top',
             scrub: true,
             onUpdate: (self) => {
+              const amp = Math.max(0.45, motionAmpRef.current);
+              const yawStart = -dir * 34 * amp;
+              const yawEnd = dir * 48 * amp;
               const p = self.progress;
               emblemEl.dataset.scrollRy = (yawStart + (yawEnd - yawStart) * p).toFixed(2);
               emblemEl.dataset.scrollRx = (pitchStart + (pitchEnd - pitchStart) * p).toFixed(2);
@@ -185,6 +192,7 @@ export const MilestoneSpine: React.FC<MilestoneSpineProps> = ({
             end: 'bottom top',
             scrub: true,
             onUpdate: (self) => {
+              const amp = Math.max(0.45, motionAmpRef.current);
               const deg = (-22 + 44 * self.progress) * amp;
               modelEl.dataset.scrollModelRy = deg.toFixed(2);
             },
@@ -194,7 +202,7 @@ export const MilestoneSpine: React.FC<MilestoneSpineProps> = ({
     }, container);
 
     return () => ctx.revert();
-  }, [motionAmp, onActiveToneChange, onActiveChapterChange, onTriggerPulse]);
+  }, [onActiveToneChange, onActiveChapterChange, onTriggerPulse]);
 
   return (
     <div ref={containerRef} className="relative py-4">
@@ -224,6 +232,7 @@ export const MilestoneSpine: React.FC<MilestoneSpineProps> = ({
           const isRight = item.side === 'right';
           const emphasized =
             perspective === 'overview' || item.perspective.includes(perspective);
+          if (hideNonMatching && !emphasized) return null;
           const pulseKey = pulsedIds[item.id] ?? 0;
 
           const cardBlock = (
@@ -349,15 +358,8 @@ export const MilestoneSpine: React.FC<MilestoneSpineProps> = ({
                 transition: 'opacity 260ms var(--ease-snap)',
               }}
             >
-              <div
-                className="rounded-2xl border p-5 sm:p-6 w-full max-w-[440px] space-y-5"
-                style={{
-                  backgroundColor: 'color-mix(in srgb, var(--surface-elevated) 88%, transparent)',
-                  borderColor: 'var(--border-hairline)',
-                  backdropFilter: 'blur(8px)',
-                  boxShadow: '0 14px 34px rgba(14, 17, 24, 0.06)',
-                }}
-              >
+              {/* Frameless 3D & Interactive Stage — floats directly on the architectural canvas! */}
+              <div className="w-full max-w-[460px] space-y-6">
                 {/* Real Industrial-Design Blender 5.3 Draco .glb Hardware Model (Interactive 360°!) */}
                 {item.hardwareModel && (
                   <HardwareModelCard
@@ -367,27 +369,41 @@ export const MilestoneSpine: React.FC<MilestoneSpineProps> = ({
                   />
                 )}
 
-                {/* 2 Featured True 3D Sculptural Emblems (Drag 360° or click to spin!) */}
-                <div className="flex items-center justify-center gap-8 sm:gap-10 pt-2">
+                {/* Interactive Simulators balancing visual weight on Milestones 4 & 5 */}
+                {!item.hardwareModel && item.id === 'clinical-interop-iot' && (
+                  <HospitalPlaneSimulator
+                    lang={lang}
+                    onPulse={(t) => fireNodePulse(item.id, t)}
+                  />
+                )}
+                {!item.hardwareModel && item.id === 'fullstack-production' && (
+                  <FullStackSchemaProbe
+                    lang={lang}
+                    onPulse={(t) => fireNodePulse(item.id, t)}
+                  />
+                )}
+
+                {/* 2 Featured True 3D Sculptural Emblems floating freely */}
+                <div className="flex items-center justify-center gap-10 sm:gap-12 pt-1">
                   {item.featuredBrands.map((brand, bIdx) => (
                     <FeaturedTech3D
                       key={brand}
                       brand={brand}
                       tone={item.tone}
-                      size={item.hardwareModel ? 'md' : 'lg'}
+                      size="md"
                       rotateDir={(bIdx + idx) % 2 === 0 ? 1 : -1}
                       onInteract={(t) => fireNodePulse(item.id, t)}
                     />
                   ))}
                 </div>
 
-                {/* Calm, Static Supporting Technologies */}
+                {/* Hairline-separated Supporting Technologies with Engineering Tooltips */}
                 <div
                   className="pt-4 border-t flex flex-wrap items-center justify-center gap-2"
                   style={{ borderColor: 'var(--border-hairline)' }}
                 >
                   {item.supportingBrands.map((brand) => (
-                    <SupportingTechBadge key={brand} brand={brand} tone={item.tone} />
+                    <SupportingTechBadge key={brand} brand={brand} tone={item.tone} lang={lang} />
                   ))}
                 </div>
               </div>

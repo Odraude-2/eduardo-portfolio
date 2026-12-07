@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { SVGLoader } from 'three/examples/jsm/loaders/SVGLoader.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { emblemRegistry, type EmblemShape, type ModelRegistration } from '../lib/emblemRegistry';
 import { HARDWARE_MODELS, type HardwareModelId } from '../lib/glbModels';
 import { getBrandSvgPath, type TechBrandId } from './TechLogo';
@@ -14,18 +15,50 @@ interface WebGLLogoLayerProps {
   suspended?: boolean;
 }
 
-function probeHardwareWebGL(): boolean {
+export type WebGLTier = 'high' | 'eco' | 'none';
+
+/**
+ * Adaptive WebGL capability probe:
+ * - 'high': dedicated/hardware GPU with full DPR & antialias.
+ * - 'eco': integrated or battery-saving GPU (DPR 1, 30fps cap) when hardware caveat flags.
+ * - 'none': headless software rasterizers (llvmpipe/SwiftShader) -> graceful CSS/PNG fallback, 0 errors.
+ */
+export function probeAdaptiveWebGL(): WebGLTier {
   try {
     const c = document.createElement('canvas');
-    const gl =
+    const fast =
       c.getContext('webgl2', { failIfMajorPerformanceCaveat: true }) ||
       c.getContext('webgl', { failIfMajorPerformanceCaveat: true });
-    if (!gl) return false;
-    const ext = gl.getExtension('WEBGL_lose_context');
+    if (fast) {
+      const ext = fast.getExtension('WEBGL_lose_context');
+      if (ext) ext.loseContext();
+      return 'high';
+    }
+
+    const fallback =
+      c.getContext('webgl2', { failIfMajorPerformanceCaveat: false }) ||
+      c.getContext('webgl', { failIfMajorPerformanceCaveat: false });
+    if (!fallback) return 'none';
+
+    const dbg = fallback.getExtension('WEBGL_debug_renderer_info');
+    const rendererStr = dbg
+      ? String(fallback.getParameter(dbg.UNMASKED_RENDERER_WEBGL) || '').toLowerCase()
+      : '';
+    const ext = fallback.getExtension('WEBGL_lose_context');
     if (ext) ext.loseContext();
-    return true;
+
+    if (
+      !rendererStr ||
+      rendererStr.includes('llvmpipe') ||
+      rendererStr.includes('swiftshader') ||
+      rendererStr.includes('software') ||
+      rendererStr.includes('mesa offscreen')
+    ) {
+      return 'none';
+    }
+    return 'eco';
   } catch {
-    return false;
+    return 'none';
   }
 }
 
@@ -113,11 +146,11 @@ function createExtrudedSvgLogo(svgPath: string): THREE.BufferGeometry[] {
 }
 
 /**
- * Unified single-context WebGL multi-viewport scissor renderer:
- * 1) Renders real beveled Three.js ExtrudeGeometry sculptures for FeaturedTech3D slots.
- * 2) Loads & renders real Blender 5.3 Draco-compressed .glb industrial-design hardware models
- *    via GLTFLoader + DRACOLoader with live Theme Mixer PBR material synchronization!
- * Clips cleanly beneath the sticky top navbar (65px) and suspends during modals/drawers.
+ * Unified single-context WebGL multi-viewport scissor renderer with:
+ * - Synthetic Studio IBL via PMREMGenerator + RoomEnvironment (0 kB external HDRI!)
+ * - Adaptive GPU tier ('high' vs 'eco')
+ * - Real beveled Three.js ExtrudeGeometry emblems + Blender 5.3 Draco .glb hardware models
+ * - Live Theme Mixer PBR material sync + Blueprint/X-Ray wireframe mode + Hotspot zoom!
  */
 export const WebGLLogoLayer: React.FC<WebGLLogoLayerProps> = ({ themeId, suspended = false }) => {
   const hostRef = useRef<HTMLDivElement | null>(null);
@@ -134,7 +167,8 @@ export const WebGLLogoLayer: React.FC<WebGLLogoLayerProps> = ({ themeId, suspend
   useEffect(() => {
     const host = hostRef.current;
     if (!host) return;
-    if (!probeHardwareWebGL()) {
+    const tier = probeAdaptiveWebGL();
+    if (tier === 'none') {
       emblemRegistry.setWebGLActive(false);
       return;
     }
@@ -142,27 +176,34 @@ export const WebGLLogoLayer: React.FC<WebGLLogoLayerProps> = ({ themeId, suspend
     let renderer: THREE.WebGLRenderer;
     try {
       renderer = new THREE.WebGLRenderer({
-        antialias: true,
+        antialias: tier === 'high',
         alpha: true,
-        powerPreference: 'high-performance',
+        powerPreference: tier === 'high' ? 'high-performance' : 'low-power',
       });
     } catch {
       emblemRegistry.setWebGLActive(false);
       return;
     }
 
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = tier === 'high' ? Math.min(window.devicePixelRatio || 1, 2) : 1;
     renderer.setPixelRatio(dpr);
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.08;
+    renderer.toneMappingExposure = 1.06;
     renderer.setScissorTest(true);
     host.appendChild(renderer.domElement);
     emblemRegistry.setWebGLActive(true);
 
+    // Zero-KB procedural Studio IBL Environment Map for Apple/Linear-grade bevel reflections!
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const roomEnv = new RoomEnvironment();
+    const envTarget = pmrem.fromScene(roomEnv, 0.04);
+    const envMap = envTarget.texture;
+    roomEnv.dispose();
+    pmrem.dispose();
+
     const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 40);
 
-    // Local Draco + GLTF loader (zero external CDN dependencies)
     const dracoLoader = new DRACOLoader();
     dracoLoader.setDecoderPath('/draco/');
     const gltfLoader = new GLTFLoader();
@@ -214,11 +255,13 @@ export const WebGLLogoLayer: React.FC<WebGLLogoLayerProps> = ({ themeId, suspend
       let entry = emblemScenes.get(id);
       if (!entry) {
         const scene = new THREE.Scene();
-        scene.add(new THREE.HemisphereLight('#FFFFFF', '#98A2B3', 1.3));
-        const keyLight = new THREE.DirectionalLight('#FFFFFF', 1.75);
+        scene.environment = envMap;
+        scene.environmentIntensity = 0.65;
+        scene.add(new THREE.HemisphereLight('#FFFFFF', '#98A2B3', 0.9));
+        const keyLight = new THREE.DirectionalLight('#FFFFFF', 1.45);
         keyLight.position.set(3.5, 4.5, 5.2);
         scene.add(keyLight);
-        const rim = new THREE.DirectionalLight('#CBE0FA', 0.95);
+        const rim = new THREE.DirectionalLight('#CBE0FA', 0.85);
         rim.position.set(-4.0, -2.5, 3.0);
         scene.add(rim);
 
@@ -230,19 +273,19 @@ export const WebGLLogoLayer: React.FC<WebGLLogoLayerProps> = ({ themeId, suspend
 
         const baseMat = new THREE.MeshPhysicalMaterial({
           color: new THREE.Color(colors.base),
-          roughness: 0.32,
-          metalness: 0.06,
-          clearcoat: 0.28,
-          clearcoatRoughness: 0.28,
+          roughness: 0.28,
+          metalness: 0.1,
+          clearcoat: 0.36,
+          clearcoatRoughness: 0.22,
         });
         rig.add(new THREE.Mesh(getBaseGeo(shape), baseMat));
 
         const logoMat = new THREE.MeshPhysicalMaterial({
           color: new THREE.Color(colors.ink),
-          roughness: 0.24,
-          metalness: 0.16,
-          clearcoat: 0.42,
-          clearcoatRoughness: 0.2,
+          roughness: 0.22,
+          metalness: 0.22,
+          clearcoat: 0.5,
+          clearcoatRoughness: 0.18,
           side: THREE.DoubleSide,
         });
 
@@ -266,7 +309,7 @@ export const WebGLLogoLayer: React.FC<WebGLLogoLayerProps> = ({ themeId, suspend
     };
 
     // -------------------------------------------------------------------------
-    // PART 2: Real Blender Draco .glb Hardware Model Scenes (Theme-Synced PBR!)
+    // PART 2: Real Blender Draco .glb Hardware Model Scenes (IBL + Blueprint X-Ray!)
     // -------------------------------------------------------------------------
     interface ModelSceneEntry {
       scene: THREE.Scene;
@@ -275,6 +318,7 @@ export const WebGLLogoLayer: React.FC<WebGLLogoLayerProps> = ({ themeId, suspend
       rimLight: THREE.DirectionalLight;
       loaded: boolean;
       loading: boolean;
+      allMats: THREE.MeshStandardMaterial[];
       chassisMats: THREE.MeshStandardMaterial[];
       accentMats: THREE.MeshStandardMaterial[];
       ledMats: THREE.MeshStandardMaterial[];
@@ -286,17 +330,19 @@ export const WebGLLogoLayer: React.FC<WebGLLogoLayerProps> = ({ themeId, suspend
       let entry = modelScenes.get(reg.id);
       if (!entry) {
         const scene = new THREE.Scene();
-        scene.add(new THREE.HemisphereLight('#FFFDF8', '#8C96A8', 1.45));
+        scene.environment = envMap;
+        scene.environmentIntensity = 0.78;
+        scene.add(new THREE.HemisphereLight('#FFFDF8', '#8C96A8', 0.95));
 
-        const keyLight = new THREE.DirectionalLight('#FFFFFF', 1.9);
+        const keyLight = new THREE.DirectionalLight('#FFFFFF', 1.55);
         keyLight.position.set(4.0, 5.2, 5.4);
         scene.add(keyLight);
 
-        const rimLight = new THREE.DirectionalLight('#CBE0FA', 1.15);
+        const rimLight = new THREE.DirectionalLight('#CBE0FA', 1.05);
         rimLight.position.set(-4.5, 2.2, -3.5);
         scene.add(rimLight);
 
-        const fillLight = new THREE.DirectionalLight('#F7D4C0', 0.55);
+        const fillLight = new THREE.DirectionalLight('#F7D4C0', 0.45);
         fillLight.position.set(-3.2, -2.5, 4.0);
         scene.add(fillLight);
 
@@ -310,6 +356,7 @@ export const WebGLLogoLayer: React.FC<WebGLLogoLayerProps> = ({ themeId, suspend
           rimLight,
           loaded: false,
           loading: true,
+          allMats: [],
           chassisMats: [],
           accentMats: [],
           ledMats: [],
@@ -323,14 +370,15 @@ export const WebGLLogoLayer: React.FC<WebGLLogoLayerProps> = ({ themeId, suspend
             if (disposed || !entry) return;
             const root = gltf.scene;
 
-            // Collect semantic PBR materials exported from Blender for live Theme Mixer syncing
             root.traverse((obj) => {
               if ((obj as THREE.Mesh).isMesh) {
                 const mesh = obj as THREE.Mesh;
                 const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
                 mats.forEach((m) => {
                   const std = m as THREE.MeshStandardMaterial;
-                  if (!std || !std.name) return;
+                  if (!std) return;
+                  if (!entry!.allMats.includes(std)) entry!.allMats.push(std);
+                  if (!std.name) return;
                   if (std.name.startsWith('mat_chassis')) entry!.chassisMats.push(std);
                   else if (std.name.startsWith('mat_accent')) entry!.accentMats.push(std);
                   else if (std.name.startsWith('mat_led')) entry!.ledMats.push(std);
@@ -365,9 +413,12 @@ export const WebGLLogoLayer: React.FC<WebGLLogoLayerProps> = ({ themeId, suspend
     window.addEventListener('resize', onResize, { passive: true });
 
     let rafId = 0;
-    const renderLoop = () => {
+    let lastEcoFrame = 0;
+    const renderLoop = (now: number) => {
       rafId = requestAnimationFrame(renderLoop);
       if (document.hidden) return;
+      if (tier === 'eco' && now - lastEcoFrame < 33) return;
+      lastEcoFrame = now;
 
       const winW = window.innerWidth;
       const winH = window.innerHeight;
@@ -381,7 +432,6 @@ export const WebGLLogoLayer: React.FC<WebGLLogoLayerProps> = ({ themeId, suspend
       renderer.setScissorTest(true);
       const headerSafeTop = 65;
 
-      // Helper to apply unclipped viewport + header-safe scissor
       const setClippedBox = (rect: DOMRect, pad: number): boolean => {
         if (
           rect.width <= 4 ||
@@ -416,6 +466,7 @@ export const WebGLLogoLayer: React.FC<WebGLLogoLayerProps> = ({ themeId, suspend
 
       // A) Render all visible 3D extruded brand emblems
       for (const reg of emblemRegistry.getAll()) {
+        if (!reg.visible) continue;
         const rect = reg.el.getBoundingClientRect();
         if (!setClippedBox(rect, 18)) continue;
 
@@ -430,13 +481,14 @@ export const WebGLLogoLayer: React.FC<WebGLLogoLayerProps> = ({ themeId, suspend
         renderer.render(entry.scene, camera);
       }
 
-      // B) Render all visible Blender Draco .glb industrial hardware models (Theme-Synced PBR!)
+      // B) Render all visible Blender Draco .glb industrial hardware models (IBL + Blueprint X-Ray!)
       for (const reg of emblemRegistry.getAllModels()) {
+        if (!reg.visible) continue;
         const rect = reg.el.getBoundingClientRect();
-        if (!setClippedBox(rect, 8)) continue;
+        if (!setClippedBox(rect, reg.frameless ? 24 : 8)) continue;
 
         const asset = HARDWARE_MODELS[reg.modelId as HardwareModelId];
-        camera.position.set(0, 0.12, asset.cameraZ);
+        camera.position.set(0, 0.12, asset.cameraZ * reg.zoom);
 
         const entry = ensureModelScene(reg);
         if (!entry.loaded) continue;
@@ -446,15 +498,20 @@ export const WebGLLogoLayer: React.FC<WebGLLogoLayerProps> = ({ themeId, suspend
         const targetAccent = new THREE.Color(colors.base);
         const targetLed = new THREE.Color(colors.led);
 
-        entry.chassisMats.forEach((m) => m.color.lerp(targetChassis, 0.08));
-        entry.accentMats.forEach((m) => m.color.lerp(targetAccent, 0.08));
+        entry.allMats.forEach((m) => {
+          if (m.wireframe !== reg.wireframe) m.wireframe = reg.wireframe;
+        });
+        entry.chassisMats.forEach((m) => m.color.lerp(reg.wireframe ? targetLed : targetChassis, 0.1));
+        entry.accentMats.forEach((m) => m.color.lerp(reg.wireframe ? targetLed : targetAccent, 0.1));
         entry.ledMats.forEach((m) => {
-          m.color.lerp(targetLed, 0.1);
-          if (m.emissive) m.emissive.lerp(targetLed, 0.1);
+          m.color.lerp(targetLed, 0.12);
+          if (m.emissive) m.emissive.lerp(targetLed, 0.12);
         });
 
         entry.keyLight.position.set(pointer.x * 5.0 + 3.0, pointer.y * 4.0 + 4.5, 5.2);
-        entry.rimLight.color.lerp(new THREE.Color(preset.three.rimLightColor), 0.08);
+        entry.rimLight.color.lerp(new THREE.Color(isDark ? colors.led : preset.three.rimLightColor), 0.1);
+        entry.rimLight.intensity = isDark ? 1.65 : 1.05;
+        entry.scene.environmentIntensity = isDark ? 0.92 : 0.78;
 
         entry.rig.rotation.set(reg.rotX, reg.rotY, 0);
         entry.rig.scale.setScalar(1.0 + reg.hoverBoost * 0.05);
@@ -471,6 +528,7 @@ export const WebGLLogoLayer: React.FC<WebGLLogoLayerProps> = ({ themeId, suspend
       window.removeEventListener('resize', onResize);
       emblemRegistry.setWebGLActive(false);
 
+      envTarget.dispose();
       dracoLoader.dispose();
       baseGeoCache.forEach((g) => g.dispose());
       logoGeoCache.forEach((arr) => arr.forEach((g) => g.dispose()));

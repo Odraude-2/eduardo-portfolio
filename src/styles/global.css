@@ -29,6 +29,14 @@
   --pastel-butter: #F5E6AF;
   --pastel-butter-ink: #644A0B;
 
+  /* Solid Opaque 3D Plaque Surfaces (prevents translucent dark-mode bleed) */
+  --plaque-sky: #CBE0FA;
+  --plaque-mint: #C6E8D4;
+  --plaque-peach: #F7D4C0;
+  --plaque-butter: #F5E6AF;
+  --hardware-halo: radial-gradient(ellipse 68% 42% at 50% 62%, rgba(20, 23, 31, 0.08) 0%, transparent 74%);
+  --hardware-img-filter: drop-shadow(0 18px 26px rgba(14, 17, 24, 0.16));
+
   --accent-primary: #14171F;
   --accent-primary-ink: #F6F4EE;
   --accent-focus: #255392;
@@ -74,6 +82,12 @@
   --pastel-peach-ink: #7A3217;
   --pastel-butter: #F2E5B5;
   --pastel-butter-ink: #5D460B;
+  --plaque-sky: #C4DCF7;
+  --plaque-mint: #B7E2CB;
+  --plaque-peach: #F4CFC0;
+  --plaque-butter: #F2E5B5;
+  --hardware-halo: radial-gradient(ellipse 68% 42% at 50% 62%, rgba(16, 32, 27, 0.08) 0%, transparent 74%);
+  --hardware-img-filter: drop-shadow(0 18px 26px rgba(16, 32, 27, 0.16));
   --accent-primary: #10201B;
   --accent-primary-ink: #EFF5F2;
   --accent-focus: #1B6142;
@@ -100,6 +114,12 @@
   --pastel-peach-ink: #7D3113;
   --pastel-butter: #F3E3AA;
   --pastel-butter-ink: #62470B;
+  --plaque-sky: #C8DCF6;
+  --plaque-mint: #C6E4D4;
+  --plaque-peach: #F4C9B3;
+  --plaque-butter: #F3E3AA;
+  --hardware-halo: radial-gradient(ellipse 68% 42% at 50% 62%, rgba(31, 23, 20, 0.09) 0%, transparent 74%);
+  --hardware-img-filter: drop-shadow(0 18px 26px rgba(31, 23, 20, 0.17));
   --accent-primary: #1F1714;
   --accent-primary-ink: #F8F2EC;
   --accent-focus: #99421E;
@@ -126,6 +146,12 @@
   --pastel-peach-ink: #F8D5C4;
   --pastel-butter: rgba(241, 225, 166, 0.18);
   --pastel-butter-ink: #F6E9B9;
+  --plaque-sky: #253852;
+  --plaque-mint: #1D3D31;
+  --plaque-peach: #472C22;
+  --plaque-butter: #42381C;
+  --hardware-halo: radial-gradient(ellipse 66% 56% at 50% 54%, rgba(169, 204, 245, 0.17) 0%, rgba(168, 223, 196, 0.06) 44%, rgba(17, 20, 25, 0.0) 76%);
+  --hardware-img-filter: brightness(0.86) contrast(1.1) saturate(0.95) drop-shadow(0 22px 34px rgba(0, 0, 0, 0.65));
   --accent-primary: #F2EFE8;
   --accent-primary-ink: #111419;
   --accent-focus: #A9CCF5;
@@ -188,6 +214,47 @@ a {
 .font-mono-tech {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
+}
+
+html.lenis,
+html.lenis body {
+  height: auto;
+  scroll-behavior: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+/* Tactile editorial micro-grid sheen (pure CSS, zero feTurbulence) */
+.paper-grain-overlay {
+  background-image:
+    radial-gradient(var(--dot-grid) 0.75px, transparent 0.75px);
+  background-size: 28px 28px;
+}
+
+/* Animated nav link underline (scaleX 0 -> 1) */
+.nav-link-slide {
+  position: relative;
+}
+
+.nav-link-slide::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -4px;
+  height: 2px;
+  border-radius: 999px;
+  background-color: var(--accent-focus);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 240ms var(--ease-snap);
+}
+
+.nav-link-slide:hover::after,
+.nav-link-slide[data-active="true"]::after {
+  transform: scaleX(1);
 }
 
 /* Subtle drafting paper surface strictly anchored to schematic/canvas regions */

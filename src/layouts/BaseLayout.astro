@@ -5,8 +5,8 @@ interface Props {
 }
 
 const {
-  title = 'Eduardo — Critical Infrastructure, On-Premise AI & Full-Stack',
-  description = 'Personal site and interactive technical portfolio of Eduardo: critical infrastructure, 100GbE on-premise AI clusters, full-stack software, open-source, and hardware lab.',
+  title = 'Eduardo — IT Infrastructure, Health IT & Full-Stack Engineering',
+  description = 'Personal site and interactive technical portfolio of Eduardo: hospital IT infrastructure, Proxmox/VMware HA, Health IT (HL7/RIS/PACS), full-stack software, open-source, and hardware lab.',
 } = Astro.props;
 ---
 
@@ -16,6 +16,16 @@ const {
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content={description} />
+    <meta name="theme-color" content="#F6F4EE" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content="/models/server-rack.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content="/models/server-rack.png" />
     <title>{title}</title>
 
     <!-- Display: Cabinet Grotesk (Fontshare) · Body: Source Sans 3 · Mono: JetBrains Mono -->

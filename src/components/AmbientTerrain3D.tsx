@@ -334,13 +334,18 @@ export const AmbientTerrain3D: React.FC<AmbientTerrain3DProps> = ({
         grid.push(rowPts);
       }
 
-      // Directionally lit 3D terrain quads with smooth horizon depth fog
+      // Directionally lit 3D terrain quads with smooth 4-edge viewport fade (zero hard polygon seams!)
       const baseAlpha = isDark ? 0.24 : 0.32;
       for (let r = 0; r < rows; r++) {
-        const fog = smoothstep(0.0, 0.32, r / rows) * (1 - smoothstep(0.84, 1.0, r / rows) * 0.42);
-        if (fog < 0.02) continue;
+        const vNorm = (r + 0.5) / rows;
+        const edgeZ = smoothstep(0.0, 0.28, vNorm) * smoothstep(0.0, 0.26, 1 - vNorm);
+        if (edgeZ < 0.02) continue;
 
         for (let c = 0; c < cols; c++) {
+          const uNorm = (c + 0.5) / cols;
+          const edgeX = smoothstep(0.0, 0.22, uNorm) * smoothstep(0.0, 0.22, 1 - uNorm);
+          const fog = edgeZ * edgeX;
+          if (fog < 0.02) continue;
           const p00 = grid[r][c];
           const p10 = grid[r][c + 1];
           const p11 = grid[r + 1][c + 1];
@@ -424,6 +429,10 @@ export const AmbientTerrain3D: React.FC<AmbientTerrain3DProps> = ({
       ref={canvasRef}
       aria-hidden="true"
       className="three-stage-layer fixed inset-0 z-0 w-full h-full pointer-events-none select-none"
+      style={{
+        maskImage: 'radial-gradient(ellipse 86% 80% at 50% 54%, black 52%, transparent 98%)',
+        WebkitMaskImage: 'radial-gradient(ellipse 86% 80% at 50% 54%, black 52%, transparent 98%)',
+      }}
     />
   );
 };

@@ -99,10 +99,9 @@ export const SITE_CONFIG = {
   displayName: 'Eduardo',
   location: 'Santa Cruz, Bolivia',
   email: 'eduarrpp02@gmail.com',
-  // Update these URLs anytime — kept in one place for convenience
-  githubUrl: 'https://github.com/eduardo',
+  githubUrl: 'https://github.com/Odraude-2',
   linkedinUrl: 'https://www.linkedin.com/in/eduardo-castillovargas',
-  themePickerUrl: 'https://github.com/eduardo',
+  themePickerUrl: 'https://github.com/Odraude-2/omyzsh-theme-pickerv2',
   inputRemapperUrl: 'https://github.com/sezanzeb/input-remapper',
 };
 
@@ -117,12 +116,12 @@ export const UI_COPY = {
   hero: {
     headline: { en: 'Eduardo', es: 'Eduardo' },
     roleLine: {
-      en: 'SysAdmin, Critical Infrastructure, On-Premise AI & Full-Stack',
-      es: 'SysAdmin, Infraestructura Crítica, IA On-Premise y Full-Stack',
+      en: 'IT Infrastructure, Health IT Systems & Full-Stack Engineering',
+      es: 'Infraestructura TI, Health IT y Desarrollo Full-Stack',
     },
     subtitle: {
-      en: 'Operating high-availability Linux/Windows servers, Proxmox & VMware clusters, hardened networks, 100GbE local AI, and production web software.',
-      es: 'Operando servidores Linux/Windows en alta disponibilidad, clústeres Proxmox y VMware, redes endurecidas, IA local en 100GbE y software web en producción.',
+      en: 'Leading 24/7 hospital servers, Proxmox/VMware HA clusters, segmented networks, clinical HL7 (RIS/PACS) & BMS automation, production web platforms, and local AI labs.',
+      es: 'Operando servidores hospitalarios 24/7, clústeres HA Proxmox/VMware, redes segmentadas, integraciones clínicas HL7 (RIS/PACS) y BMS, software web en producción y laboratorio de IA local.',
     },
     primaryCta: { en: 'Explore Milestones', es: 'Ver Recorrido' },
     secondaryCta: { en: 'Download CV', es: 'Descargar CV' },

@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
 import {
   Search,
   ArrowUpRight,
@@ -12,6 +13,7 @@ import {
   GitBranch,
   Mail,
   Milestone,
+  Terminal,
 } from 'lucide-react';
 import { CASE_STUDIES, MILESTONES, UI_COPY, type Lang } from '../data/site';
 
@@ -32,6 +34,7 @@ interface CommandPaletteProps {
   onOpenCase: (id: string) => void;
   onCopyEmail: () => void;
   onPrintCv: () => void;
+  onOpenTerminal?: () => void;
 }
 
 export const CommandPalette: React.FC<CommandPaletteProps> = ({
@@ -43,6 +46,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
   onOpenCase,
   onCopyEmail,
   onPrintCv,
+  onOpenTerminal,
 }) => {
   const [query, setQuery] = useState('');
   const [selectedIdx, setSelectedIdx] = useState(0);
@@ -141,6 +145,16 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
         run: () => onCycleTheme(),
       },
       {
+        id: 'act-terminal',
+        label: lang === 'en' ? 'Open SysAdmin Terminal (`)' : 'Abrir Terminal SysAdmin (`)',
+        group: actGroup,
+        icon: <Terminal className="w-4 h-4" />,
+        run: () => {
+          onClose();
+          onOpenTerminal?.();
+        },
+      },
+      {
         id: 'act-lang',
         label: lang === 'en' ? 'Switch Language to Español' : 'Cambiar Idioma a English',
         group: actGroup,
@@ -148,7 +162,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
         run: () => onToggleLang(),
       },
     ];
-  }, [lang, onClose, onCopyEmail, onCycleTheme, onOpenCase, onPrintCv, onToggleLang]);
+  }, [lang, onClose, onCopyEmail, onCycleTheme, onOpenCase, onPrintCv, onOpenTerminal, onToggleLang]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -191,28 +205,36 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
     return () => window.removeEventListener('keydown', onKey);
   }, [open, filtered, selectedIdx, onClose]);
 
-  if (!open) return null;
-
   return (
-    <div
-      className="cmd-palette-overlay fixed inset-0 z-50 flex items-start justify-center pt-[12vh] px-4"
-      role="dialog"
-      aria-modal="true"
-      aria-label="Command Palette"
-    >
-      <div
-        className="fixed inset-0"
-        onClick={onClose}
-        style={{ backgroundColor: 'rgba(14, 17, 24, 0.44)' }}
-      />
-      <div
-        className="relative z-10 w-full max-w-lg rounded-2xl border overflow-hidden"
-        style={{
-          backgroundColor: 'var(--surface-elevated)',
-          borderColor: 'var(--border-strong)',
-          boxShadow: '0 22px 54px rgba(14, 17, 24, 0.22)',
-        }}
-      >
+    <AnimatePresence>
+      {open && (
+        <div
+          className="cmd-palette-overlay fixed inset-0 z-50 flex items-start justify-center pt-[12vh] px-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Command Palette"
+        >
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.16 }}
+            className="fixed inset-0"
+            onClick={onClose}
+            style={{ backgroundColor: 'rgba(14, 17, 24, 0.44)', backdropFilter: 'blur(3px)' }}
+          />
+          <motion.div
+            initial={{ opacity: 0, scale: 0.95, y: -10 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.96, y: -6 }}
+            transition={{ type: 'spring', stiffness: 440, damping: 32 }}
+            className="relative z-10 w-full max-w-lg rounded-2xl border overflow-hidden"
+            style={{
+              backgroundColor: 'var(--surface-elevated)',
+              borderColor: 'var(--border-strong)',
+              boxShadow: '0 22px 54px rgba(14, 17, 24, 0.22)',
+            }}
+          >
         <div
           className="flex items-center gap-3 px-4 py-3.5 border-b"
           style={{ borderColor: 'var(--border-hairline)' }}
@@ -270,7 +292,9 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
             })
           )}
         </div>
-      </div>
-    </div>
+          </motion.div>
+        </div>
+      )}
+    </AnimatePresence>
   );
 };
