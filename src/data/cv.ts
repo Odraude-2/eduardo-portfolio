@@ -79,7 +79,7 @@ export const CV_DATA = {
       },
       {
         lead: 'Software, Data, Local AI & Automation:',
-        text: 'Web applications and management systems with Node.js, Vue.js, Python, Rust, Go, and PostgreSQL plus QA/API Testing. Hands-on deployment of local AI inference clusters (vLLM, llama.cpp over 100GbE), isolated clinical HL7 channels (Mirth Connect), building BMS/IoT (MQTT, Modbus), and cross-stack observability (Telegraf, SNMP, Prometheus, Grafana).',
+        text: 'Web applications and management systems with Java, C, C#, TypeScript, JavaScript, Python, Rust, Go, Vue.js, Angular, Node.js, .NET, and PostgreSQL plus QA/API Testing. Hands-on deployment of local AI inference clusters (vLLM, llama.cpp over 100GbE), isolated clinical HL7 channels (Mirth Connect), building BMS/IoT (MQTT, Modbus), and cross-stack observability (Telegraf, SNMP, Prometheus, Grafana).',
       },
     ],
     es: [
@@ -93,7 +93,7 @@ export const CV_DATA = {
       },
       {
         lead: 'Desarrollo, Datos, IA Local & Automatización:',
-        text: 'Construcción de aplicaciones web y sistemas de gestión con Node.js, Vue.js, Python, Rust, Go y PostgreSQL, además de QA/API Testing. Experiencia en despliegue de inferencia de IA local (vLLM, llama.cpp sobre redes de 100 Gbps), canales clínicos HL7 (Mirth Connect), automatización BMS/IoT (MQTT, Modbus) y monitoreo transversal (Telegraf, SNMP, Prometheus, Grafana).',
+        text: 'Construcción de aplicaciones web y sistemas de gestión con Java, C, C#, TypeScript, JavaScript, Python, Rust, Go, Vue.js, Angular, Node.js, .NET y PostgreSQL, además de QA/API Testing. Experiencia en despliegue de inferencia de IA local (vLLM, llama.cpp sobre redes de 100 Gbps), canales clínicos HL7 (Mirth Connect), automatización BMS/IoT (MQTT, Modbus) y monitoreo transversal (Telegraf, SNMP, Prometheus, Grafana).',
       },
     ],
   },
@@ -312,10 +312,17 @@ export const CV_DATA = {
       },
     },
     {
-      label: { en: 'Development, Databases, AI & Automation', es: 'Desarrollo, Bases de Datos, IA & Automatización' },
+      label: { en: 'Languages & Frameworks', es: 'Lenguajes y Frameworks' },
       items: {
-        en: 'Node.js (Advanced), Vue.js, Python, Rust, Go, C#, PostgreSQL (pgAdmin, Supabase), API & E2E Testing (Postman, Cypress), Local LLM Inference (vLLM, llama.cpp), Mirth Connect (HL7), MQTT / Modbus (Advanced), Telegraf / SNMP / Prometheus / Grafana.',
-        es: 'Node.js (Avanzado), Vue.js, Python, Rust, Go, C#, PostgreSQL (pgAdmin, Supabase), QA & API Testing (Postman, Cypress), IA Local (vLLM, llama.cpp), Mirth Connect (HL7), MQTT / Modbus (Avanzado), Telegraf / SNMP / Prometheus / Grafana.',
+        en: 'Languages: Java, C, C#, TypeScript, JavaScript, Python, Rust, Go, SQL. Frameworks & Runtimes: Vue.js, Angular, Node.js (Advanced), .NET, PostgreSQL (pgAdmin, Supabase), QA & API Testing (Postman, Cypress).',
+        es: 'Lenguajes: Java, C, C#, TypeScript, JavaScript, Python, Rust, Go, SQL. Frameworks y Runtimes: Vue.js, Angular, Node.js (Avanzado), .NET, PostgreSQL (pgAdmin, Supabase), QA & API Testing (Postman, Cypress).',
+      },
+    },
+    {
+      label: { en: 'Health IT, BMS, Telemetry & Local AI', es: 'Health IT, BMS, Monitoreo e IA Local' },
+      items: {
+        en: 'Mirth Connect (HL7 · RIS/PACS), MQTT / Modbus (Advanced), Telegraf / SNMP / Prometheus / Grafana, Local LLM Inference (6× NVIDIA DGX Spark, vLLM, llama.cpp RPC, Bifrost).',
+        es: 'Mirth Connect (HL7 · RIS/PACS), MQTT / Modbus (Avanzado), Telegraf / SNMP / Prometheus / Grafana, Inferencia de IA Local (6× NVIDIA DGX Spark, vLLM, llama.cpp RPC, Bifrost).',
       },
     },
   ] as CvSkillGroup[],

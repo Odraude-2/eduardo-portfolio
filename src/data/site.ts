@@ -416,7 +416,7 @@ export const MILESTONES: MilestoneItem[] = [
     },
     featuredBrands: ['vue', 'postgres'],
     supportingBrands: ['node', 'rust', 'go', 'postman'],
-    stackTags: ['Vue.js', 'Node.js', 'PostgreSQL', 'Rust & Go', 'Postman API QA', 'Data Modeling'],
+    stackTags: ['Vue.js & Angular', 'Node.js & .NET', 'TypeScript / JS', 'Java / C / C#', 'Python / Rust / Go', 'PostgreSQL & QA'],
     caseStudyId: 'fullstack-prod',
   },
   {
@@ -451,6 +451,55 @@ export const MILESTONES: MilestoneItem[] = [
     hardwareModel: 'split-keyboard',
     stackTags: ['Theme Picker', 'Input Remapper', 'Alpine + Kopia', 'OpenMediaVault', 'RP2040 / QMK', 'ESP8266 / SDR'],
     opensThemeMixer: true,
+  },
+];
+
+export interface TechnicalIndexRow {
+  code: string;
+  label: Bilingual;
+  items: Bilingual;
+}
+
+export const TECHNICAL_INDEX: TechnicalIndexRow[] = [
+  {
+    code: '01',
+    label: { en: 'Programming Languages', es: 'Lenguajes de Programación' },
+    items: {
+      en: 'Java · C · C# · TypeScript · JavaScript · Python · Rust · Go · SQL',
+      es: 'Java · C · C# · TypeScript · JavaScript · Python · Rust · Go · SQL',
+    },
+  },
+  {
+    code: '02',
+    label: { en: 'Frameworks, Runtimes & QA', es: 'Frameworks, Runtimes y QA' },
+    items: {
+      en: 'Vue.js · Angular · Node.js · .NET · PostgreSQL (pgAdmin, Supabase) · Postman API Testing · Cypress E2E',
+      es: 'Vue.js · Angular · Node.js · .NET · PostgreSQL (pgAdmin, Supabase) · Pruebas API Postman · Cypress E2E',
+    },
+  },
+  {
+    code: '03',
+    label: { en: 'Systems & Virtualization', es: 'Sistemas y Virtualización' },
+    items: {
+      en: 'Linux (Debian, Ubuntu Server, Arch, NixOS) · Windows Server / Active Directory · Proxmox VE / PBS / PDM · VMware ESXi · Docker · Podman · Kubernetes · Portainer',
+      es: 'Linux (Debian, Ubuntu Server, Arch, NixOS) · Windows Server / Active Directory · Proxmox VE / PBS / PDM · VMware ESXi · Docker · Podman · Kubernetes · Portainer',
+    },
+  },
+  {
+    code: '04',
+    label: { en: 'Networking & Perimeter Security', es: 'Redes y Seguridad Perimetral' },
+    items: {
+      en: 'Cisco Switching · MikroTik Routing · VLAN Segmentation · WatchGuard · OPNsense · WireGuard · Tailscale · Cloudflare Tunnels · DNS',
+      es: 'Switching Cisco · Routing MikroTik · Segmentación VLAN · WatchGuard · OPNsense · WireGuard · Tailscale · Cloudflare Tunnels · DNS',
+    },
+  },
+  {
+    code: '05',
+    label: { en: 'Health IT, BMS, Telemetry & AI', es: 'Health IT, BMS, Monitoreo e IA' },
+    items: {
+      en: 'Mirth Connect (HL7 · RIS/PACS) · MQTT · Modbus · Sonoff / Tasmota · Telegraf · SNMP · Prometheus · Grafana · NVIDIA DGX Spark · vLLM · llama.cpp RPC · Bifrost',
+      es: 'Mirth Connect (HL7 · RIS/PACS) · MQTT · Modbus · Sonoff / Tasmota · Telegraf · SNMP · Prometheus · Grafana · NVIDIA DGX Spark · vLLM · llama.cpp RPC · Bifrost',
+    },
   },
 ];
 
@@ -494,10 +543,10 @@ export const PILLARS: PillarItem[] = [
     tone: 'butter',
     perspective: ['ai-dev'],
     purpose: {
-      en: 'Vue.js, Node.js, PostgreSQL, Python, Rust, Go, Postman API testing, Cypress E2E.',
-      es: 'Vue.js, Node.js, PostgreSQL, Python, Rust, Go, pruebas API Postman, Cypress E2E.',
+      en: 'Java, C, C#, TypeScript, JavaScript, Python, Rust, Go · Vue.js, Angular, Node.js, .NET, PostgreSQL, Postman, Cypress.',
+      es: 'Java, C, C#, TypeScript, JavaScript, Python, Rust, Go · Vue.js, Angular, Node.js, .NET, PostgreSQL, Postman, Cypress.',
     },
-    stack: ['Vue.js & Node.js', 'PostgreSQL', 'Python / Rust / Go', 'Cypress & Postman'],
+    stack: ['Java / C / C#', 'TypeScript / JS / Python', 'Rust / Go', 'Vue.js / Angular / Node.js / .NET', 'PostgreSQL & QA'],
   },
 ];
 

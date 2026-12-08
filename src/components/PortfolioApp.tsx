@@ -29,6 +29,7 @@ import {
   MILESTONES,
   OPEN_SOURCE,
   SITE_CONFIG,
+  TECHNICAL_INDEX,
   UI_COPY,
   type Lang,
   type PastelTone,
@@ -941,6 +942,67 @@ export const PortfolioApp: React.FC = () => {
                   </ul>
                 </div>
               </aside>
+            </div>
+
+            {/* Frameless Editorial Technical Index (Languages, Frameworks & Full CV Stack) */}
+            <div
+              id="stack"
+              className="reveal-block pt-12 border-t space-y-6"
+              style={{ borderColor: 'var(--border-hairline)' }}
+            >
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+                <h2
+                  className="font-display font-bold text-2xl sm:text-3xl tracking-[-0.02em]"
+                  style={{ color: 'var(--ink-primary)' }}
+                >
+                  {lang === 'en'
+                    ? 'Languages, Frameworks & Technical Stack'
+                    : 'Lenguajes, Frameworks y Stack Técnico'}
+                </h2>
+                <span className="font-mono-tech text-xs" style={{ color: 'var(--ink-subtle)' }}>
+                  {lang === 'en'
+                    ? 'Full inventory · Software, Systems & Infrastructure'
+                    : 'Inventario completo · Software, Sistemas e Infraestructura'}
+                </span>
+              </div>
+
+              <div
+                className="divide-y border-y"
+                style={{
+                  borderColor: 'var(--border-hairline)',
+                  backgroundColor: 'color-mix(in srgb, var(--surface-elevated) 72%, transparent)',
+                  backdropFilter: 'blur(8px)',
+                }}
+              >
+                {TECHNICAL_INDEX.map((row) => (
+                  <div
+                    key={row.code}
+                    className="grid grid-cols-1 md:grid-cols-12 gap-2 md:gap-6 px-4 sm:px-6 py-4 items-baseline"
+                    style={{ borderColor: 'var(--border-hairline)' }}
+                  >
+                    <div className="md:col-span-4 flex items-baseline gap-2.5">
+                      <span
+                        className="font-mono-tech text-[11px] font-semibold"
+                        style={{ color: 'var(--accent-focus)' }}
+                      >
+                        {row.code}
+                      </span>
+                      <h3
+                        className="font-display font-bold text-sm sm:text-[15px]"
+                        style={{ color: 'var(--ink-primary)' }}
+                      >
+                        {row.label[lang]}
+                      </h3>
+                    </div>
+                    <p
+                      className="md:col-span-8 font-mono-tech text-xs sm:text-[13px] leading-relaxed"
+                      style={{ color: 'var(--ink-secondary)' }}
+                    >
+                      {row.items[lang]}
+                    </p>
+                  </div>
+                ))}
+              </div>
             </div>
 
             {/* Open-Source Spotlight */}

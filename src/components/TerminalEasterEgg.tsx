@@ -116,11 +116,12 @@ export const TerminalEasterEgg: React.FC<TerminalEasterEggProps> = ({
       push(
         'out',
         [
+          '[Langs]   Java, C, C#, TypeScript, JavaScript, Python, Rust, Go, SQL',
+          '[Web]     Vue.js, Angular, Node.js, .NET, PostgreSQL, Postman, Cypress',
           '[Infra]   Proxmox VE/PBS/PDM, VMware ESXi, Linux, Active Directory',
           '[NetSec]  Cisco, MikroTik, VLANs, WatchGuard, OPNsense, Cloudflare Tunnels',
           '[Health]  Mirth Connect HL7 (RIS/PACS) | Separate BMS IoT (MQTT/Modbus)',
           '[Monitor] Telegraf, SNMP, API Collectors -> Prometheus & Grafana',
-          '[Code]    Vue.js, Node.js, PostgreSQL, Python, Rust, Go, Postman, Cypress',
         ].join('\n')
       );
       return;
