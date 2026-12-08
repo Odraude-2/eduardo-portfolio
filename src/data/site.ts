@@ -100,7 +100,7 @@ export const SITE_CONFIG = {
   location: 'Santa Cruz, Bolivia',
   email: 'eduarrpp02@gmail.com',
   githubUrl: 'https://github.com/Odraude-2',
-  linkedinUrl: 'https://www.linkedin.com/in/eduardo-castillovargas',
+  linkedinUrl: 'https://www.linkedin.com/in/eduardo-castillo-vargas/',
   themePickerUrl: 'https://github.com/Odraude-2/omyzsh-theme-pickerv2',
   inputRemapperUrl: 'https://github.com/sezanzeb/input-remapper',
 };
