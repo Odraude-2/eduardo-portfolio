@@ -56,6 +56,16 @@ const LazyWebGLLogoLayer = lazy(() =>
 
 function detectAdaptiveWebGL(): boolean {
   try {
+    // On touch/mobile screens (coarse pointer), iOS/Android async momentum scrolling
+    // causes fixed WebGL scissor overlays to lag behind DOM text during flick-scroll.
+    // Using native in-flow 3D CSS plaques + Cycles studio renders gives zero-lag 120Hz sync & faster LTE loads!
+    if (
+      typeof window !== 'undefined' &&
+      (window.matchMedia('(pointer: coarse)').matches || window.innerWidth < 768)
+    ) {
+      return false;
+    }
+
     const c = document.createElement('canvas');
     const fast =
       c.getContext('webgl2', { failIfMajorPerformanceCaveat: true }) ||

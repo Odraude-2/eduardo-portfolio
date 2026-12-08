@@ -187,7 +187,14 @@ export const WebGLLogoLayer: React.FC<WebGLLogoLayerProps> = ({ themeId, suspend
 
     const dpr = tier === 'high' ? Math.min(window.devicePixelRatio || 1, 2) : 1;
     renderer.setPixelRatio(dpr);
-    renderer.setSize(window.innerWidth, window.innerHeight);
+    const syncSize = () => {
+      const w = Math.max(1, Math.round(host.clientWidth || window.innerWidth));
+      const h = Math.max(1, Math.round(host.clientHeight || window.innerHeight));
+      renderer.setSize(w, h, false);
+      renderer.domElement.style.width = `${w}px`;
+      renderer.domElement.style.height = `${h}px`;
+    };
+    syncSize();
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.06;
     renderer.setScissorTest(true);
@@ -408,20 +415,31 @@ export const WebGLLogoLayer: React.FC<WebGLLogoLayerProps> = ({ themeId, suspend
     window.addEventListener('pointermove', onMove, { passive: true });
 
     const onResize = () => {
-      renderer.setSize(window.innerWidth, window.innerHeight);
+      syncSize();
     };
     window.addEventListener('resize', onResize, { passive: true });
+    window.visualViewport?.addEventListener('resize', onResize, { passive: true });
 
     let rafId = 0;
     let lastEcoFrame = 0;
+    let lastW = 0;
+    let lastH = 0;
     const renderLoop = (now: number) => {
       rafId = requestAnimationFrame(renderLoop);
       if (document.hidden) return;
       if (tier === 'eco' && now - lastEcoFrame < 33) return;
       lastEcoFrame = now;
 
-      const winW = window.innerWidth;
-      const winH = window.innerHeight;
+      const hostRect = host.getBoundingClientRect();
+      const winW = Math.max(1, Math.round(hostRect.width));
+      const winH = Math.max(1, Math.round(hostRect.height));
+      if (winW !== lastW || winH !== lastH) {
+        lastW = winW;
+        lastH = winH;
+        renderer.setSize(winW, winH, false);
+        renderer.domElement.style.width = `${winW}px`;
+        renderer.domElement.style.height = `${winH}px`;
+      }
       const preset = getThemePreset(themeRef.current);
       const isDark = preset.isDark;
 
@@ -430,21 +448,28 @@ export const WebGLLogoLayer: React.FC<WebGLLogoLayerProps> = ({ themeId, suspend
       if (suspendedRef.current) return;
 
       renderer.setScissorTest(true);
-      const headerSafeTop = 65;
+      const headerEl = document.querySelector('header');
+      const headerSafeTop = headerEl
+        ? Math.max(0, Math.ceil(headerEl.getBoundingClientRect().bottom - hostRect.top))
+        : 65;
 
       const setClippedBox = (rect: DOMRect, pad: number): boolean => {
+        const relLeft = rect.left - hostRect.left;
+        const relTop = rect.top - hostRect.top;
+        const relRight = relLeft + rect.width;
+        const relBottom = relTop + rect.height;
         if (
           rect.width <= 4 ||
           rect.height <= 4 ||
-          rect.bottom <= headerSafeTop ||
-          rect.top >= winH ||
-          rect.right <= 0 ||
-          rect.left >= winW
+          relBottom <= headerSafeTop ||
+          relTop >= winH ||
+          relRight <= 0 ||
+          relLeft >= winW
         ) {
           return false;
         }
-        const vpLeft = Math.floor(rect.left - pad);
-        const vpTop = Math.floor(rect.top - pad);
+        const vpLeft = Math.floor(relLeft - pad);
+        const vpTop = Math.floor(relTop - pad);
         const vpW = Math.ceil(rect.width + pad * 2);
         const vpH = Math.ceil(rect.height + pad * 2);
         const vpBottomGl = winH - (vpTop + vpH);
@@ -526,6 +551,7 @@ export const WebGLLogoLayer: React.FC<WebGLLogoLayerProps> = ({ themeId, suspend
       cancelAnimationFrame(rafId);
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('resize', onResize);
+      window.visualViewport?.removeEventListener('resize', onResize);
       emblemRegistry.setWebGLActive(false);
 
       envTarget.dispose();
