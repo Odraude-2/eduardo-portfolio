@@ -53,5 +53,11 @@ const {
   </head>
   <body>
     <slot />
+    <!-- Cloudflare Web Analytics (cookie-free RUM & Core Web Vitals) -->
+    <script
+      defer
+      src="https://static.cloudflareinsights.com/beacon.min.js"
+      data-cf-beacon='{"token": "aa404a27333b4c32a7377853734ff78b"}'
+    ></script>
   </body>
 </html>
