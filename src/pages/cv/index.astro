@@ -1,0 +1,288 @@
+---
+import { CV_DATA } from '../../data/cv';
+import { SITE_CONFIG } from '../../data/site';
+
+const langs = ['en', 'es'] as const;
+---
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Eduardo: Curriculum Vitae (A4 Printable)</title>
+<meta name="description" content="Bilingual A4 printable Curriculum Vitae of Eduardo: IT Infrastructure, SysAdmin, Health IT (HL7/RIS/PACS), 100GbE Local AI, and Full-Stack Software.">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#0a0d14">
+<link rel="preload" href="../fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/geist-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+<style is:inline>
+  @font-face {
+    font-family: "Geist";
+    src: url("../fonts/geist-latin.woff2") format("woff2");
+    font-weight: 100 900;
+    font-style: normal;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: "Geist Mono";
+    src: url("../fonts/geist-mono-latin.woff2") format("woff2");
+    font-weight: 100 900;
+    font-style: normal;
+    font-display: swap;
+  }
+  :root {
+    --font-display: "Geist", system-ui, sans-serif;
+    --font-body: "Geist", system-ui, sans-serif;
+    --font-mono: "Geist Mono", ui-monospace, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: #0a0d14; color: #e9edf3; font-family: var(--font-body); }
+  .cv-bar {
+    position: sticky; top: 0; z-index: 10; background: #0a0d14;
+    border-bottom: 1px solid rgb(233 237 243 / .12); padding: 14px 24px;
+  }
+  .cv-bar__wrap {
+    max-width: 840px; margin: 0 auto; display: flex; flex-wrap: wrap;
+    align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .cv-bar__back {
+    color: #e9edf3; text-decoration: none; font-size: 15px; font-weight: 500;
+    display: inline-flex; align-items: center; gap: 8px; min-height: 44px;
+  }
+  .cv-bar__back:hover { color: #5ab9fc; }
+  .cv-bar__actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .cv-lang-group {
+    display: inline-flex; border: 1px solid rgb(233 237 243 / .18); border-radius: 4px; overflow: hidden;
+  }
+  .cv-lang-btn {
+    min-height: 44px; padding: 0 14px; border: 0; background: transparent;
+    color: #9ba5b5; font: 500 14px/1 var(--font-mono); cursor: pointer;
+  }
+  .cv-lang-btn[aria-pressed="true"] { background: #1e2638; color: #e9edf3; }
+  .cv-print-btn {
+    min-height: 44px; padding: 0 20px; border: 0; border-radius: 4px;
+    background: #5ab9fc; color: #0a0d14; font: 500 15px/1 var(--font-body); cursor: pointer;
+  }
+  .cv-print-btn:hover { background: #81cbff; }
+  .cv-stage { padding: 32px 16px 64px; }
+  .cv-sheet {
+    max-width: 210mm; margin: 0 auto; background: #ffffff; color: #1a1f2b;
+    padding: 15mm 16mm; border-radius: 4px; box-shadow: 0 20px 60px rgb(0 0 0 / .45);
+    font-size: 9.4pt; line-height: 1.42; -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  .cv-sheet[hidden] { display: none; }
+  .cv-header {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start;
+    gap: 12px; padding-bottom: 10pt; margin-bottom: 11pt; border-bottom: 1.5pt solid #1c3d6e;
+  }
+  .cv-name { font-size: 21pt; line-height: 1.04; font-weight: 700; letter-spacing: 0.02em; color: #1c3d6e; }
+  .cv-role { font-size: 9.8pt; font-weight: 600; color: #111318; margin: 3pt 0 0; }
+  .cv-subrole { font-size: 8.4pt; font-weight: 500; color: #4a5568; margin: 2pt 0 0; }
+  .cv-meta { font-family: var(--font-mono); font-size: 8.2pt; line-height: 1.5; color: #2d3748; text-align: right; }
+  .cv-meta a { color: #1c3d6e; text-decoration: none; }
+  .cv-section { margin-bottom: 10pt; }
+  .cv-section h2 {
+    font-size: 9pt; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em;
+    color: #1c3d6e; border-bottom: 0.75pt solid #cbd5e1; padding-bottom: 2.5pt; margin: 0 0 5.5pt;
+    break-after: avoid; page-break-after: avoid;
+  }
+  .cv-summary { font-size: 9pt; line-height: 1.42; color: #1f2633; margin: 0 0 4pt; }
+  .cv-lead { font-weight: 600; color: #111318; }
+  .cv-item { break-inside: avoid; page-break-inside: avoid; margin-bottom: 7pt; }
+  .cv-row-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .cv-item-title { font-size: 9.4pt; font-weight: 600; color: #111318; }
+  .cv-item-org { font-weight: 500; color: #334155; }
+  .cv-item-period { font-family: var(--font-mono); font-size: 7.9pt; color: #526072; white-space: nowrap; }
+  .cv-sheet ul { margin: 2.5pt 0 0; padding-left: 14pt; }
+  .cv-sheet li { font-size: 8.85pt; line-height: 1.38; color: #1e2430; margin-bottom: 2pt; }
+  .cv-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16pt; }
+  .cv-cert-list { list-style: none; padding-left: 0; margin: 0; }
+  .cv-cert-list li { margin-bottom: 5pt; padding-left: 8pt; border-left: 1.5pt solid #cbd5e1; }
+  .cv-cert-issuer { font-size: 8pt; color: #526072; }
+  .cv-footer { border-top: 0.75pt dashed #cbd5e1; padding-top: 6pt; margin-top: 8pt; font-size: 8.2pt; color: #475467; }
+  @media (max-width: 680px) {
+    .cv-sheet { padding: 20px; }
+    .cv-meta { text-align: left; }
+    .cv-grid-2 { grid-template-columns: 1fr; }
+  }
+  @media print {
+    @page { size: A4 portrait; margin: 12mm 14mm; }
+    html, body { background: #ffffff !important; color: #111318 !important; }
+    .cv-bar { display: none !important; }
+    .cv-stage { padding: 0 !important; }
+    .cv-sheet {
+      max-width: none !important; margin: 0 !important; padding: 0 !important;
+      box-shadow: none !important; border-radius: 0 !important;
+    }
+    .cv-sheet[hidden] { display: none !important; }
+    .cv-meta a { color: #111318 !important; }
+  }
+</style>
+</head>
+<body>
+<header class="cv-bar">
+  <div class="cv-bar__wrap">
+    <a class="cv-bar__back" id="cv-back" href="../">&larr; Back to portfolio</a>
+    <div class="cv-bar__actions">
+      <div class="cv-lang-group" role="group" aria-label="CV Language">
+        <button class="cv-lang-btn" type="button" data-cv-lang="en" aria-pressed="true">EN</button>
+        <button class="cv-lang-btn" type="button" data-cv-lang="es" aria-pressed="false">ES</button>
+      </div>
+      <button class="cv-print-btn" type="button" id="cv-print">Print / Save PDF</button>
+    </div>
+  </div>
+</header>
+
+<main class="cv-stage">
+  {langs.map((l) => (
+    <article class="cv-sheet" data-sheet={l} hidden={l !== 'en'} aria-label={l === 'en' ? 'Curriculum Vitae (English)' : 'Currículum Vitae (Español)'}>
+      <div class="cv-header">
+        <div>
+          <div class="cv-name">{SITE_CONFIG.displayName.toUpperCase()}</div>
+          <p class="cv-role">{CV_DATA.headline[l]}</p>
+          <p class="cv-subrole">{CV_DATA.subheadline[l]}</p>
+        </div>
+        <div class="cv-meta">
+          <div>{CV_DATA.location}</div>
+          <div><a href={`mailto:${SITE_CONFIG.email}`}>{SITE_CONFIG.email}</a></div>
+          <div>
+            <a href={SITE_CONFIG.linkedinUrl} target="_blank" rel="noreferrer">LinkedIn</a>
+            {' · '}
+            <a href={SITE_CONFIG.githubUrl} target="_blank" rel="noreferrer">GitHub</a>
+          </div>
+        </div>
+      </div>
+
+      <section class="cv-section">
+        <h2>{CV_DATA.sections.profile[l]}</h2>
+        <p class="cv-summary">{CV_DATA.profileIntro[l]}</p>
+        {CV_DATA.profilePillars[l].map((pillar) => (
+          <p class="cv-summary"><strong class="cv-lead">{pillar.lead}</strong> {pillar.text}</p>
+        ))}
+        <p class="cv-summary">{CV_DATA.profileClosing[l]}</p>
+      </section>
+
+      <section class="cv-section">
+        <h2>{CV_DATA.sections.experience[l]}</h2>
+        {CV_DATA.experience.map((exp) => (
+          <div class="cv-item">
+            <div class="cv-row-head">
+              <div class="cv-item-title">{exp.role[l]} <span class="cv-item-org">({exp.org})</span></div>
+              <span class="cv-item-period">{exp.period[l]}</span>
+            </div>
+            <ul>
+              {exp.bullets[l].map((b) => (
+                <li>{b.lead ? (<><strong class="cv-lead">{b.lead}</strong> {b.text}</>) : b.text}</li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </section>
+
+      <section class="cv-section">
+        <h2>{CV_DATA.sections.projects[l]}</h2>
+        {CV_DATA.projects.map((proj) => (
+          <div class="cv-item">
+            <div class="cv-item-title">{proj.title[l]}</div>
+            <p class="cv-summary">{proj.description[l]}</p>
+          </div>
+        ))}
+      </section>
+
+      <section class="cv-section cv-grid-2">
+        <div class="cv-item">
+          <h2>{CV_DATA.sections.education[l]}</h2>
+          {CV_DATA.education.map((edu) => (
+            <div style="margin-bottom:6pt">
+              <div class="cv-item-title">{edu.degree[l]}</div>
+              <div class="cv-summary">{edu.institution}, {edu.location}</div>
+              <div class="cv-item-period">{edu.period[l]}</div>
+            </div>
+          ))}
+        </div>
+        <div class="cv-item">
+          <h2>{CV_DATA.sections.certifications[l]}</h2>
+          <ul class="cv-cert-list">
+            {CV_DATA.certifications.map((cert) => (
+              <li>
+                <div class="cv-row-head">
+                  <span class="cv-lead">{cert.title[l]}</span>
+                  <span class="cv-item-period">{cert.date[l]}</span>
+                </div>
+                {cert.issuer && <div class="cv-cert-issuer">{cert.issuer}</div>}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <section class="cv-section cv-item">
+        <h2>{CV_DATA.sections.technicalSkills[l]}</h2>
+        <ul>
+          {CV_DATA.technicalSkills.map((grp) => (
+            <li><strong class="cv-lead">{grp.label[l]}:</strong> {grp.items[l]}</li>
+          ))}
+        </ul>
+      </section>
+
+      <section class="cv-section cv-grid-2 cv-item">
+        <div>
+          <h2>{CV_DATA.sections.softSkills[l]}</h2>
+          <p class="cv-summary">{CV_DATA.softSkills[l].join(' · ')}</p>
+        </div>
+        <div>
+          <h2>{CV_DATA.sections.languages[l]}</h2>
+          <p class="cv-summary">{CV_DATA.languages[l]}</p>
+          <p class="cv-summary"><strong class="cv-lead">{CV_DATA.sections.hobbies[l]}:</strong> {CV_DATA.hobbies[l]}</p>
+        </div>
+      </section>
+
+      <div class="cv-footer cv-item">
+        <strong class="cv-lead">{CV_DATA.sections.references[l]}:</strong> {CV_DATA.referencesNote[l]}
+      </div>
+    </article>
+  ))}
+</main>
+
+<script is:inline>
+  (function () {
+    var btns = document.querySelectorAll('[data-cv-lang]');
+    var sheets = document.querySelectorAll('[data-sheet]');
+    var backLink = document.getElementById('cv-back');
+    var printBtn = document.getElementById('cv-print');
+
+    function setLang(lang) {
+      var l = lang === 'es' ? 'es' : 'en';
+      document.documentElement.lang = l;
+      btns.forEach(function (b) {
+        b.setAttribute('aria-pressed', b.getAttribute('data-cv-lang') === l ? 'true' : 'false');
+      });
+      sheets.forEach(function (s) {
+        s.hidden = s.getAttribute('data-sheet') !== l;
+      });
+      if (backLink) {
+        backLink.href = l === 'es' ? '../es/' : '../';
+        backLink.textContent = l === 'es' ? '\u2190 Volver al portafolio' : '\u2190 Back to portfolio';
+      }
+      if (printBtn) {
+        printBtn.textContent = l === 'es' ? 'Imprimir / Guardar PDF' : 'Print / Save PDF';
+      }
+    }
+
+    btns.forEach(function (b) {
+      b.addEventListener('click', function () {
+        setLang(b.getAttribute('data-cv-lang'));
+      });
+    });
+
+    if (printBtn) {
+      printBtn.addEventListener('click', function () { window.print(); });
+    }
+
+    var params = new URLSearchParams(window.location.search);
+    if (params.get('lang') === 'es') setLang('es');
+  })();
+</script>
+</body>
+</html>
