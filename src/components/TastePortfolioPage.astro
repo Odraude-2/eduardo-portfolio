@@ -578,7 +578,7 @@ document.documentElement.classList.add('m-enter');setTimeout(()=>document.docume
     border-color: rgb(13 19 32 / .12);
   }
   html[data-theme="light"] #architecture .panel--dg {
-    background: #101726; border-color: rgb(13 19 32 / .14);
+    background: #eef3fb; border-color: rgb(13 19 32 / .12);
   }
   html[data-theme="light"] #craft { background: #eef3fa; }
   html[data-theme="light"] #craft::before {
@@ -688,7 +688,7 @@ document.documentElement.classList.add('m-enter');setTimeout(()=>document.docume
       radial-gradient(56% 36% at 16% 74%, rgb(52 211 153 / .24), transparent 68%),
       linear-gradient(180deg, #e9fcf8 0%, #dff5f9 100%);
   }
-  html[data-theme="aero"] .card {
+  html[data-theme="aero"] .card:not(.card--open) {
     background: linear-gradient(180deg, rgb(255 255 255 / .90) 0%, rgb(238 253 249 / .78) 52%, rgb(222 249 243 / .84) 100%);
     border-color: rgb(16 185 129 / .26);
     box-shadow: inset 0 1px 0 rgb(255 255 255 / .96), 0 16px 38px -20px rgb(6 95 70 / .22);
@@ -701,9 +701,11 @@ document.documentElement.classList.add('m-enter');setTimeout(()=>document.docume
     box-shadow: inset 0 1px 0 rgb(255 255 255 / .85);
   }
   html[data-theme="aero"] #architecture .panel--dg {
-    background: linear-gradient(180deg, #072926 0%, #051c1b 100%);
-    border-color: rgb(16 185 129 / .35);
-    box-shadow: inset 0 1px 0 rgb(167 243 208 / .25), 0 14px 32px -18px rgb(6 78 59 / .35);
+    background:
+      radial-gradient(75% 65% at 50% 0%, rgb(56 189 248 / .22), transparent 70%),
+      linear-gradient(180deg, rgb(255 255 255 / .92) 0%, rgb(226 251 246 / .86) 100%);
+    border-color: rgb(16 185 129 / .28);
+    box-shadow: inset 0 1px 0 #ffffff, 0 14px 32px -18px rgb(6 95 70 / .20);
   }
   html[data-theme="aero"] #craft {
     background:
@@ -1189,7 +1191,7 @@ document.documentElement.classList.add('m-enter');setTimeout(()=>document.docume
             data-fx-params='{"cell":11,"source":0,"ramp":0,"scale":0.58,"fill":0.56,"accent":0.14,"calm":0.2}'
           >
             <div class="stage">
-              <div class="at-rise fit" style="--fit-max:420px;--ax:max(24px, 50% - 210px);--ay:24px;--ay-sm:14px" data-ui-still>
+              <div class="at-rise fit" style="--fit-max:420px;--ax:max(24px, 50% - 210px);--ay:84px;--ay-sm:14px" data-ui-still>
                 <div class="ui ui-panel ui-pipe" data-ui="pipeline-board">
                   <div class="ui-pipe__head">
                     <svg class="ui-icon ui-pipe__branch" viewBox="0 0 16 16" aria-hidden="true"><circle cx="4.5" cy="3.5" r="1.5"/><circle cx="4.5" cy="12.5" r="1.5"/><circle cx="11.5" cy="5" r="1.5"/><path d="M4.5 5v6M11.5 6.5c0 2.6-2.2 3.6-5.6 4.6"/></svg>
@@ -1807,6 +1809,9 @@ document.documentElement.classList.add('m-enter');setTimeout(()=>document.docume
       var next = FX_PALETTES[theme] ? theme : 'dark';
       document.documentElement.dataset.theme = next;
       document.documentElement.dataset.tone = next === 'dark' ? 'dark' : 'light';
+      document.querySelectorAll('.dg').forEach(function (d) {
+        d.dataset.ground = next === 'dark' ? 'dark' : 'light';
+      });
       if (metaTheme) metaTheme.setAttribute('content', FX_PALETTES[next].meta);
       btns.forEach(function (b) {
         b.setAttribute('aria-checked', b.getAttribute('data-theme-btn') === next ? 'true' : 'false');

@@ -1222,7 +1222,7 @@ export const PORTFOLIO_COPY: Record<PageLang, PortfolioCopy> = {
         },
         {
           title: 'BMS propio y monitoreo de servidores',
-          body: 'Plataforma BMS independiente en Go, Rust (rustlyzer) y MQTT junto al monitoreo de servidores con Telegraf, Prometheus y Grafana.',
+          body: 'Plataforma BMS en Go, Rust (rustlyzer) y MQTT junto al monitoreo con Telegraf, Prometheus y Grafana.',
         },
         {
           title: 'Pipelines CI/CD y API testing',
