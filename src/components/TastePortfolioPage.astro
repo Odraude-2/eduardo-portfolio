@@ -10,9 +10,7 @@ const c = PORTFOLIO_COPY[lang];
 const p = c.assetPrefix;
 const canonicalUrl = lang === 'es' ? 'https://304400.xyz/es/' : 'https://304400.xyz/';
 const firstSys = c.workbench.systems[0];
-const firstHeroNode = c.hero.winThreads[0];
 const workbenchPayload = JSON.stringify(c.workbench.systems);
-const heroPayload = JSON.stringify(c.hero.winThreads);
 const dgxDiagramJson = JSON.stringify(c.architecture.dgxDiagram);
 const hospitalDiagramJson = JSON.stringify(c.architecture.hospitalDiagram);
 const fontCss = `
@@ -94,18 +92,18 @@ html[data-ground="sky"] {
 <link rel="modulepreload" href={`${p}assets/moments/liquid-type/moment.js`}>
 <style is:inline>
   /* Body reading copy stays at >= 7:1 contrast (--body-ink #d4dce8 on #0a0d14 = 13.8:1) */
-  .hero--centred .hero__lead, .hero__lead, .section-head > p, .wb-lead { color: var(--body-ink); }
-  #lab .section-head > p { color: var(--ink); }
+  .hero--statement .hero__lead, .hero__lead, .section-head > p, .wb-lead { color: var(--body-ink); }
+  #lab .section-head > p { color: var(--body-ink); }
 
   /* Edge-glow hover light (traces borders on hover/focus cleanly and fades out) */
   [data-glow] { position: relative; isolation: isolate; overflow: hidden; }
   [data-glow].is-fading > .fx-canvas { opacity: 0 !important; transition: opacity 600ms ease !important; }
 
-  /* Hero: full-bleed Bayer dither WebGL canvas on dedicated zero-padding layer */
-  .hero--centred {
+  /* Hero: full-bleed Bayer dither WebGL canvas behind clean architectural statement + 4 facts */
+  .hero--statement {
     isolation: isolate; position: relative; overflow: hidden;
     background: #070a11;
-    border-bottom: 1px solid rgb(90 185 252 / .10);
+    border-bottom: 1px solid rgb(90 185 252 / .12);
   }
   .hero-fx {
     position: absolute; inset: var(--nav, 72px) 0 0 0; z-index: 0;
@@ -121,96 +119,25 @@ html[data-ground="sky"] {
   .hero-fx > .loop-pause:focus-visible {
     outline: 2px solid #5ab9fc; outline-offset: 2px;
   }
-  .hero--centred > .wrap { position: relative; z-index: 2; }
-
-  /* Hero translucent dark glass stage (avoids backdrop-filter over WebGL compositor bug; zero nested video/pause) */
-  section.hero--centred .hero__window {
-    background:
-      radial-gradient(78% 72% at 50% 0%, rgb(90 185 252 / .16), rgb(11 16 27 / .88) 58%, rgb(8 12 20 / .94));
-    border: 1px solid rgb(90 185 252 / .24);
-    -webkit-mask-image: none; mask-image: none;
-    box-shadow: 0 28px 72px -24px rgb(0 0 0 / .85), inset 0 1px 0 rgb(255 255 255 / .12);
+  .hero--statement > .wrap { position: relative; z-index: 2; }
+  .hero--statement .pill { margin-bottom: var(--s-6); }
+  .hero--statement .hero__in {
+    height: 100%; display: flex; flex-direction: column; justify-content: space-between;
   }
-  .d-win {
-    background: rgb(15 21 34 / .92); color: #e9edf3; border-radius: var(--r-md); overflow: hidden;
-    font: 400 14px/1.4 var(--font-text);
-    box-shadow: 0 0 0 1px rgb(255 255 255 / .10), 0 28px 64px -26px rgb(0 0 0 / .90);
-    text-align: left;
+  .hero--statement .hero__lead { max-width: 48ch; }
+  .hero--statement .hero__facts {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 36px;
+    width: min(620px, 100%);
+    margin: var(--s-6) 0 0; padding-top: var(--s-5);
+    border-top: 1px solid rgb(233 237 243 / .14);
   }
-  .d-win__bar {
-    display: flex; align-items: center; gap: 10px; height: 38px; padding: 0 14px;
-    background: #121929; border-bottom: 1px solid rgb(255 255 255 / .08); font-size: 13px; color: #9ba5b5;
+  .hero--statement .hero__facts > div { display: grid; gap: 4px; align-content: start; }
+  .hero--statement .hero__facts dt {
+    font: 500 13px/1.25 var(--font-mono); color: var(--p-accent);
   }
-  .d-win__bar b { color: #e9edf3; font-weight: 500; }
-  .d-win__bar .sp { flex: 1; }
-  .d-win__dots { display: flex; gap: 6px; }
-  .d-win__dots i { width: 10px; height: 10px; border-radius: 50%; background: #364054; }
-  .d-win__body { display: grid; grid-template-columns: 268px 1fr; min-height: 292px; }
-  .inbox {
-    border-right: 1px solid rgb(255 255 255 / .08); padding: 10px;
-    display: grid; align-content: start; gap: 5px; background: rgb(9 13 22 / .55);
+  .hero--statement .hero__facts dd {
+    margin: 0; font: 500 15px/1.35 var(--font-text); color: #e9edf3;
   }
-  .inbox .q {
-    height: 30px; margin-bottom: 2px; border-radius: var(--r-sm);
-    background: rgb(255 255 255 / .05); border: 1px solid rgb(255 255 255 / .07);
-    display: flex; align-items: center; padding: 0 10px; color: #a8b4c6; font-size: 13px;
-  }
-  .inbox .t {
-    display: grid; grid-template-columns: 30px 1fr auto; gap: 2px 10px;
-    padding: 8px 9px; border-radius: var(--r-sm); font-size: 13px;
-    border: 1px solid transparent; cursor: pointer;
-    transition: background-color 180ms var(--ease), border-color 180ms var(--ease);
-  }
-  .inbox .t:hover { background: rgb(255 255 255 / .05); }
-  .inbox .t.is-on {
-    background: rgb(90 185 252 / .13);
-    border-color: rgb(90 185 252 / .30);
-  }
-  .inbox .t i {
-    grid-row: 1 / span 2; width: 30px; height: 30px; border-radius: var(--r-sm);
-    display: grid; place-items: center; font: 600 13px/1 var(--font-mono);
-    font-style: normal; color: #0a0d14;
-  }
-  .inbox .t b { font-weight: 500; color: #e9edf3; }
-  .inbox .t time { color: #a8b4c6; font-size: 13px; font-variant-numeric: tabular-nums; }
-  .inbox .t span {
-    grid-column: 2 / -1; color: #b9c5d6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-  }
-  .convo {
-    display: grid; min-width: 0; align-content: start; gap: 14px; padding: 18px 20px;
-  }
-  .h-tel__top {
-    display: flex; align-items: center; justify-content: space-between; gap: 12px;
-  }
-  .h-tel__title {
-    margin: 0; font: 500 17px/1.25 var(--font-display); color: #e9edf3; letter-spacing: -0.02em;
-  }
-  .h-tel__pill {
-    flex: none; padding: 3px 9px; border-radius: 3px;
-    font: 500 13px/1.2 var(--font-mono);
-    background: rgb(134 217 177 / .15); color: #86d9b1;
-    border: 1px solid rgb(134 217 177 / .28);
-  }
-  .h-tel__desc {
-    margin: 0; font-size: 14px; line-height: 1.5; color: #cdd7e6;
-  }
-  .h-tel__metrics {
-    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px;
-  }
-  .h-tel__card {
-    padding: 9px 11px; border-radius: var(--r-sm);
-    background: rgb(255 255 255 / .04); border: 1px solid rgb(255 255 255 / .08);
-    display: grid; gap: 3px;
-  }
-  .h-tel__k { font-size: 13px; color: #a4b1c4; }
-  .h-tel__v { font: 500 14px/1.25 var(--font-mono); color: #e9edf3; }
-  .h-tel__cmd {
-    padding: 9px 12px; border-radius: var(--r-sm);
-    background: #080c15; border: 1px solid rgb(90 185 252 / .24);
-    font: 400 13px/1.35 var(--font-mono); color: #86d9b1;
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-  }
-  .h-tel__cmd b { color: #5ab9fc; margin-right: 7px; font-weight: 600; }
 
   /* Subtle dark atmospheric architectural depth across sections */
   #workbench {
@@ -578,6 +505,7 @@ html[data-ground="sky"] {
     .cm-map { grid-template-columns: minmax(0, 1fr) 16px minmax(0, 1.15fr); }
   }
   @media (min-width: 640px) and (max-width: 1023px) {
+    .hero--statement .hero__facts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-4); }
     #faq { --h: 1; }
     #faq .section-head { margin-bottom: var(--s-3); }
     #faq .stack-rows li { padding: 3px 0; gap: 2px; }
@@ -613,14 +541,8 @@ html[data-ground="sky"] {
   }
   @media (max-width: 639px) {
     #craft.bg-mist, #lab.bg-band { --g-screen: calc(var(--hm, var(--h, 1)) * 100lvh); }
-    .hero__window .d-win__bar .sp ~ span { display: none; }
-    .d-win__body { grid-template-columns: 1fr; min-height: 0; }
-    .inbox { display: none; }
-    .convo { padding: 12px 14px; gap: 10px; }
-    .h-tel__pill { display: none; }
-    .h-tel__metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
-    .h-tel__card:last-child { display: none; }
-    .h-tel__cmd { display: none; }
+    .hero--statement .pill { margin-bottom: var(--s-5); }
+    .hero--statement .hero__facts { display: none; }
     .app.ui { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
     .app > .app__pane--list { display: none; }
     .app > .app__pane + .app__pane { border-left: 0; border-top: 0; }
@@ -720,18 +642,18 @@ html[data-ground="sky"] {
 </header>
 
 <main id="top">
-  <!-- 1. HERO (dealt: centred; full-bleed Bayer dither WebGL layer + edge-glow glass console) -->
-  <section class="hero hero--centred" data-enter aria-labelledby="hero-h">
+  <!-- 1. HERO (statement over full-bleed Bayer dither WebGL canvas + 4 factual pillars) -->
+  <section class="hero hero--statement" data-enter aria-labelledby="hero-h">
     <div
       class="hero-fx"
       data-ui-pause-host
       data-fx="bayer-dither"
       data-fx-seed="5"
       data-fx-palette='{"bg":"#070a11","surface":"#101829","ink":"#e9edf3","accent":"#5ab9fc"}'
-      data-fx-params='{"pixel":3,"tones":3,"intensity":0.92,"spread":0.60,"speed":0.28,"detail":0.45,"scale":0.42,"calm":0.72,"calmX":0.5,"calmY":0.28}'
+      data-fx-params='{"pixel":3,"tones":3,"intensity":0.96,"spread":0.68,"speed":0.28,"detail":0.45,"scale":0.44,"calm":0.64,"calmX":0.22,"calmY":0.36}'
     ></div>
-    <div class="wrap"><div class="hero-text">
-      <div class="hero__c">
+    <div class="wrap"><div class="hero-text hero__in">
+      <div>
         <a class="pill" href="#experience"><span>{c.hero.pillLead}</span><span class="muted">{c.hero.pillSub}</span></a>
         <h1 id="hero-h">{c.hero.h1}</h1>
         <p class="hero__lead">{c.hero.lead}</p>
@@ -740,56 +662,14 @@ html[data-ground="sky"] {
           <a class="btn btn--secondary" href="#workbench">{c.hero.secondaryCta}</a>
         </div>
       </div>
-      <div
-        class="hero__window"
-        data-glow="edge-glow"
-        data-glow-params='{"radius":6,"width":1.6,"glow":26,"bloom":0.65,"segment":0.42,"speed":260,"wash":0.32,"fill":0}'
-        aria-label={c.hero.winAriaLabel}
-      >
-        <div class="ly-piece d-win">
-          <div class="d-win__bar">
-            <span class="d-win__dots" aria-hidden="true"><i></i><i></i><i></i></span>
-            <span><b>{c.hero.winTitle}</b></span>
-            <span class="sp"></span>
-            <span>{c.hero.winMeta}</span>
+      <dl class="hero__facts">
+        {c.hero.facts.map((f) => (
+          <div>
+            <dt>{f.label}</dt>
+            <dd>{f.value}</dd>
           </div>
-          <div class="d-win__body">
-            <div class="inbox" role="tablist" aria-label={c.hero.winTitle}>
-              <div class="q" aria-hidden="true">{c.hero.winSearch}</div>
-              {c.hero.winThreads.map((t, idx) => (
-                <div
-                  class={idx === 0 ? 't is-on' : 't'}
-                  role="tab"
-                  tabindex="0"
-                  aria-selected={idx === 0 ? 'true' : 'false'}
-                  data-hero-node={t.id}
-                >
-                  <i style={`background:${t.bg}`}>{t.initials}</i>
-                  <b>{t.name}</b>
-                  <time>{t.time}</time>
-                  <span>{t.preview}</span>
-                </div>
-              ))}
-            </div>
-            <div class="convo" id="hero-tel-pane">
-              <div class="h-tel__top">
-                <p class="h-tel__title" id="hero-tel-title">{firstHeroNode.headline}</p>
-                <span class="h-tel__pill" id="hero-tel-status">{firstHeroNode.status}</span>
-              </div>
-              <p class="h-tel__desc" id="hero-tel-desc">{firstHeroNode.detail}</p>
-              <div class="h-tel__metrics" id="hero-tel-metrics">
-                {firstHeroNode.metrics.map((m) => (
-                  <div class="h-tel__card">
-                    <span class="h-tel__k">{m.label}</span>
-                    <span class="h-tel__v">{m.value}</span>
-                  </div>
-                ))}
-              </div>
-              <div class="h-tel__cmd"><b>$</b><span id="hero-tel-cmd">{firstHeroNode.cmd}</span></div>
-            </div>
-          </div>
-        </div>
-      </div>
+        ))}
+      </dl>
     </div></div>
   </section>
 
@@ -1335,58 +1215,8 @@ html[data-ground="sky"] {
   </div>
 </footer>
 
-<script is:inline id="hero-data" type="application/json" set:html={heroPayload}></script>
 <script is:inline id="wb-data" type="application/json" set:html={workbenchPayload}></script>
 <script is:inline define:vars={{ assetPrefix: p }}>
-  // 0. Interactive Hero Live Telemetry Switcher
-  (function () {
-    var dataEl = document.getElementById('hero-data');
-    if (!dataEl) return;
-    var nodes = [];
-    try { nodes = JSON.parse(dataEl.textContent || '[]'); } catch (e) { return; }
-    var tabs = document.querySelectorAll('[data-hero-node]');
-    var elTitle = document.getElementById('hero-tel-title');
-    var elStatus = document.getElementById('hero-tel-status');
-    var elDesc = document.getElementById('hero-tel-desc');
-    var elMetrics = document.getElementById('hero-tel-metrics');
-    var elCmd = document.getElementById('hero-tel-cmd');
-
-    function selectNode(id) {
-      var node = nodes.find(function (n) { return n.id === id; });
-      if (!node) return;
-      tabs.forEach(function (t) {
-        var on = t.getAttribute('data-hero-node') === id;
-        t.classList.toggle('is-on', on);
-        t.setAttribute('aria-selected', on ? 'true' : 'false');
-      });
-      if (elTitle) elTitle.textContent = node.headline;
-      if (elStatus) elStatus.textContent = node.status;
-      if (elDesc) elDesc.textContent = node.detail;
-      if (elCmd) elCmd.textContent = node.cmd;
-      if (elMetrics) {
-        elMetrics.innerHTML = '';
-        node.metrics.forEach(function (m) {
-          var card = document.createElement('div');
-          card.className = 'h-tel__card';
-          var k = document.createElement('span'); k.className = 'h-tel__k'; k.textContent = m.label;
-          var v = document.createElement('span'); v.className = 'h-tel__v'; v.textContent = m.value;
-          card.appendChild(k); card.appendChild(v);
-          elMetrics.appendChild(card);
-        });
-      }
-    }
-
-    tabs.forEach(function (tab) {
-      tab.addEventListener('click', function () { selectNode(tab.getAttribute('data-hero-node')); });
-      tab.addEventListener('keydown', function (ev) {
-        if (ev.key === 'Enter' || ev.key === ' ') {
-          ev.preventDefault();
-          selectNode(tab.getAttribute('data-hero-node'));
-        }
-      });
-    });
-  })();
-
   // 1. Interactive Systems Workbench row switcher
   (function () {
     var dataEl = document.getElementById('wb-data');

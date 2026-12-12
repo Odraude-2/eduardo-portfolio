@@ -71,29 +71,29 @@ export const CV_DATA = {
     en: [
       {
         lead: 'Infrastructure & On-Premise/Cloud:',
-        text: 'Advanced administration of Linux (Debian, Ubuntu, Arch, NixOS) and Windows Server / Active Directory. Migration and management of mission-critical virtualization on Proxmox VE/PBS/PDM and VMware ESXi.',
+        text: 'Advanced administration of Linux (Debian, Ubuntu, Arch, NixOS) and Windows Server / Active Directory. Separate virtualization and backup environments across Proxmox VE/PBS/PDM and VMware ESXi with Veeam Backup & Replication.',
       },
       {
         lead: 'Networking & Cybersecurity:',
-        text: 'Corporate network architecture and hardening with Cisco, MikroTik, WatchGuard, and OPNsense, strict VLAN segmentation, and encrypted tunnels (WireGuard, Tailscale, Cloudflare Tunnels).',
+        text: 'Corporate network architecture and hardening with Cisco, MikroTik, WatchGuard, and OPNsense, Layer-3 VLAN segmentation, and encrypted tunnels (WireGuard, Tailscale, Cloudflare Tunnels).',
       },
       {
-        lead: 'Software, Data, Local AI & Automation:',
-        text: 'CRMs, ERPs (travel agencies, livestock ranches, and hospital ERP in active development), and management platforms with Java, C, C#, TypeScript, JavaScript, Python, Rust, Go, Vue.js, Angular, Node.js, .NET, and PostgreSQL, plus CI/CD pipelines and QA/API Testing. Hands-on deployment of local AI inference clusters (vLLM, llama.cpp over 100GbE), isolated clinical HL7 channels (Mirth Connect), building BMS/IoT (MQTT, Modbus), and cross-stack observability (Telegraf, SNMP, Prometheus, Grafana).',
+        lead: 'Software, Clinical Integration, BMS & Local AI:',
+        text: 'CRMs, ERPs (travel agencies, livestock ranches, and hospital ERP in active development), CI/CD pipelines, and QA/API Testing with Java, C, C#, TypeScript, JavaScript, Python, Rust, Go, Vue.js, Angular, Node.js, .NET, and PostgreSQL. Built two separate hospital systems: clinical HL7 integration (Mirth Connect + custom RIS/PACS ↔ LIS middleware) and an independent BMS & server monitoring platform (Go, Rust, Next.js, MQTT, Kafka, Telegraf, Prometheus, Grafana, OTEL/Loki), plus on-premise 100GbE AI inference clusters (vLLM, llama.cpp).',
       },
     ],
     es: [
       {
         lead: 'Infraestructura & Cloud/On-Premise:',
-        text: 'Administración avanzada de Linux (Debian, Ubuntu, Arch, NixOS) y Windows Server / Active Directory. Migración y gestión de virtualización crítica sobre Proxmox VE/PBS/PDM y VMware ESXi.',
+        text: 'Administración avanzada de Linux (Debian, Ubuntu, Arch, NixOS) y Windows Server / Active Directory. Gestión de entornos separados de virtualización y backups sobre Proxmox VE/PBS/PDM y VMware ESXi con Veeam Backup & Replication.',
       },
       {
         lead: 'Redes & Ciberseguridad:',
-        text: 'Arquitectura y endurecimiento de redes con Cisco, MikroTik, WatchGuard y OPNsense, segmentación por VLANs y túneles seguros (WireGuard, Tailscale, Cloudflare Tunnels).',
+        text: 'Arquitectura y endurecimiento de redes con Cisco, MikroTik, WatchGuard y OPNsense, segmentación por VLANs de Capa 3 y túneles seguros (WireGuard, Tailscale, Cloudflare Tunnels).',
       },
       {
-        lead: 'Desarrollo, Datos, IA Local & Automatización:',
-        text: 'Desarrollo de CRMs y ERPs (agencias de viajes, haciendas ganaderas y ERP hospitalario en desarrollo) y aplicaciones web con Java, C, C#, TypeScript, JavaScript, Python, Rust, Go, Vue.js, Angular, Node.js, .NET y PostgreSQL, además de pipelines CI/CD y QA/API Testing. Experiencia en despliegue de inferencia de IA local (vLLM, llama.cpp sobre redes de 100 Gbps), canales clínicos HL7 (Mirth Connect), automatización BMS/IoT (MQTT, Modbus) y monitoreo transversal (Telegraf, SNMP, Prometheus, Grafana).',
+        lead: 'Desarrollo, Integración Clínica, BMS e IA Local:',
+        text: 'Desarrollo de CRMs y ERPs (agencias de viajes, haciendas ganaderas y ERP hospitalario en desarrollo), pipelines CI/CD y QA/API Testing con Java, C, C#, TypeScript, JavaScript, Python, Rust, Go, Vue.js, Angular, Node.js, .NET y PostgreSQL. Desarrollo de dos sistemas hospitalarios independientes: middleware clínico HL7 (Mirth Connect + puente propio RIS/PACS ↔ LIS) y plataforma propia de BMS y monitoreo de servidores (Go, Rust, Next.js, MQTT, Kafka, Telegraf, Prometheus, Grafana, OTEL/Loki), además de clústeres de IA local a 100 Gbps (vLLM, llama.cpp).',
       },
     ],
   },
@@ -118,16 +118,20 @@ export const CV_DATA = {
             text: 'End-to-end management of Linux servers (Debian, Ubuntu Server) and Windows Server 2019 / Active Directory infrastructure, implementing Organizational Units (OUs) and redundant domain controllers to ensure access control and service availability.',
           },
           {
-            lead: 'Virtualization & Critical Infrastructure:',
-            text: 'Deployment and administration of enterprise hypervisors on Proxmox VE and VMware ESXi, strengthening business continuity through automated backups and multi-site replication with Proxmox Backup Server (PBS) and Proxmox Datacenter Manager (PDM).',
+            lead: 'Virtualization & Backup Control (Separate Environments):',
+            text: 'Administration of separate hypervisor and DR environments: Proxmox VE clusters with automated multi-site replication via Proxmox Backup Server (PBS) and PDM, alongside VMware ESXi environments protected with Veeam Backup & Replication.',
           },
           {
             lead: 'Core Networking & Perimeter Security:',
-            text: 'Corporate network architecture and support (Cisco switches, MikroTik routers), strict VLAN segmentation, branch connectivity, and security policy hardening on WatchGuard and OPNsense firewalls.',
+            text: 'Corporate network architecture and support (Cisco switches, MikroTik routers), Layer-3 VLAN segmentation, branch connectivity, and security policy hardening on WatchGuard and OPNsense firewalls.',
           },
           {
-            lead: 'Clinical Interoperability, Building BMS & Observability:',
-            text: 'Maintained isolated Mirth Connect HL7 channels (HIS ↔ RIS/PACS) on the medical plane, separate building BMS automation (lighting, HVAC & power via Sonoff/Tasmota, MQTT & Modbus), and cross-stack read-only monitoring via Telegraf, SNMP & APIs into Prometheus and Grafana.',
+            lead: 'Clinical HL7 Middleware (RIS/PACS ↔ LIS):',
+            text: 'Engineered clinical interoperability combining Mirth Connect HL7 channels (OML, ORM, ORU, PDF) with a custom middleware interconnecting HIS, RIS/PACS imaging, and LIS laboratory systems.',
+          },
+          {
+            lead: 'Custom Hospital BMS & Server Observability:',
+            text: 'Built a separate Building Management System (Go microservices, Rust state analyzer, Next.js interactive floor maps, Mosquitto MQTT, Kafka, PostGIS, InfluxDB) and server/network monitoring with Telegraf, SNMP, Prometheus, OTEL, Loki, and Grafana.',
           },
           {
             lead: 'IT Leadership & Operations Management:',
@@ -140,16 +144,20 @@ export const CV_DATA = {
             text: 'Gestión integral de servidores Linux (Debian, Ubuntu Server) e infraestructura Windows Server 2019 / Active Directory, implementando Unidades Organizacionales (OUs) y controladores de dominio redundantes para garantizar el control de acceso y la disponibilidad del servicio.',
           },
           {
-            lead: 'Virtualización e Infraestructura Crítica:',
-            text: 'Despliegue y administración de hipervisores empresariales con Proxmox VE y VMware ESXi, optimizando la continuidad operativa mediante respaldos automatizados e interconexión multisitio con Proxmox Backup Server (PBS) y Proxmox Datacenter Manager (PDM).',
+            lead: 'Virtualización y Control de Backups (Entornos Separados):',
+            text: 'Administración de entornos independientes de virtualización y recuperación: clústeres Proxmox VE con respaldos automatizados y replicación multisitio en Proxmox Backup Server (PBS) y PDM, junto a entornos VMware ESXi protegidos con Veeam Backup & Replication.',
           },
           {
             lead: 'Redes Core y Seguridad Perimetral:',
-            text: 'Diseño y soporte de red corporativa (switches Cisco, routers MikroTik), segmentación segura mediante VLANs, conectividad entre sucursales y endurecimiento de políticas de seguridad en firewalls WatchGuard y OPNsense.',
+            text: 'Diseño y soporte de red corporativa (switches Cisco, routers MikroTik), segmentación por VLANs de Capa 3, conectividad entre sucursales y endurecimiento de políticas de seguridad en firewalls WatchGuard y OPNsense.',
           },
           {
-            lead: 'Integración Clínica, BMS y Monitoreo:',
-            text: 'Operación de canales clínicos HL7 en Mirth Connect (HIS ↔ RIS/PACS) en red médica aislada, automatización edilicia independiente (iluminación, aires y consumo vía Sonoff/Tasmota, MQTT y Modbus) y observabilidad transversal por Telegraf, SNMP y APIs en Prometheus y Grafana.',
+            lead: 'Middleware Clínico HL7 (RIS/PACS ↔ LIS):',
+            text: 'Desarrollo e integración clínica combinando canales HL7 en Mirth Connect (OML, ORM, ORU, PDF) con un middleware propio para interconectar HIS, imagenología (RIS/PACS) y laboratorio (LIS).',
+          },
+          {
+            lead: 'BMS Hospitalario Propio y Monitoreo de Servidores:',
+            text: 'Desarrollo de un sistema BMS independiente (microservicios en Go, analizador en Rust, mapas interactivos en Next.js, Mosquitto MQTT, Kafka, PostGIS e InfluxDB) y plataforma de monitoreo de servidores y red con Telegraf, SNMP, Prometheus, OTEL, Loki y Grafana.',
           },
           {
             lead: 'Liderazgo y Gestión de TI:',
@@ -298,10 +306,10 @@ export const CV_DATA = {
   ] as CvCertItem[],
   technicalSkills: [
     {
-      label: { en: 'Operating Systems & Virtualization', es: 'Sistemas Operativos & Virtualización' },
+      label: { en: 'Operating Systems, Virtualization & DR', es: 'Sistemas Operativos, Virtualización y DR' },
       items: {
-        en: 'Linux (Debian, Ubuntu Server, Arch, NixOS — Advanced), Windows Server / Active Directory (Advanced), Proxmox VE / PBS / PDM (Advanced), VMware ESXi, Docker / Podman (Advanced), Kubernetes (Basic), Portainer.',
-        es: 'Linux (Debian, Ubuntu Server, Arch, NixOS — Avanzado), Windows Server / Active Directory (Avanzado), Proxmox VE / PBS / PDM (Avanzado), VMware ESXi, Docker / Podman (Avanzado), Kubernetes (Básico), Portainer.',
+        en: 'Linux (Debian, Ubuntu Server, Arch, NixOS — Advanced), Windows Server / Active Directory (Advanced), Proxmox VE / PBS / PDM (Advanced), VMware ESXi, Veeam Backup & Replication, Docker / Podman (Advanced), Kubernetes (Basic), Portainer.',
+        es: 'Linux (Debian, Ubuntu Server, Arch, NixOS — Avanzado), Windows Server / Active Directory (Avanzado), Proxmox VE / PBS / PDM (Avanzado), VMware ESXi, Veeam Backup & Replication, Docker / Podman (Avanzado), Kubernetes (Básico), Portainer.',
       },
     },
     {
@@ -319,10 +327,10 @@ export const CV_DATA = {
       },
     },
     {
-      label: { en: 'Health IT, BMS, Telemetry & Local AI', es: 'Health IT, BMS, Monitoreo e IA Local' },
+      label: { en: 'Clinical Middleware, BMS, Monitoring & AI', es: 'Middleware Clínico, BMS, Monitoreo e IA' },
       items: {
-        en: 'Mirth Connect (HL7 · RIS/PACS), MQTT / Modbus (Advanced), Telegraf / SNMP / Prometheus / Grafana, Local LLM Inference (6× NVIDIA DGX Spark, vLLM, llama.cpp RPC, Bifrost).',
-        es: 'Mirth Connect (HL7 · RIS/PACS), MQTT / Modbus (Avanzado), Telegraf / SNMP / Prometheus / Grafana, Inferencia de IA Local (6× NVIDIA DGX Spark, vLLM, llama.cpp RPC, Bifrost).',
+        en: 'Mirth Connect HL7 + custom RIS/PACS↔LIS middleware, Custom Hospital BMS (Go, Rust, Next.js, Mosquitto MQTT, Kafka, PostGIS, InfluxDB), Telegraf / SNMP / Prometheus / OTEL / Loki / Grafana, Local LLM Inference (6× NVIDIA DGX Spark, vLLM, llama.cpp RPC, Bifrost).',
+        es: 'Mirth Connect HL7 + middleware propio RIS/PACS↔LIS, BMS Hospitalario Propio (Go, Rust, Next.js, Mosquitto MQTT, Kafka, PostGIS, InfluxDB), Telegraf / SNMP / Prometheus / OTEL / Loki / Grafana, Inferencia de IA Local (6× NVIDIA DGX Spark, vLLM, llama.cpp RPC, Bifrost).',
       },
     },
   ] as CvSkillGroup[],
