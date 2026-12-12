@@ -79,11 +79,17 @@ export interface PortfolioCopy {
     winMeta: string;
     winSearch: string;
     winThreads: {
+      id: string;
       initials: string;
       bg: string;
       name: string;
       time: string;
       preview: string;
+      status: string;
+      headline: string;
+      detail: string;
+      cmd: string;
+      metrics: { label: string; value: string }[];
       active?: boolean;
     }[];
     winPrompt: string;
@@ -260,9 +266,58 @@ export const PORTFOLIO_COPY: Record<PageLang, PortfolioCopy> = {
       winMeta: 'Proxmox VE · 100GbE',
       winSearch: 'Filter nodes',
       winThreads: [
-        { initials: 'PV', bg: '#5ab9fc', name: 'Proxmox HA', time: '10:42', preview: 'PBS replication verified on 2 sites', active: true },
-        { initials: 'DG', bg: '#86d9b1', name: '6x DGX Spark', time: '10:31', preview: 'vLLM + Bifrost over 100GbE QSFP28' },
-        { initials: 'HL', bg: '#f0c674', name: 'Mirth HL7', time: '10:12', preview: 'HIS to RIS/PACS medical VLAN' },
+        {
+          id: 'proxmox',
+          initials: 'PV',
+          bg: '#5ab9fc',
+          name: 'Proxmox HA',
+          time: '10:42',
+          preview: 'PBS replication verified on 2 sites',
+          status: 'Synced · 2 sites',
+          headline: 'Hospital Virtualization & Disaster Recovery',
+          detail: 'Proxmox VE & VMware ESXi clusters synchronized across two sites via Proxmox Backup Server (PBS) and PDM.',
+          cmd: 'pbs-verify --sites 2 --snapshot latest  →  OK (0 drift)',
+          metrics: [
+            { label: 'Hypervisors', value: 'PVE + ESXi' },
+            { label: 'Replication', value: 'PBS 2-Site' },
+            { label: 'Ops Team', value: '4-Person IT' },
+          ],
+          active: true,
+        },
+        {
+          id: 'dgx',
+          initials: 'DG',
+          bg: '#86d9b1',
+          name: '6x DGX Spark',
+          time: '10:31',
+          preview: 'vLLM + Bifrost over 100GbE QSFP28',
+          status: '6/6 online',
+          headline: 'Local AI Inference Fabric (768 GB Unified)',
+          detail: 'Six NVIDIA DGX Spark nodes routed through a Bifrost gateway serving vLLM over low-latency 100GbE QSFP28 links.',
+          cmd: 'bifrost-ctl health --fabric 100gbe  →  6/6 nodes ready',
+          metrics: [
+            { label: 'Unified RAM', value: '768 GB' },
+            { label: 'Fabric', value: '100GbE QSFP28' },
+            { label: 'Serving', value: 'vLLM + Bifrost' },
+          ],
+        },
+        {
+          id: 'mirth',
+          initials: 'HL',
+          bg: '#f0c674',
+          name: 'Mirth HL7',
+          time: '10:12',
+          preview: 'HIS to RIS/PACS medical VLAN',
+          status: 'Isolated VLAN',
+          headline: 'Clinical HL7 Routing & Network Segmentation',
+          detail: 'Mirth Connect channels bridging HIS, RIS/PACS, and LIS inside a dedicated medical VLAN separated from BMS MQTT.',
+          cmd: 'mirth-cli channels --plane medical  →  100% healthy',
+          metrics: [
+            { label: 'Protocol', value: 'HL7 OML/ORU' },
+            { label: 'Boundary', value: 'Medical VLAN' },
+            { label: 'Edge', value: 'OPNsense + WG' },
+          ],
+        },
       ],
       winPrompt: 'Verify overnight PBS snapshots, VLAN boundaries, and DGX Spark health.',
       winTime: '10:42',
@@ -932,9 +987,58 @@ export const PORTFOLIO_COPY: Record<PageLang, PortfolioCopy> = {
       winMeta: 'Proxmox VE · 100GbE',
       winSearch: 'Filtrar nodos',
       winThreads: [
-        { initials: 'PV', bg: '#5ab9fc', name: 'Proxmox HA', time: '10:42', preview: 'Replicación PBS verificada en 2 sitios', active: true },
-        { initials: 'DG', bg: '#86d9b1', name: '6x DGX Spark', time: '10:31', preview: 'vLLM + Bifrost sobre 100GbE QSFP28' },
-        { initials: 'HL', bg: '#f0c674', name: 'Mirth HL7', time: '10:12', preview: 'HIS hacia RIS/PACS en VLAN médica' },
+        {
+          id: 'proxmox',
+          initials: 'PV',
+          bg: '#5ab9fc',
+          name: 'Proxmox HA',
+          time: '10:42',
+          preview: 'Replicación PBS verificada en 2 sitios',
+          status: 'Sincronizado · 2 sitios',
+          headline: 'Virtualización Hospitalaria y Continuidad',
+          detail: 'Clústeres Proxmox VE y VMware ESXi replicados entre dos sedes con Proxmox Backup Server (PBS) y PDM.',
+          cmd: 'pbs-verify --sites 2 --snapshot latest  →  OK (0 fallos)',
+          metrics: [
+            { label: 'Hipervisores', value: 'PVE + ESXi' },
+            { label: 'Replicación', value: 'PBS 2 Sedes' },
+            { label: 'Equipo TI', value: '4 Personas' },
+          ],
+          active: true,
+        },
+        {
+          id: 'dgx',
+          initials: 'DG',
+          bg: '#86d9b1',
+          name: '6x DGX Spark',
+          time: '10:31',
+          preview: 'vLLM + Bifrost sobre 100GbE QSFP28',
+          status: '6/6 activos',
+          headline: 'Clúster Local de Inferencia IA (768 GB)',
+          detail: 'Seis nodos NVIDIA DGX Spark balanceados con gateway Bifrost sirviendo vLLM sobre enlaces 100GbE QSFP28.',
+          cmd: 'bifrost-ctl health --fabric 100gbe  →  6/6 nodos listos',
+          metrics: [
+            { label: 'Memoria', value: '768 GB Unif.' },
+            { label: 'Red', value: '100GbE QSFP28' },
+            { label: 'Motor', value: 'vLLM + Bifrost' },
+          ],
+        },
+        {
+          id: 'mirth',
+          initials: 'HL',
+          bg: '#f0c674',
+          name: 'Mirth HL7',
+          time: '10:12',
+          preview: 'HIS hacia RIS/PACS en VLAN médica',
+          status: 'VLAN aislada',
+          headline: 'Canales Clínicos HL7 y Segmentación',
+          detail: 'Integración Mirth Connect entre HIS, RIS/PACS y LIS en una VLAN clínica aislada de BMS MQTT y usuarios.',
+          cmd: 'mirth-cli channels --plane medical  →  100% estable',
+          metrics: [
+            { label: 'Protocolo', value: 'HL7 OML/ORU' },
+            { label: 'Plano', value: 'VLAN Médica' },
+            { label: 'Perímetro', value: 'OPNsense + WG' },
+          ],
+        },
       ],
       winPrompt: 'Verificar respaldos PBS nocturnos, fronteras VLAN en WatchGuard y salud de los 6 nodos DGX Spark.',
       winTime: '10:42',

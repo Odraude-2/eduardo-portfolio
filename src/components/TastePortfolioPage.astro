@@ -10,7 +10,9 @@ const c = PORTFOLIO_COPY[lang];
 const p = c.assetPrefix;
 const canonicalUrl = lang === 'es' ? 'https://304400.xyz/es/' : 'https://304400.xyz/';
 const firstSys = c.workbench.systems[0];
+const firstHeroNode = c.hero.winThreads[0];
 const workbenchPayload = JSON.stringify(c.workbench.systems);
+const heroPayload = JSON.stringify(c.hero.winThreads);
 const dgxDiagramJson = JSON.stringify(c.architecture.dgxDiagram);
 const hospitalDiagramJson = JSON.stringify(c.architecture.hospitalDiagram);
 const fontCss = `
@@ -76,6 +78,13 @@ const fontCss = `
   --display-tracking-xl: -0.045em;
   --body-ink: #d4dce8;
 }
+html[data-ground="sky"] {
+  --ground-bg: #0c1220;
+  --ground-surface: #131c2e;
+  --ground-ink: #e9edf3;
+  --ground-muted: #8891a1;
+  --ground-accent: #5ab9fc;
+}
 </style>
 <script is:inline>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
 <script is:inline src={`${p}assets/backgrounds/backgrounds.js`}></script>
@@ -88,76 +97,141 @@ const fontCss = `
   .hero--centred .hero__lead, .hero__lead, .section-head > p, .wb-lead { color: var(--body-ink); }
   #lab .section-head > p { color: var(--ink); }
 
-  /* Hero centred window (exact hero-centred.html geometry on lit sky ground) */
-  .hero__window {
-    background:
-      radial-gradient(90% 70% at 22% 28%, #d6e4f0 0%, transparent 62%),
-      radial-gradient(85% 65% at 78% 76%, #7da4c7 0%, transparent 65%),
-      linear-gradient(160deg, #b8cce0, #c8d8e6 55%, #9cb7d1);
+  /* Edge-glow hover light (traces borders on hover/focus cleanly and fades out) */
+  [data-glow] { position: relative; isolation: isolate; overflow: hidden; }
+  [data-glow].is-fading > .fx-canvas { opacity: 0 !important; transition: opacity 600ms ease !important; }
+
+  /* Hero: full-bleed Bayer dither WebGL canvas on dedicated zero-padding layer */
+  .hero--centred {
+    isolation: isolate; position: relative; overflow: hidden;
+    background: #070a11;
+    border-bottom: 1px solid rgb(90 185 252 / .10);
   }
-  .hero__window .loop-pause:focus-visible {
-    outline: 2px solid #0a0d14; outline-offset: 2px; box-shadow: 0 0 0 4px #ffffff;
+  .hero-fx {
+    position: absolute; inset: var(--nav, 72px) 0 0 0; z-index: 0;
+    padding: 0; margin: 0; background: #070a11;
+    pointer-events: none;
+  }
+  .hero-fx > .loop-pause {
+    pointer-events: auto;
+    z-index: 4; right: 20px; bottom: 20px;
+    background: rgb(10 13 20 / .78); color: #e9edf3;
+    border: 1px solid rgb(233 237 243 / .22);
+  }
+  .hero-fx > .loop-pause:focus-visible {
+    outline: 2px solid #5ab9fc; outline-offset: 2px;
+  }
+  .hero--centred > .wrap { position: relative; z-index: 2; }
+
+  /* Hero translucent dark glass stage (avoids backdrop-filter over WebGL compositor bug; zero nested video/pause) */
+  section.hero--centred .hero__window {
+    background:
+      radial-gradient(78% 72% at 50% 0%, rgb(90 185 252 / .16), rgb(11 16 27 / .88) 58%, rgb(8 12 20 / .94));
+    border: 1px solid rgb(90 185 252 / .24);
+    -webkit-mask-image: none; mask-image: none;
+    box-shadow: 0 28px 72px -24px rgb(0 0 0 / .85), inset 0 1px 0 rgb(255 255 255 / .12);
   }
   .d-win {
-    background: #131824; color: #e9edf3; border-radius: var(--r-md); overflow: hidden;
+    background: rgb(15 21 34 / .92); color: #e9edf3; border-radius: var(--r-md); overflow: hidden;
     font: 400 14px/1.4 var(--font-text);
-    box-shadow: 0 0 0 1px rgb(255 255 255 / .10), 0 30px 70px -30px rgb(0 0 0 / .85);
+    box-shadow: 0 0 0 1px rgb(255 255 255 / .10), 0 28px 64px -26px rgb(0 0 0 / .90);
     text-align: left;
   }
   .d-win__bar {
     display: flex; align-items: center; gap: 10px; height: 38px; padding: 0 14px;
-    border-bottom: 1px solid rgb(255 255 255 / .08); font-size: 13px; color: #9ba5b5;
+    background: #121929; border-bottom: 1px solid rgb(255 255 255 / .08); font-size: 13px; color: #9ba5b5;
   }
   .d-win__bar b { color: #e9edf3; font-weight: 500; }
   .d-win__bar .sp { flex: 1; }
   .d-win__dots { display: flex; gap: 6px; }
   .d-win__dots i { width: 10px; height: 10px; border-radius: 50%; background: #364054; }
-  .d-win__body { display: grid; grid-template-columns: 260px 1fr; min-height: 420px; }
+  .d-win__body { display: grid; grid-template-columns: 268px 1fr; min-height: 292px; }
   .inbox {
     border-right: 1px solid rgb(255 255 255 / .08); padding: 10px;
-    display: grid; align-content: start; gap: 4px;
+    display: grid; align-content: start; gap: 5px; background: rgb(9 13 22 / .55);
   }
   .inbox .q {
-    height: 32px; margin-bottom: 4px; border-radius: var(--r-sm);
-    background: rgb(255 255 255 / .06); display: flex; align-items: center;
-    padding: 0 10px; color: #9ba5b5; font-size: 13px;
+    height: 30px; margin-bottom: 2px; border-radius: var(--r-sm);
+    background: rgb(255 255 255 / .05); border: 1px solid rgb(255 255 255 / .07);
+    display: flex; align-items: center; padding: 0 10px; color: #a8b4c6; font-size: 13px;
   }
   .inbox .t {
     display: grid; grid-template-columns: 30px 1fr auto; gap: 2px 10px;
-    padding: 7px 8px; border-radius: var(--r-sm); font-size: 13px;
+    padding: 8px 9px; border-radius: var(--r-sm); font-size: 13px;
+    border: 1px solid transparent; cursor: pointer;
+    transition: background-color 180ms var(--ease), border-color 180ms var(--ease);
   }
-  .inbox .t.is-on { background: rgb(90 185 252 / .12); }
+  .inbox .t:hover { background: rgb(255 255 255 / .05); }
+  .inbox .t.is-on {
+    background: rgb(90 185 252 / .13);
+    border-color: rgb(90 185 252 / .30);
+  }
   .inbox .t i {
     grid-row: 1 / span 2; width: 30px; height: 30px; border-radius: var(--r-sm);
-    display: grid; place-items: center; font: 500 13px/1 var(--font-mono);
+    display: grid; place-items: center; font: 600 13px/1 var(--font-mono);
     font-style: normal; color: #0a0d14;
   }
   .inbox .t b { font-weight: 500; color: #e9edf3; }
-  .inbox .t time { color: #9ba5b5; font-size: 13px; font-variant-numeric: tabular-nums; }
+  .inbox .t time { color: #a8b4c6; font-size: 13px; font-variant-numeric: tabular-nums; }
   .inbox .t span {
-    grid-column: 2 / -1; color: #b5c0d0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    grid-column: 2 / -1; color: #b9c5d6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
-  .convo { display: grid; min-width: 0; align-content: start; }
-  .hero__window .d-chat { display: grid; gap: 6px; align-content: start; padding: 10px 14px; font-size: 14px; }
-  .d-msg {
-    max-width: 88%; padding: 8px 12px; border-radius: var(--r-md);
-    background: rgb(255 255 255 / .07); line-height: 1.4;
+  .convo {
+    display: grid; min-width: 0; align-content: start; gap: 14px; padding: 18px 20px;
   }
-  .d-msg--me { justify-self: end; background: #e9edf3; color: #0a0d14; }
-  .hero__window .d-msg--me small { display: none; }
-  .d-msg--bot { background: #1d2434; color: #e9edf3; }
-  .hero__window .d-msg--bot small { display: inline; margin: 0 0 0 8px; white-space: nowrap; color: #a8b3c5; font-size: 13px; }
-  .d-tool { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #b5c0d0; }
-  .d-tool::before {
-    content: ""; width: 13px; height: 13px; border-radius: 50%;
-    border: 2px solid #5ab9fc; border-right-color: transparent; flex: none;
+  .h-tel__top {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
   }
-  .acts { display: flex; gap: 8px; }
-  .acts span {
-    height: 28px; padding: 0 12px; border-radius: var(--r-sm); display: inline-flex;
-    align-items: center; font-size: 13px; font-weight: 500; background: #5ab9fc; color: #0a0d14;
+  .h-tel__title {
+    margin: 0; font: 500 17px/1.25 var(--font-display); color: #e9edf3; letter-spacing: -0.02em;
   }
-  .acts span + span { background: rgb(255 255 255 / .09); color: #e9edf3; }
+  .h-tel__pill {
+    flex: none; padding: 3px 9px; border-radius: 3px;
+    font: 500 13px/1.2 var(--font-mono);
+    background: rgb(134 217 177 / .15); color: #86d9b1;
+    border: 1px solid rgb(134 217 177 / .28);
+  }
+  .h-tel__desc {
+    margin: 0; font-size: 14px; line-height: 1.5; color: #cdd7e6;
+  }
+  .h-tel__metrics {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px;
+  }
+  .h-tel__card {
+    padding: 9px 11px; border-radius: var(--r-sm);
+    background: rgb(255 255 255 / .04); border: 1px solid rgb(255 255 255 / .08);
+    display: grid; gap: 3px;
+  }
+  .h-tel__k { font-size: 13px; color: #a4b1c4; }
+  .h-tel__v { font: 500 14px/1.25 var(--font-mono); color: #e9edf3; }
+  .h-tel__cmd {
+    padding: 9px 12px; border-radius: var(--r-sm);
+    background: #080c15; border: 1px solid rgb(90 185 252 / .24);
+    font: 400 13px/1.35 var(--font-mono); color: #86d9b1;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .h-tel__cmd b { color: #5ab9fc; margin-right: 7px; font-weight: 600; }
+
+  /* Subtle dark atmospheric architectural depth across sections */
+  #workbench {
+    background:
+      radial-gradient(68% 42% at 50% 0%, rgb(90 185 252 / .10), transparent 72%),
+      linear-gradient(rgb(255 255 255 / .022) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(255 255 255 / .022) 1px, transparent 1px),
+      var(--p-bg);
+    background-size: 100% 100%, 48px 48px, 48px 48px, 100% 100%;
+  }
+  #architecture {
+    background:
+      radial-gradient(60% 32% at 20% 8%, rgb(90 185 252 / .08), transparent 68%),
+      radial-gradient(55% 30% at 85% 68%, rgb(134 217 177 / .06), transparent 68%),
+      var(--p-bg);
+  }
+  #experience, #faq {
+    background:
+      radial-gradient(56% 40% at 82% 14%, rgb(90 185 252 / .08), transparent 70%),
+      var(--p-bg);
+  }
 
   /* App-frame recipe (sections-library.md) */
   .app.ui {
@@ -210,39 +284,67 @@ const fontCss = `
   }
   .wb-tool-chip .ic-tile { width: 24px; height: 24px; padding: 3px; border-radius: 4px; background: #e9edf3; }
 
-  /* Architecture 2x2 panels */
+  /* Architecture 2x2 panels (unified deep obsidian stage + subtle micro-grid) */
   #architecture .panel { --p-h: 292px; }
   #architecture .panel--sky {
     background:
-      radial-gradient(90% 70% at 25% 25%, #d6e4f0 0%, transparent 65%),
-      linear-gradient(160deg, #b8cce0, #c8d8e6 60%, #9cb7d1);
+      radial-gradient(85% 68% at 50% 0%, rgb(90 185 252 / .18), transparent 68%),
+      linear-gradient(rgb(255 255 255 / .028) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(255 255 255 / .028) 1px, transparent 1px),
+      linear-gradient(180deg, #0d1424, #080c15);
+    background-size: 100% 100%, 32px 32px, 32px 32px, 100% 100%;
+    border: 1px solid rgb(90 185 252 / .15);
   }
-  #architecture .panel--dg { background: var(--p-surface); }
+  #architecture .panel--sky .ui-panel {
+    box-shadow: 0 24px 60px -22px rgb(0 0 0 / .92), 0 0 0 1px rgb(90 185 252 / .20);
+  }
+  #architecture .panel--dg { background: #0d1320; border: 1px solid rgb(255 255 255 / .08); }
   #architecture .panel--dg .dg { width: 100%; height: 100%; }
 
-  /* Craft (liquid-type + 2-up linked cards with live product UI previews) */
-  #craft.bg-mist {
-    --g-screen: calc(var(--h, 1) * 100svh);
+  /* Craft (full-bleed Ridgeline 3D wave band + liquid-type + 2-up edge-glow cards) */
+  #craft {
+    isolation: isolate; position: relative; overflow: hidden;
+    background: #070a11;
     display: flex; flex-direction: column;
-    padding: var(--padt) 0 calc(var(--padb) + var(--bar));
   }
+  #craft::before {
+    content: ""; position: absolute; inset: 0 0 auto 0; height: 300px;
+    background: linear-gradient(to bottom, #070a11 0%, rgb(7 10 17 / .88) 46%, rgb(7 10 17 / 0) 100%);
+    pointer-events: none; z-index: 0;
+  }
+  #craft::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 84px;
+    background: linear-gradient(to bottom, rgb(10 13 20 / 0) 0%, #0a0d14 100%);
+    pointer-events: none; z-index: 0;
+  }
+  #craft > .wrap { position: relative; z-index: 1; }
   .craft-head { display: grid; gap: var(--s-3); margin-bottom: var(--s-5); }
   #craft .mo-lt__type {
     font-size: clamp(38px, 4.5vw, 66px); line-height: 1.04; letter-spacing: -0.035em;
     max-width: 24ch; margin: 0;
   }
   .craft-head p { max-width: 58ch; margin: 0; color: var(--body-ink); font-size: var(--t-lead); }
-  .craft-cards a.card { text-decoration: none; color: inherit; }
+  .craft-cards a.card {
+    text-decoration: none; color: inherit;
+    background: rgb(14 19 31 / .88);
+    border-color: rgb(90 185 252 / .16);
+    backdrop-filter: blur(8px);
+  }
   .craft-cards a.card:hover {
     transform: translateY(-2px);
-    border-color: color-mix(in oklab, var(--ink) 28%, transparent);
+    border-color: rgb(90 185 252 / .42);
   }
   .craft-cards a.card:hover .craft-mock { transform: scale(1.02); }
-  .craft-cards .panel {
+  :root #craft .craft-cards .panel {
     --p-h: 256px; height: var(--p-h); overflow: hidden;
-    background:
-      radial-gradient(90% 70% at 24% 24%, #d6e4f0 0%, transparent 64%),
-      linear-gradient(165deg, #bccfe2, #dce6f0);
+    background-color: #080c15;
+    background-image:
+      radial-gradient(85% 70% at 50% 0%, rgb(90 185 252 / .18), transparent 70%),
+      linear-gradient(rgb(255 255 255 / .03) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(255 255 255 / .03) 1px, transparent 1px),
+      linear-gradient(180deg, #0c1322, #070b14);
+    background-size: 100% 100%, 28px 28px, 28px 28px, 100% 100%;
+    border: 1px solid rgb(90 185 252 / .14);
     display: flex; align-items: center; justify-content: center; padding: 14px;
   }
   .craft-mock {
@@ -359,30 +461,33 @@ const fontCss = `
   .cred-list__title { font-weight: 500; color: var(--ink); font-size: 15px; line-height: 1.3; }
   .cred-list__detail { margin: 0; color: var(--body-ink); font-size: 14px; line-height: 1.35; }
 
-  /* Lab + Interactive QMK Split Keyboard Matrix (text left, visual right; light bg-band ground) */
-  #lab.bg-band {
-    --g-screen: calc(var(--h, 1) * 100svh);
-    --g-noise-soft: none;
-    display: flex; flex-direction: column;
-    padding: var(--padt) 0 calc(var(--padb) + var(--bar));
+  /* Lab + Interactive QMK Split Keyboard Matrix (unified dark obsidian stage) */
+  #lab {
+    background:
+      radial-gradient(62% 45% at 16% 12%, rgb(90 185 252 / .11), transparent 68%),
+      radial-gradient(48% 40% at 86% 82%, rgb(134 217 177 / .07), transparent 68%),
+      #0c1220;
+    border-top: 1px solid rgb(255 255 255 / .06);
+    border-bottom: 1px solid rgb(255 255 255 / .06);
   }
+  #lab .section-head > p { color: var(--body-ink); }
   #lab > .wrap { min-width: 0; width: min(100% - 2 * var(--gut), var(--container)); }
   .lab-left { display: grid; gap: var(--s-4); align-content: start; min-width: 0; }
-  .lab-left p { margin: 0; color: var(--ink); font-size: 16px; line-height: 1.55; }
+  .lab-left p { margin: 0; color: var(--body-ink); font-size: 16px; line-height: 1.55; }
   .lab-diy { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; font-size: 16px; color: var(--ink); }
-  .lab-diy li { padding: 8px 0; border-bottom: 1px solid rgb(10 13 20 / .14); }
+  .lab-diy li { padding: 8px 0; border-bottom: 1px solid var(--line); }
   .lab-diy li:first-child { padding-top: 0; }
   .lab-tools-frame {
     display: flex; flex-wrap: wrap; gap: 8px; padding: 12px;
-    background: rgb(255 255 255 / .52); border: 1px solid rgb(10 13 20 / .14); border-radius: var(--r-md);
+    background: #131a2a; border: 1px solid var(--line); border-radius: var(--r-md);
   }
   .lab-tools-frame .ic-tile {
     width: 40px; height: 40px; padding: 7px; border-radius: var(--r-sm);
-    background: #ffffff; border: 1px solid rgb(10 13 20 / .12);
+    background: #e9edf3; border: 1px solid rgb(255 255 255 / .12);
   }
   .lab-right { display: grid; gap: var(--s-4); align-content: start; }
   .lab-photo {
-    background: rgb(255 255 255 / .56); border: 1px solid rgb(10 13 20 / .14); border-radius: var(--r-md);
+    background: #131a2a; border: 1px solid rgb(90 185 252 / .18); border-radius: var(--r-md);
     height: 168px; padding: 0; display: block; overflow: hidden;
   }
   .lab-photo img { width: 100%; height: 100%; object-fit: cover; object-position: center 52%; display: block; }
@@ -464,7 +569,7 @@ const fontCss = `
     .exp-rack { height: 220px; }
     .cred-list li { padding: 5px 0; }
     .lab-photo { height: 124px; }
-    .craft-cards .panel { --p-h: 196px; padding: 10px; }
+    :root #craft .craft-cards .panel { --p-h: 196px; padding: 10px; }
     .cm-tui { grid-template-columns: 136px minmax(0, 1fr); min-height: 136px; }
     .cm-extra, .cm-foot { display: none; }
     .cm-preview { padding: 10px 12px; gap: 6px; }
@@ -489,7 +594,7 @@ const fontCss = `
     .exp-list__desc { font-size: 14px; line-height: 1.32; }
     .exp-rack { height: 176px; padding: 8px; }
     .cred-list li { padding: 4px 0; }
-    #craft .craft-cards .panel { --p-h: 288px; }
+    :root #craft .craft-cards .panel { --p-h: 328px; }
     #lab .section-head { margin-bottom: var(--s-3); }
     #lab .lab-tools-frame { display: none; }
     #lab .lab-left { gap: 8px; }
@@ -509,10 +614,13 @@ const fontCss = `
   @media (max-width: 639px) {
     #craft.bg-mist, #lab.bg-band { --g-screen: calc(var(--hm, var(--h, 1)) * 100lvh); }
     .hero__window .d-win__bar .sp ~ span { display: none; }
-    .d-win__body { grid-template-columns: 1fr; }
+    .d-win__body { grid-template-columns: 1fr; min-height: 0; }
     .inbox { display: none; }
-    .hero__window .d-chat { font-size: 13px; padding: 10px 12px; }
-    .hero__window .d-msg--bot small, .hero__window .d-tool { display: none; }
+    .convo { padding: 12px 14px; gap: 10px; }
+    .h-tel__pill { display: none; }
+    .h-tel__metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+    .h-tel__card:last-child { display: none; }
+    .h-tel__cmd { display: none; }
     .app.ui { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
     .app > .app__pane--list { display: none; }
     .app > .app__pane + .app__pane { border-left: 0; border-top: 0; }
@@ -524,7 +632,7 @@ const fontCss = `
     #architecture .card { --c-pad: 12px; }
     #architecture .card > p { font-size: 15px; line-height: 1.35; }
     #craft { --hm: 2; }
-    .craft-cards .panel { --p-h: 192px; padding: 10px; }
+    :root #craft .craft-cards .panel { --p-h: 192px; padding: 10px; }
     .cm-tui { grid-template-columns: 1fr; min-height: 0; }
     .cm-list {
       display: flex; flex-wrap: nowrap; gap: 6px; padding: 7px 10px;
@@ -612,8 +720,16 @@ const fontCss = `
 </header>
 
 <main id="top">
-  <!-- 1. HERO (dealt: centred; effect: gradient-mesh on lit sky ground) -->
+  <!-- 1. HERO (dealt: centred; full-bleed Bayer dither WebGL layer + edge-glow glass console) -->
   <section class="hero hero--centred" data-enter aria-labelledby="hero-h">
+    <div
+      class="hero-fx"
+      data-ui-pause-host
+      data-fx="bayer-dither"
+      data-fx-seed="5"
+      data-fx-palette='{"bg":"#070a11","surface":"#101829","ink":"#e9edf3","accent":"#5ab9fc"}'
+      data-fx-params='{"pixel":3,"tones":3,"intensity":0.92,"spread":0.60,"speed":0.28,"detail":0.45,"scale":0.42,"calm":0.72,"calmX":0.5,"calmY":0.28}'
+    ></div>
     <div class="wrap"><div class="hero-text">
       <div class="hero__c">
         <a class="pill" href="#experience"><span>{c.hero.pillLead}</span><span class="muted">{c.hero.pillSub}</span></a>
@@ -626,24 +742,28 @@ const fontCss = `
       </div>
       <div
         class="hero__window"
-        data-fx="gradient-mesh"
-        data-fx-seed="7"
-        data-fx-palette='{"bg":"#c6d3df","surface":"#d6e0e9","ink":"#25303a","accent":"#3f6a92"}'
-        role="img"
+        data-glow="edge-glow"
+        data-glow-params='{"radius":6,"width":1.6,"glow":26,"bloom":0.65,"segment":0.42,"speed":260,"wash":0.32,"fill":0}'
         aria-label={c.hero.winAriaLabel}
       >
-        <div class="ly-piece d-win" aria-hidden="true">
+        <div class="ly-piece d-win">
           <div class="d-win__bar">
-            <span class="d-win__dots"><i></i><i></i><i></i></span>
+            <span class="d-win__dots" aria-hidden="true"><i></i><i></i><i></i></span>
             <span><b>{c.hero.winTitle}</b></span>
             <span class="sp"></span>
             <span>{c.hero.winMeta}</span>
           </div>
           <div class="d-win__body">
-            <div class="inbox">
-              <div class="q">{c.hero.winSearch}</div>
-              {c.hero.winThreads.map((t) => (
-                <div class={t.active ? 't is-on' : 't'}>
+            <div class="inbox" role="tablist" aria-label={c.hero.winTitle}>
+              <div class="q" aria-hidden="true">{c.hero.winSearch}</div>
+              {c.hero.winThreads.map((t, idx) => (
+                <div
+                  class={idx === 0 ? 't is-on' : 't'}
+                  role="tab"
+                  tabindex="0"
+                  aria-selected={idx === 0 ? 'true' : 'false'}
+                  data-hero-node={t.id}
+                >
                   <i style={`background:${t.bg}`}>{t.initials}</i>
                   <b>{t.name}</b>
                   <time>{t.time}</time>
@@ -651,13 +771,21 @@ const fontCss = `
                 </div>
               ))}
             </div>
-            <div class="convo">
-              <div class="d-chat" data-ly-steps="900">
-                <div class="d-msg d-msg--me">{c.hero.winPrompt}<small>{c.hero.winTime}</small></div>
-                <div class="d-tool" data-step>{c.hero.winTool}</div>
-                <div class="d-msg d-msg--bot" data-step>{c.hero.winReply}<small>{c.hero.winReplyMeta}</small></div>
-                <div class="acts" data-step><span>{c.hero.winAct1}</span><span>{c.hero.winAct2}</span></div>
+            <div class="convo" id="hero-tel-pane">
+              <div class="h-tel__top">
+                <p class="h-tel__title" id="hero-tel-title">{firstHeroNode.headline}</p>
+                <span class="h-tel__pill" id="hero-tel-status">{firstHeroNode.status}</span>
               </div>
+              <p class="h-tel__desc" id="hero-tel-desc">{firstHeroNode.detail}</p>
+              <div class="h-tel__metrics" id="hero-tel-metrics">
+                {firstHeroNode.metrics.map((m) => (
+                  <div class="h-tel__card">
+                    <span class="h-tel__k">{m.label}</span>
+                    <span class="h-tel__v">{m.value}</span>
+                  </div>
+                ))}
+              </div>
+              <div class="h-tel__cmd"><b>$</b><span id="hero-tel-cmd">{firstHeroNode.cmd}</span></div>
             </div>
           </div>
         </div>
@@ -678,7 +806,13 @@ const fontCss = `
         </div>
       </div>
 
-      <div class="ui app fill" aria-label={c.workbench.appAriaLabel} data-ui-pause-host>
+      <div
+        class="ui app fill"
+        data-glow="edge-glow"
+        data-glow-params='{"radius":6,"width":1.6,"glow":26,"bloom":0.6,"segment":0.38,"speed":320,"wash":0.22,"fill":0}'
+        aria-label={c.workbench.appAriaLabel}
+        data-ui-pause-host
+      >
         <div class="app__pane app__pane--list">
           <div class="ui ui-panel ui-win" data-ui="window" data-ui-still>
             <div class="ui-win__bar">
@@ -793,10 +927,10 @@ const fontCss = `
             <p>{c.architecture.cards[1].body}</p>
             <div
               class="panel panel--sky"
-              data-fx="painterly-landscape"
+              data-fx="grid-pulse"
               data-fx-seed="21"
-              data-fx-palette='{"bg":"#c6d3df","surface":"#d6e0e9","ink":"#25303a","accent":"#3f6a92"}'
-              data-fx-params='{"speed":0,"blur":1,"brush":0.35,"slope":0,"hillY":0.3,"horizon":0.62}'
+              data-fx-palette='{"bg":"#0b111e","surface":"#131c2e","ink":"#5ab9fc","accent":"#86d9b1"}'
+              data-fx-params='{"cell":34,"lineOpacity":0.16,"pulses":7,"tail":3,"glow":0.75,"trace":0.75,"calm":0.2}'
             >
               <div class="stage">
                 <div class="at-rise fit" style="--fit-max:440px;--ax:max(24px, 50% - 220px);--ay:28px;--ay-sm:14px" data-ui-loop>
@@ -844,7 +978,13 @@ const fontCss = `
         <article class="card card--row card--open m-nolift span-6">
           <h3>{c.architecture.cards[3].title}</h3>
           <p>{c.architecture.cards[3].body}</p>
-          <div class="panel panel--sky">
+          <div
+            class="panel panel--sky"
+            data-fx="ascii-shade"
+            data-fx-seed="14"
+            data-fx-palette='{"bg":"#0b111e","surface":"#131c2e","ink":"#e9edf3","accent":"#5ab9fc"}'
+            data-fx-params='{"cell":11,"source":0,"ramp":0,"scale":0.58,"fill":0.56,"accent":0.14,"calm":0.2}'
+          >
             <div class="stage">
               <div class="at-rise fit" style="--fit-max:420px;--ax:max(24px, 50% - 210px);--ay:24px;--ay-sm:14px" data-ui-still>
                 <div class="ui ui-panel ui-pipe" data-ui="pipeline-board">
@@ -896,8 +1036,16 @@ const fontCss = `
     </div>
   </section>
 
-  <!-- 4. OPEN SOURCE & HARDWARE CRAFT (bg-mist + dealt moment: liquid-type) -->
-  <section class="section bg-mist" id="craft" aria-labelledby="craft-h">
+  <!-- 4. OPEN SOURCE & HARDWARE CRAFT (full-bleed Ridgeline 3D peaks + liquid-type + edge-glow cards) -->
+  <section
+    class="section"
+    id="craft"
+    data-fx="ridgeline"
+    data-fx-seed="9"
+    data-fx-palette='{"bg":"#070a11","surface":"#121a2a","ink":"#9db5d1","accent":"#5ab9fc"}'
+    data-fx-params='{"lines":44,"peak":0.44,"envelope":0.42,"noiseScale":2.5,"lineWidth":1.2,"span":0.92,"focus":0.5,"highlight":1,"calm":0.52,"calmX":0.25,"calmY":0.20}'
+    aria-labelledby="craft-h"
+  >
     <div class="wrap">
       <div data-moment="liquid-type" class="craft-head">
         <h2 id="craft-h" class="mo-lt__type">{c.craft.statement}</h2>
@@ -905,7 +1053,14 @@ const fontCss = `
       </div>
       <div class="grid craft-cards">
         {c.craft.cards.map((card) => (
-          <a class="card card--row span-6" href={card.href} target="_blank" rel="noreferrer">
+          <a
+            class="card card--row span-6"
+            data-glow="edge-glow"
+            data-glow-params='{"radius":6,"width":1.6,"glow":24,"bloom":0.6,"segment":0.42,"speed":220,"wash":0.28,"fill":1}'
+            href={card.href}
+            target="_blank"
+            rel="noreferrer"
+          >
             <h3>{card.title}</h3>
             <p>{card.body}</p>
             <div class="panel" role="img" aria-label={card.imgAlt}>
@@ -1036,8 +1191,8 @@ const fontCss = `
     </div>
   </section>
 
-  <!-- 6. PERSONAL LAB & INTERACTIVE RP2040/QMK SPLIT KEYBOARD (bg-band bg-bleed; text left, visual right) -->
-  <section class="section bg-band bg-bleed" id="lab" style="--hm: 2" aria-labelledby="lab-h">
+  <!-- 6. PERSONAL LAB & INTERACTIVE RP2040/QMK SPLIT KEYBOARD (unified dark obsidian stage) -->
+  <section class="section" id="lab" style="--hm: 2" aria-labelledby="lab-h">
     <div class="wrap">
       <div class="section-head">
         <h2 id="lab-h">{c.lab.heading}</h2>
@@ -1180,8 +1335,58 @@ const fontCss = `
   </div>
 </footer>
 
+<script is:inline id="hero-data" type="application/json" set:html={heroPayload}></script>
 <script is:inline id="wb-data" type="application/json" set:html={workbenchPayload}></script>
 <script is:inline define:vars={{ assetPrefix: p }}>
+  // 0. Interactive Hero Live Telemetry Switcher
+  (function () {
+    var dataEl = document.getElementById('hero-data');
+    if (!dataEl) return;
+    var nodes = [];
+    try { nodes = JSON.parse(dataEl.textContent || '[]'); } catch (e) { return; }
+    var tabs = document.querySelectorAll('[data-hero-node]');
+    var elTitle = document.getElementById('hero-tel-title');
+    var elStatus = document.getElementById('hero-tel-status');
+    var elDesc = document.getElementById('hero-tel-desc');
+    var elMetrics = document.getElementById('hero-tel-metrics');
+    var elCmd = document.getElementById('hero-tel-cmd');
+
+    function selectNode(id) {
+      var node = nodes.find(function (n) { return n.id === id; });
+      if (!node) return;
+      tabs.forEach(function (t) {
+        var on = t.getAttribute('data-hero-node') === id;
+        t.classList.toggle('is-on', on);
+        t.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+      if (elTitle) elTitle.textContent = node.headline;
+      if (elStatus) elStatus.textContent = node.status;
+      if (elDesc) elDesc.textContent = node.detail;
+      if (elCmd) elCmd.textContent = node.cmd;
+      if (elMetrics) {
+        elMetrics.innerHTML = '';
+        node.metrics.forEach(function (m) {
+          var card = document.createElement('div');
+          card.className = 'h-tel__card';
+          var k = document.createElement('span'); k.className = 'h-tel__k'; k.textContent = m.label;
+          var v = document.createElement('span'); v.className = 'h-tel__v'; v.textContent = m.value;
+          card.appendChild(k); card.appendChild(v);
+          elMetrics.appendChild(card);
+        });
+      }
+    }
+
+    tabs.forEach(function (tab) {
+      tab.addEventListener('click', function () { selectNode(tab.getAttribute('data-hero-node')); });
+      tab.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Enter' || ev.key === ' ') {
+          ev.preventDefault();
+          selectNode(tab.getAttribute('data-hero-node'));
+        }
+      });
+    });
+  })();
+
   // 1. Interactive Systems Workbench row switcher
   (function () {
     var dataEl = document.getElementById('wb-data');
