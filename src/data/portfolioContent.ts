@@ -722,7 +722,7 @@ export const PORTFOLIO_COPY: Record<PageLang, PortfolioCopy> = {
     },
     lab: {
       heading: 'Proxmox homelab and QMK keyboard',
-      lead: 'Self-hosted infrastructure and custom electronics maintained outside hospital hours.',
+      lead: 'Self-hosted infrastructure and custom electronics maintained outside working hours.',
       homelabHeading: 'Proxmox homelab and DIY bench',
       homelabText:
         'Dedicated Proxmox host, redundant OpenMediaVault NAS, OPNsense firewall, automated encrypted Alpine Linux + Kopia backups, Nextcloud, Immich, AdGuard Home, and zero-port access over Tailscale and Cloudflare Tunnels.',
@@ -1384,7 +1384,7 @@ export const PORTFOLIO_COPY: Record<PageLang, PortfolioCopy> = {
     },
     lab: {
       heading: 'Laboratorio personal y hardware',
-      lead: 'Infraestructura autoalojada y proyectos de electrónica mantenidos fuera del horario hospitalario.',
+      lead: 'Infraestructura autoalojada y proyectos de electrónica mantenidos fuera del horario de trabajo.',
       homelabHeading: 'Homelab Proxmox y banco DIY',
       homelabText:
         'Servidor Proxmox dedicado, NAS redundante en OpenMediaVault, firewall OPNsense, respaldos cifrados en Alpine Linux + Kopia, Nextcloud, Immich, AdGuard Home y acceso sin puertos abiertos por Tailscale y Cloudflare Tunnels.',
