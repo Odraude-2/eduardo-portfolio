@@ -220,7 +220,7 @@ const fontCss = `
   #architecture .panel--dg { background: var(--p-surface); }
   #architecture .panel--dg .dg { width: 100%; height: 100%; }
 
-  /* Craft (liquid-type + 2-up linked cards with studio renders) */
+  /* Craft (liquid-type + 2-up linked cards with live product UI previews) */
   #craft.bg-mist {
     --g-screen: calc(var(--h, 1) * 100svh);
     display: flex; flex-direction: column;
@@ -237,15 +237,103 @@ const fontCss = `
     transform: translateY(-2px);
     border-color: color-mix(in oklab, var(--ink) 28%, transparent);
   }
-  .craft-cards a.card:hover .frame__img { transform: scale(1.03); }
+  .craft-cards a.card:hover .craft-mock { transform: scale(1.02); }
   .craft-cards .panel {
-    --p-h: 248px; height: var(--p-h); overflow: hidden;
-    background: linear-gradient(165deg, #c6d6e6, #dce6f0);
-    display: block; padding: 14px;
+    --p-h: 256px; height: var(--p-h); overflow: hidden;
+    background:
+      radial-gradient(90% 70% at 24% 24%, #d6e4f0 0%, transparent 64%),
+      linear-gradient(165deg, #bccfe2, #dce6f0);
+    display: flex; align-items: center; justify-content: center; padding: 14px;
   }
-  .craft-cards .panel img {
-    width: 100%; height: 100%; object-fit: contain; display: block;
+  .craft-mock {
+    width: 100%; max-width: 540px;
+    background: #0f1522; color: #e9edf3;
+    border-radius: var(--r-md); overflow: hidden;
+    border: 1px solid rgb(255 255 255 / .12);
+    box-shadow: 0 20px 44px -22px rgb(10 13 20 / .65);
+    font: 400 13px/1.35 var(--font-mono);
     transition: transform 600ms var(--ease);
+    text-align: left;
+  }
+  .cm-bar {
+    display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px;
+    background: #131b2b; border-bottom: 1px solid rgb(255 255 255 / .08);
+    font-size: 13px; color: #b5c0d0;
+  }
+  .cm-dots { display: inline-flex; gap: 5px; flex: none; }
+  .cm-dots i { width: 8px; height: 8px; border-radius: 50%; background: #3b475e; display: block; }
+  .cm-title { color: #e9edf3; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cm-badge {
+    margin-left: auto; flex: none; padding: 2px 7px; border-radius: 3px;
+    font-size: 13px; font-weight: 500; line-height: 1.2;
+    background: rgb(90 185 252 / .15); color: #5ab9fc;
+  }
+  .cm-badge--ok { background: rgb(134 217 177 / .16); color: #86d9b1; }
+
+  /* Card 1: Oh My Zsh Theme Picker TUI */
+  .cm-tui {
+    display: grid; grid-template-columns: 158px minmax(0, 1fr);
+    min-height: 186px;
+  }
+  .cm-list {
+    border-right: 1px solid rgb(255 255 255 / .08); padding: 10px 8px;
+    display: grid; align-content: start; gap: 4px; background: #0c111c;
+  }
+  .cm-item {
+    display: flex; align-items: center; gap: 6px; padding: 5px 8px; border-radius: 3px;
+    color: #b5c0d0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .cm-item.is-on { background: rgb(90 185 252 / .15); color: #e9edf3; font-weight: 500; }
+  .cm-item.is-on i { color: #5ab9fc; font-style: normal; }
+  .cm-preview {
+    padding: 12px 14px; display: grid; align-content: space-between; gap: 10px; min-width: 0;
+  }
+  .cm-prompt-wrap { display: grid; gap: 8px; min-width: 0; }
+  .cm-prompt { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+  .cm-seg {
+    padding: 2px 8px; border-radius: 2px; font-size: 13px; font-weight: 500; line-height: 1.3;
+    white-space: nowrap;
+  }
+  .cm-seg--host { background: #5ab9fc; color: #0a0d14; }
+  .cm-seg--dir { background: #1c283e; color: #e9edf3; }
+  .cm-seg--git { background: #86d9b1; color: #0a0d14; }
+  .cm-cmd {
+    display: flex; align-items: center; gap: 7px; color: #e9edf3;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .cm-cmd b { color: #5ab9fc; font-weight: 600; }
+  .cm-status {
+    display: flex; align-items: center; gap: 6px; color: #86d9b1;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .cm-foot {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding-top: 8px; border-top: 1px solid rgb(255 255 255 / .08); color: #b5c0d0;
+  }
+  .cm-swatches { display: inline-flex; gap: 5px; }
+  .cm-swatches i { width: 14px; height: 10px; border-radius: 2px; display: block; border: 1px solid rgb(255 255 255 / .14); }
+
+  /* Card 2: Input Remapper Linux UI */
+  .cm-devbar {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 6px 12px; background: #0c111c; border-bottom: 1px solid rgb(255 255 255 / .08);
+    color: #b5c0d0; font-size: 13px;
+  }
+  .cm-devbar strong { color: #e9edf3; font-weight: 500; }
+  .cm-maps { padding: 10px 12px; display: grid; gap: 7px; }
+  .cm-map {
+    display: grid; grid-template-columns: minmax(0, 1fr) 16px minmax(0, 1.15fr) auto;
+    align-items: center; gap: 8px;
+  }
+  .cm-key {
+    display: inline-flex; align-items: center; padding: 3px 8px; border-radius: 3px;
+    background: #192235; border: 1px solid rgb(233 237 243 / .15);
+    color: #e9edf3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .cm-key--out { background: rgb(90 185 252 / .12); border-color: rgb(90 185 252 / .34); color: #e9edf3; }
+  .cm-arr { color: #5ab9fc; text-align: center; font-weight: 600; }
+  .cm-tag {
+    color: #b5c0d0; font-size: 13px; white-space: nowrap;
   }
 
   /* Experience split (no border-top above first row, crisp studio rack visual >= 25% coverage) */
@@ -376,7 +464,13 @@ const fontCss = `
     .exp-rack { height: 220px; }
     .cred-list li { padding: 5px 0; }
     .lab-photo { height: 124px; }
-    .craft-cards .panel { --p-h: 176px; }
+    .craft-cards .panel { --p-h: 196px; padding: 10px; }
+    .cm-tui { grid-template-columns: 136px minmax(0, 1fr); min-height: 136px; }
+    .cm-extra, .cm-foot { display: none; }
+    .cm-preview { padding: 10px 12px; gap: 6px; }
+    .cm-maps { padding: 8px 10px; gap: 6px; }
+    .cm-tag { display: none; }
+    .cm-map { grid-template-columns: minmax(0, 1fr) 16px minmax(0, 1.15fr); }
   }
   @media (min-width: 640px) and (max-width: 1023px) {
     #faq { --h: 1; }
@@ -395,7 +489,7 @@ const fontCss = `
     .exp-list__desc { font-size: 14px; line-height: 1.32; }
     .exp-rack { height: 176px; padding: 8px; }
     .cred-list li { padding: 4px 0; }
-    #craft .craft-cards .panel { --p-h: 324px; }
+    #craft .craft-cards .panel { --p-h: 288px; }
     #lab .section-head { margin-bottom: var(--s-3); }
     #lab .lab-tools-frame { display: none; }
     #lab .lab-left { gap: 8px; }
@@ -430,7 +524,18 @@ const fontCss = `
     #architecture .card { --c-pad: 12px; }
     #architecture .card > p { font-size: 15px; line-height: 1.35; }
     #craft { --hm: 2; }
-    .craft-cards .panel { --p-h: 156px; }
+    .craft-cards .panel { --p-h: 192px; padding: 10px; }
+    .cm-tui { grid-template-columns: 1fr; min-height: 0; }
+    .cm-list {
+      display: flex; flex-wrap: nowrap; gap: 6px; padding: 7px 10px;
+      border-right: 0; border-bottom: 1px solid rgb(255 255 255 / .08);
+    }
+    .cm-item { padding: 3px 7px; }
+    .cm-extra, .cm-foot, .cm-tag, .cm-badge { display: none; }
+    .cm-preview { padding: 9px 10px; gap: 6px; }
+    .cm-devbar { padding: 5px 10px; }
+    .cm-maps { padding: 8px 10px; gap: 5px; }
+    .cm-map { grid-template-columns: minmax(0, 1fr) 16px minmax(0, 1.15fr); gap: 6px; }
     .exp-rack { height: 390px; padding: 12px; }
     .exp-list li { padding: 7px 0; }
     .exp-list__top, .cred-list__top { flex-direction: column; gap: 2px; }
@@ -446,14 +551,14 @@ const fontCss = `
     .qmk-half { padding: 8px; gap: 5px; }
     .qmk-tab, .qmk-sfx { min-height: 44px; }
     .qmk-key { height: 44px; }
-    #faq .section-head { margin-bottom: var(--s-5); }
-    .stack-rows li { padding: 14px 0; gap: 5px; }
-    .stack-rows p { font-size: 16px; line-height: 1.48; }
-    .stack-icons-frame { margin-top: var(--s-5); padding: 14px; gap: 8px; }
-    .stack-icons-frame .ic-tile { width: 42px; height: 42px; padding: 7px; }
-    #faq .faq { gap: 24px; margin-top: var(--s-5); }
-    #faq .faq__item { padding-bottom: 14px; }
-    #faq .faq__item p { font-size: 16px; line-height: 1.48; }
+    #faq .section-head { margin-bottom: var(--s-4); }
+    .stack-rows li { padding: 10px 0; gap: 4px; }
+    .stack-rows p { font-size: 16px; line-height: 1.44; }
+    .stack-icons-frame { margin-top: var(--s-4); padding: 12px; gap: 8px; }
+    .stack-icons-frame .ic-tile { width: 40px; height: 40px; padding: 7px; }
+    #faq .faq { gap: 18px; margin-top: var(--s-4); }
+    #faq .faq__item { padding-bottom: 12px; }
+    #faq .faq__item p { font-size: 16px; line-height: 1.44; }
   }
 </style>
 </head>
@@ -803,8 +908,83 @@ const fontCss = `
           <a class="card card--row span-6" href={card.href} target="_blank" rel="noreferrer">
             <h3>{card.title}</h3>
             <p>{card.body}</p>
-            <div class="panel">
-              <img class="frame__img" src={card.imgSrc} alt={card.imgAlt} width="640" height="480" loading="lazy" decoding="async">
+            <div class="panel" role="img" aria-label={card.imgAlt}>
+              {card.imgSrc === 'theme-picker-ui' ? (
+                <div class="craft-mock" aria-hidden="true">
+                  <div class="cm-bar">
+                    <span class="cm-dots"><i></i><i></i><i></i></span>
+                    <span class="cm-title">omyzsh-theme-picker · ~/.zshrc</span>
+                    <span class="cm-badge">zsh</span>
+                  </div>
+                  <div class="cm-tui">
+                    <div class="cm-list">
+                      <span class="cm-item is-on"><i>▸</i>powerlevel10k</span>
+                      <span class="cm-item">agnoster</span>
+                      <span class="cm-item cm-extra">robbyrussell</span>
+                      <span class="cm-item cm-extra">af-magic</span>
+                    </div>
+                    <div class="cm-preview">
+                      <div class="cm-prompt-wrap">
+                        <div class="cm-prompt">
+                          <span class="cm-seg cm-seg--host">eduardo@arch</span>
+                          <span class="cm-seg cm-seg--dir">~/infra</span>
+                          <span class="cm-seg cm-seg--git">main</span>
+                        </div>
+                        <div class="cm-cmd"><b>❯</b><span>omz theme set powerlevel10k</span></div>
+                        <div class="cm-status"><span>✓</span><span>{lang === 'es' ? '~/.zshrc actualizado · listo' : '~/.zshrc synced · ready'}</span></div>
+                      </div>
+                      <div class="cm-foot">
+                        <span class="cm-swatches">
+                          <i style="background:#0a0d14"></i>
+                          <i style="background:#5ab9fc"></i>
+                          <i style="background:#86d9b1"></i>
+                          <i style="background:#f0c674"></i>
+                          <i style="background:#e9edf3"></i>
+                        </span>
+                        <span>{lang === 'es' ? '↑↓ vista · Enter aplicar' : '↑↓ preview · Enter apply'}</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                <div class="craft-mock" aria-hidden="true">
+                  <div class="cm-bar">
+                    <span class="cm-dots"><i></i><i></i><i></i></span>
+                    <span class="cm-title">input-remapper · Linux</span>
+                    <span class="cm-badge cm-badge--ok">{lang === 'es' ? 'Activo' : 'Injected'}</span>
+                  </div>
+                  <div class="cm-devbar">
+                    <strong>RP2040 Split / USB Mouse</strong>
+                    <span>dev-ergo</span>
+                  </div>
+                  <div class="cm-maps">
+                    <div class="cm-map">
+                      <span class="cm-key">CapsLock</span>
+                      <span class="cm-arr">→</span>
+                      <span class="cm-key cm-key--out">Ctrl + Esc</span>
+                      <span class="cm-tag">tap/hold</span>
+                    </div>
+                    <div class="cm-map">
+                      <span class="cm-key">BTN_SIDE</span>
+                      <span class="cm-arr">→</span>
+                      <span class="cm-key cm-key--out">Layer NAV</span>
+                      <span class="cm-tag">mouse</span>
+                    </div>
+                    <div class="cm-map">
+                      <span class="cm-key">Super + HJKL</span>
+                      <span class="cm-arr">→</span>
+                      <span class="cm-key cm-key--out">Arrow Keys</span>
+                      <span class="cm-tag">macro</span>
+                    </div>
+                    <div class="cm-map cm-extra">
+                      <span class="cm-key">BTN_EXTRA</span>
+                      <span class="cm-arr">→</span>
+                      <span class="cm-key cm-key--out">Workspace +1</span>
+                      <span class="cm-tag">udev</span>
+                    </div>
+                  </div>
+                </div>
+              )}
             </div>
           </a>
         ))}

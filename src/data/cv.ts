@@ -79,7 +79,7 @@ export const CV_DATA = {
       },
       {
         lead: 'Software, Data, Local AI & Automation:',
-        text: 'Web applications and management systems with Java, C, C#, TypeScript, JavaScript, Python, Rust, Go, Vue.js, Angular, Node.js, .NET, and PostgreSQL plus QA/API Testing. Hands-on deployment of local AI inference clusters (vLLM, llama.cpp over 100GbE), isolated clinical HL7 channels (Mirth Connect), building BMS/IoT (MQTT, Modbus), and cross-stack observability (Telegraf, SNMP, Prometheus, Grafana).',
+        text: 'CRMs, ERPs (travel agencies, livestock ranches, and hospital ERP in active development), and management platforms with Java, C, C#, TypeScript, JavaScript, Python, Rust, Go, Vue.js, Angular, Node.js, .NET, and PostgreSQL, plus CI/CD pipelines and QA/API Testing. Hands-on deployment of local AI inference clusters (vLLM, llama.cpp over 100GbE), isolated clinical HL7 channels (Mirth Connect), building BMS/IoT (MQTT, Modbus), and cross-stack observability (Telegraf, SNMP, Prometheus, Grafana).',
       },
     ],
     es: [
@@ -93,7 +93,7 @@ export const CV_DATA = {
       },
       {
         lead: 'Desarrollo, Datos, IA Local & Automatización:',
-        text: 'Construcción de aplicaciones web y sistemas de gestión con Java, C, C#, TypeScript, JavaScript, Python, Rust, Go, Vue.js, Angular, Node.js, .NET y PostgreSQL, además de QA/API Testing. Experiencia en despliegue de inferencia de IA local (vLLM, llama.cpp sobre redes de 100 Gbps), canales clínicos HL7 (Mirth Connect), automatización BMS/IoT (MQTT, Modbus) y monitoreo transversal (Telegraf, SNMP, Prometheus, Grafana).',
+        text: 'Desarrollo de CRMs y ERPs (agencias de viajes, haciendas ganaderas y ERP hospitalario en desarrollo) y aplicaciones web con Java, C, C#, TypeScript, JavaScript, Python, Rust, Go, Vue.js, Angular, Node.js, .NET y PostgreSQL, además de pipelines CI/CD y QA/API Testing. Experiencia en despliegue de inferencia de IA local (vLLM, llama.cpp sobre redes de 100 Gbps), canales clínicos HL7 (Mirth Connect), automatización BMS/IoT (MQTT, Modbus) y monitoreo transversal (Telegraf, SNMP, Prometheus, Grafana).',
       },
     ],
   },
@@ -252,12 +252,12 @@ export const CV_DATA = {
     {
       id: 'fullstack',
       title: {
-        en: 'Production Full-Stack Systems (Hacienda Las Mestizas & Wedding CRM)',
-        es: 'Sistemas Web Full-Stack en Producción (Hacienda Las Mestizas y CRM Bodas)',
+        en: 'CRM & ERP Systems, API Testing & CI/CD Pipelines',
+        es: 'Desarrollo de CRMs y ERPs, API Testing y Pipelines CI/CD',
       },
       description: {
-        en: 'Built a livestock operations & traceability web platform for Hacienda Las Mestizas and a Destination Wedding CRM using Vue.js, Node.js, and strictly normalized PostgreSQL schemas.',
-        es: 'Desarrollo de plataforma web de gestión ganadera para Hacienda Las Mestizas y CRM para bodas destino utilizando Vue.js, Node.js y esquemas PostgreSQL normalizados.',
+        en: 'Development and API testing of business CRMs and ERPs for travel agencies, livestock ranches, and an in-development hospital ERP using Vue.js, Node.js, .NET, normalized PostgreSQL schemas, Postman/Cypress QA suites, and automated CI/CD pipelines.',
+        es: 'Desarrollo y API testing de sistemas CRM y ERP para agencias de viajes, haciendas ganaderas y ERP hospitalario en desarrollo con Vue.js, Node.js, .NET, esquemas PostgreSQL normalizados, baterías QA en Postman/Cypress y pipelines CI/CD automatizados.',
       },
     },
   ] as CvProject[],
@@ -312,10 +312,10 @@ export const CV_DATA = {
       },
     },
     {
-      label: { en: 'Languages & Frameworks', es: 'Lenguajes y Frameworks' },
+      label: { en: 'Languages, Frameworks, CI/CD & QA', es: 'Lenguajes, Frameworks, CI/CD y QA' },
       items: {
-        en: 'Languages: Java, C, C#, TypeScript, JavaScript, Python, Rust, Go, SQL. Frameworks & Runtimes: Vue.js, Angular, Node.js (Advanced), .NET, PostgreSQL (pgAdmin, Supabase), QA & API Testing (Postman, Cypress).',
-        es: 'Lenguajes: Java, C, C#, TypeScript, JavaScript, Python, Rust, Go, SQL. Frameworks y Runtimes: Vue.js, Angular, Node.js (Avanzado), .NET, PostgreSQL (pgAdmin, Supabase), QA & API Testing (Postman, Cypress).',
+        en: 'Languages: Java, C, C#, TypeScript, JavaScript, Python, Rust, Go, SQL. Frameworks, CI/CD & QA: Vue.js, Angular, Node.js (Advanced), .NET, PostgreSQL (pgAdmin, Supabase), CI/CD (GitLab CI, GitHub Actions), API Testing (Postman, Cypress).',
+        es: 'Lenguajes: Java, C, C#, TypeScript, JavaScript, Python, Rust, Go, SQL. Frameworks, CI/CD y QA: Vue.js, Angular, Node.js (Avanzado), .NET, PostgreSQL (pgAdmin, Supabase), CI/CD (GitLab CI, GitHub Actions), API Testing (Postman, Cypress).',
       },
     },
     {
