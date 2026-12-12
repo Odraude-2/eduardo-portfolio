@@ -32,7 +32,7 @@ const fontCss = `
 ---
 
 <!doctype html>
-<html lang={c.lang} data-type="software" data-radius="sharp" data-ground="sky" data-buttons="arrow" data-motion>
+<html lang={c.lang} data-type="software" data-radius="sharp" data-ground="sky" data-buttons="arrow" data-theme="light" data-tone="light" data-motion>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -44,7 +44,7 @@ const fontCss = `
 <meta property="og:image" content={`${p}share.jpg`}>
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href={`${p}favicon.svg`} type="image/svg+xml">
-<meta name="theme-color" content="#0a0d14">
+<meta name="theme-color" content="#f4f7fb">
 <link rel="canonical" href={canonicalUrl}>
 <meta name="site-kind" content="software">
 <meta name="page-type" content="software">
@@ -111,7 +111,7 @@ html[data-theme="aero"] .panel { --p-r: 16px; }
 (function () {
   var saved = null;
   try { saved = localStorage.getItem('eduardo-theme'); } catch (e) {}
-  var theme = (saved === 'light' || saved === 'aero' || saved === 'dark') ? saved : 'dark';
+  var theme = (saved === 'light' || saved === 'aero' || saved === 'dark') ? saved : 'light';
   document.documentElement.dataset.theme = theme;
   document.documentElement.dataset.tone = theme === 'dark' ? 'dark' : 'light';
 })();
@@ -928,22 +928,22 @@ document.documentElement.classList.add('m-enter');setTimeout(()=>document.docume
           type="button"
           role="radio"
           aria-checked="true"
-          data-theme-btn="dark"
-          title={lang === 'es' ? 'Tema oscuro' : 'Dark theme'}
-          aria-label={lang === 'es' ? 'Tema oscuro' : 'Dark theme'}
+          data-theme-btn="light"
+          title={lang === 'es' ? 'Tema claro' : 'Light theme'}
+          aria-label={lang === 'es' ? 'Tema claro' : 'Light theme'}
         >
-          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.2 10.2A5.5 5.5 0 0 1 5.8 2.8a5.5 5.5 0 1 0 7.4 7.4Z"/></svg>
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="2.8"/><path d="M8 1.8v1.4M8 12.8v1.4M1.8 8h1.4M12.8 8h1.4M3.6 3.6l1 1M11.4 11.4l1 1M12.4 3.6l-1 1M4.6 11.4l-1 1"/></svg>
         </button>
         <button
           class="theme-sw__btn"
           type="button"
           role="radio"
           aria-checked="false"
-          data-theme-btn="light"
-          title={lang === 'es' ? 'Tema claro' : 'Light theme'}
-          aria-label={lang === 'es' ? 'Tema claro' : 'Light theme'}
+          data-theme-btn="dark"
+          title={lang === 'es' ? 'Tema oscuro' : 'Dark theme'}
+          aria-label={lang === 'es' ? 'Tema oscuro' : 'Dark theme'}
         >
-          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="2.8"/><path d="M8 1.8v1.4M8 12.8v1.4M1.8 8h1.4M12.8 8h1.4M3.6 3.6l1 1M11.4 11.4l1 1M12.4 3.6l-1 1M4.6 11.4l-1 1"/></svg>
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.2 10.2A5.5 5.5 0 0 1 5.8 2.8a5.5 5.5 0 1 0 7.4 7.4Z"/></svg>
         </button>
         <button
           class="theme-sw__btn theme-sw__btn--aero"
@@ -974,7 +974,7 @@ document.documentElement.classList.add('m-enter');setTimeout(()=>document.docume
       data-ui-pause-host
       data-fx="bayer-dither"
       data-fx-seed="5"
-      data-fx-palette='{"bg":"#070a11","surface":"#101829","ink":"#e9edf3","accent":"#5ab9fc"}'
+      data-fx-palette='{"bg":"#f2f6fc","surface":"#e1ebf8","ink":"#0d1320","accent":"#1463c9"}'
       data-fx-params='{"pixel":3,"tones":3,"intensity":0.96,"spread":0.68,"speed":0.28,"detail":0.45,"scale":0.44,"calm":0.64,"calmX":0.22,"calmY":0.36}'
     ></div>
     <div class="wrap"><div class="hero-text hero__in">
@@ -1134,7 +1134,7 @@ document.documentElement.classList.add('m-enter');setTimeout(()=>document.docume
               class="panel panel--sky"
               data-fx="grid-pulse"
               data-fx-seed="21"
-              data-fx-palette='{"bg":"#0b111e","surface":"#131c2e","ink":"#5ab9fc","accent":"#86d9b1"}'
+              data-fx-palette='{"bg":"#e9eff8","surface":"#dce6f5","ink":"#1463c9","accent":"#0f766e"}'
               data-fx-params='{"cell":34,"lineOpacity":0.16,"pulses":7,"tail":3,"glow":0.75,"trace":0.75,"calm":0.2}'
             >
               <div class="stage">
@@ -1187,7 +1187,7 @@ document.documentElement.classList.add('m-enter');setTimeout(()=>document.docume
             class="panel panel--sky"
             data-fx="ascii-shade"
             data-fx-seed="14"
-            data-fx-palette='{"bg":"#0b111e","surface":"#131c2e","ink":"#e9edf3","accent":"#5ab9fc"}'
+            data-fx-palette='{"bg":"#e9eff8","surface":"#dce6f5","ink":"#1e293b","accent":"#1463c9"}'
             data-fx-params='{"cell":11,"source":0,"ramp":0,"scale":0.58,"fill":0.56,"accent":0.14,"calm":0.2}'
           >
             <div class="stage">
@@ -1247,7 +1247,7 @@ document.documentElement.classList.add('m-enter');setTimeout(()=>document.docume
     id="craft"
     data-fx="ridgeline"
     data-fx-seed="9"
-    data-fx-palette='{"bg":"#070a11","surface":"#121a2a","ink":"#9db5d1","accent":"#5ab9fc"}'
+    data-fx-palette='{"bg":"#eef3fa","surface":"#dde7f4","ink":"#64748b","accent":"#1463c9"}'
     data-fx-params='{"lines":44,"peak":0.44,"envelope":0.42,"noiseScale":2.5,"lineWidth":1.2,"span":0.92,"focus":0.5,"highlight":1,"calm":0.52,"calmX":0.25,"calmY":0.20}'
     aria-labelledby="craft-h"
   >
@@ -1806,7 +1806,7 @@ document.documentElement.classList.add('m-enter');setTimeout(()=>document.docume
     }
 
     function applyTheme(theme, persist, repaintFx) {
-      var next = FX_PALETTES[theme] ? theme : 'dark';
+      var next = FX_PALETTES[theme] ? theme : 'light';
       document.documentElement.dataset.theme = next;
       document.documentElement.dataset.tone = next === 'dark' ? 'dark' : 'light';
       document.querySelectorAll('.dg').forEach(function (d) {
@@ -1822,10 +1822,10 @@ document.documentElement.classList.add('m-enter');setTimeout(()=>document.docume
       if (repaintFx) syncShaders(next);
     }
 
-    var initial = document.documentElement.dataset.theme || 'dark';
+    var initial = document.documentElement.dataset.theme || 'light';
     applyTheme(initial, false, false);
-    if (initial !== 'dark') {
-      // Ensure WebGL shaders match a saved light/aero theme after system.js mounts them
+    if (initial !== 'light') {
+      // Ensure WebGL shaders match a saved dark/aero theme after system.js mounts them
       window.addEventListener('load', function () { setTimeout(function () { syncShaders(initial); }, 350); }, { once: true });
     }
 
