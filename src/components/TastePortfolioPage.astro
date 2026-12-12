@@ -1,0 +1,1854 @@
+---
+import { PORTFOLIO_COPY, type PageLang } from '../data/portfolioContent';
+
+interface Props {
+  lang: PageLang;
+}
+
+const { lang } = Astro.props;
+const c = PORTFOLIO_COPY[lang];
+const p = c.assetPrefix;
+const canonicalUrl = lang === 'es' ? 'https://304400.xyz/es/' : 'https://304400.xyz/';
+const firstSys = c.workbench.systems[0];
+const workbenchPayload = JSON.stringify(c.workbench.systems);
+const dgxDiagramJson = JSON.stringify(c.architecture.dgxDiagram);
+const hospitalDiagramJson = JSON.stringify(c.architecture.hospitalDiagram);
+const fontCss = `
+@font-face {
+  font-family: "Geist";
+  src: url("${p}fonts/geist-latin.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Geist Mono";
+  src: url("${p}fonts/geist-mono-latin.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+`;
+---
+
+<!doctype html>
+<html lang={c.lang} data-type="software" data-radius="sharp" data-ground="sky" data-buttons="arrow" data-theme="light" data-tone="light" data-motion>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{c.title}</title>
+<meta name="description" content={c.description}>
+<meta property="og:type" content="website">
+<meta property="og:title" content={c.title}>
+<meta property="og:description" content={c.description}>
+<meta property="og:image" content={`${p}share.jpg`}>
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href={`${p}favicon.svg`} type="image/svg+xml">
+<meta name="theme-color" content="#f4f7fb">
+<link rel="canonical" href={canonicalUrl}>
+<meta name="site-kind" content="software">
+<meta name="page-type" content="software">
+<link rel="preload" href={`${p}fonts/geist-latin.woff2`} as="font" type="font/woff2" crossorigin>
+<link rel="preload" href={`${p}fonts/geist-mono-latin.woff2`} as="font" type="font/woff2" crossorigin>
+<style is:inline set:html={fontCss}></style>
+<link rel="stylesheet" href={`${p}assets/system.css`}>
+<link rel="stylesheet" href={`${p}assets/ui/cards.css`}>
+<link rel="stylesheet" href={`${p}assets/motion/motion.css`}>
+<link rel="stylesheet" href={`${p}assets/backgrounds/backgrounds.css`}>
+<link rel="stylesheet" href={`${p}assets/layout/layout.css`}>
+<link rel="stylesheet" href={`${p}assets/icons/icon.css`}>
+<link rel="stylesheet" href={`${p}assets/ui/base.css`}>
+<link rel="stylesheet" href={`${p}assets/ui/window/fragment.css`}>
+<link rel="stylesheet" href={`${p}assets/ui/terminal-run/fragment.css`}>
+<link rel="stylesheet" href={`${p}assets/ui/pipeline-board/fragment.css`}>
+<link rel="stylesheet" href={`${p}assets/diagrams/diagram.css`}>
+<style is:inline>
+:root {
+  --p-bg: #0a0d14; --p-surface: #131824; --p-ink: #e9edf3; --p-muted: #8891a1;
+  --p-accent: #5ab9fc; --p-accent-ink: #0a0d14; --p-action: #5ab9fc; --p-action-ink: #0a0d14;
+  --p-inv-bg: #e9edf3; --p-inv-surface: #d7dbe1; --p-inv-ink: #0a0d14; --p-inv-muted: #54575f;
+  --p-inv-accent: #0a0d14; --p-inv-accent-ink: #e9edf3; --p-inv-action: #0a0d14; --p-inv-action-ink: #e9edf3;
+  --font-display: "Geist", system-ui, sans-serif;
+  --font-text: "Geist", system-ui, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --display-weight: 500;
+  --display-tracking: -0.035em;
+  --display-tracking-xl: -0.045em;
+  --body-ink: #d4dce8;
+}
+html[data-ground="sky"] {
+  --ground-bg: #0c1220;
+  --ground-surface: #131c2e;
+  --ground-ink: #e9edf3;
+  --ground-muted: #8891a1;
+  --ground-accent: #5ab9fc;
+}
+/* Theme 2: Crisp Architectural Light */
+html[data-theme="light"] {
+  --p-bg: #f4f7fb; --p-surface: #ffffff; --p-ink: #0d1320; --p-muted: #4b5568;
+  --p-accent: #1463c9; --p-accent-ink: #ffffff; --p-action: #0d1320; --p-action-ink: #ffffff;
+  --p-inv-bg: #0d1320; --p-inv-surface: #162033; --p-inv-ink: #f4f7fb; --p-inv-muted: #94a3b8;
+  --p-inv-accent: #5ab9fc; --p-inv-accent-ink: #0a0d14; --p-inv-action: #ffffff; --p-inv-action-ink: #0d1320;
+  --body-ink: #1e293b;
+  --ground-bg: #e7eef8; --ground-surface: #f4f8fe; --ground-ink: #0d1320; --ground-muted: #4b5568; --ground-accent: #1463c9;
+  color-scheme: light;
+}
+/* Theme 3: Frutiger Aero (Emerald, Sky Aqua & Glossy Glass) */
+html[data-theme="aero"] {
+  --p-bg: #e4f8f4; --p-surface: #f4fdfb; --p-ink: #052e27; --p-muted: #1f5c52;
+  --p-accent: #059669; --p-accent-ink: #ffffff; --p-action: #059669; --p-action-ink: #ffffff;
+  --p-inv-bg: #06312a; --p-inv-surface: #0b443b; --p-inv-ink: #ecfdf9; --p-inv-muted: #99ddd0;
+  --p-inv-accent: #34d399; --p-inv-accent-ink: #052e27; --p-inv-action: #34d399; --p-inv-action-ink: #052e27;
+  --body-ink: #0b3d35;
+  --ground-bg: #cbf3eb; --ground-surface: #e9fcf8; --ground-ink: #052e27; --ground-muted: #1f5c52; --ground-accent: #059669;
+  --r-sm: 10px; --r-md: 16px; --r-lg: 22px; --r-btn: 999px;
+  color-scheme: light;
+}
+html[data-theme="aero"] .card { --c-r: 22px; }
+html[data-theme="aero"] .panel { --p-r: 16px; }
+</style>
+<script is:inline>
+(function () {
+  var saved = null;
+  try { saved = localStorage.getItem('eduardo-theme'); } catch (e) {}
+  var theme = (saved === 'light' || saved === 'aero' || saved === 'dark') ? saved : 'light';
+  document.documentElement.dataset.theme = theme;
+  document.documentElement.dataset.tone = theme === 'dark' ? 'dark' : 'light';
+})();
+document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)
+</script>
+<script is:inline src={`${p}assets/backgrounds/backgrounds.js`}></script>
+<script is:inline>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
+<link rel="modulepreload" href={`${p}assets/moments/moments.js`}>
+<link rel="modulepreload" href={`${p}assets/moments/lib.js`}>
+<link rel="modulepreload" href={`${p}assets/moments/liquid-type/moment.js`}>
+<style is:inline>
+  /* Body reading copy stays at >= 7:1 contrast (--body-ink #d4dce8 on #0a0d14 = 13.8:1) */
+  .hero--statement .hero__lead, .hero__lead, .section-head > p, .wb-lead { color: var(--body-ink); }
+  #lab .section-head > p { color: var(--body-ink); }
+
+  /* Edge-glow hover light (traces borders on hover/focus cleanly and fades out) */
+  [data-glow] { position: relative; isolation: isolate; overflow: hidden; }
+  [data-glow].is-fading > .fx-canvas { opacity: 0 !important; transition: opacity 600ms ease !important; }
+
+  /* Hero: full-bleed Bayer dither WebGL canvas behind clean architectural statement + 4 facts */
+  .hero--statement {
+    isolation: isolate; position: relative; overflow: hidden;
+    background: #070a11;
+    border-bottom: 1px solid rgb(90 185 252 / .12);
+  }
+  .hero-fx {
+    position: absolute; inset: var(--nav, 72px) 0 0 0; z-index: 0;
+    padding: 0; margin: 0; background: #070a11;
+    pointer-events: none;
+  }
+  .hero-fx > .loop-pause {
+    pointer-events: auto;
+    z-index: 4; right: 20px; bottom: 20px;
+    background: rgb(10 13 20 / .78); color: #e9edf3;
+    border: 1px solid rgb(233 237 243 / .22);
+  }
+  .hero-fx > .loop-pause:focus-visible {
+    outline: 2px solid #5ab9fc; outline-offset: 2px;
+  }
+  .hero--statement > .wrap { position: relative; z-index: 2; }
+  .hero--statement .pill { margin-bottom: var(--s-6); }
+  .hero--statement .hero__in {
+    height: 100%; display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .hero--statement .hero__lead { max-width: 48ch; }
+  .hero--statement .hero__facts {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 36px;
+    width: min(620px, 100%);
+    margin: var(--s-6) 0 0; padding-top: var(--s-5);
+    border-top: 1px solid rgb(233 237 243 / .14);
+  }
+  .hero--statement .hero__facts > div { display: grid; gap: 4px; align-content: start; }
+  .hero--statement .hero__facts dt {
+    font: 500 13px/1.25 var(--font-mono); color: var(--p-accent);
+  }
+  .hero--statement .hero__facts dd {
+    margin: 0; font: 500 15px/1.35 var(--font-text); color: #e9edf3;
+  }
+
+  /* Subtle dark atmospheric architectural depth across sections */
+  #workbench {
+    background:
+      radial-gradient(68% 42% at 50% 0%, rgb(90 185 252 / .10), transparent 72%),
+      linear-gradient(rgb(255 255 255 / .022) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(255 255 255 / .022) 1px, transparent 1px),
+      var(--p-bg);
+    background-size: 100% 100%, 48px 48px, 48px 48px, 100% 100%;
+  }
+  #architecture {
+    background:
+      radial-gradient(60% 32% at 20% 8%, rgb(90 185 252 / .08), transparent 68%),
+      radial-gradient(55% 30% at 85% 68%, rgb(134 217 177 / .06), transparent 68%),
+      var(--p-bg);
+  }
+  #experience, #faq {
+    background:
+      radial-gradient(56% 40% at 82% 14%, rgb(90 185 252 / .08), transparent 70%),
+      var(--p-bg);
+  }
+
+  /* App-frame recipe (sections-library.md) */
+  .app.ui {
+    display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    margin-top: var(--s-6); background: var(--u-bg);
+    border: 1px solid var(--u-border); border-radius: var(--u-r); box-shadow: var(--u-shadow);
+  }
+  .app > .app__pane { position: relative; min-width: 0; min-height: 0; overflow: hidden; }
+  .app > .app__pane + .app__pane { border-left: 1px solid var(--u-line); }
+  .app > .app__pane > .ui-panel { width: 100%; border: 0; border-radius: 0; box-shadow: none; }
+  .app > .app__pane::after {
+    content: ""; position: absolute; inset: auto 0 0 0; height: 32px;
+    background: linear-gradient(transparent, var(--u-bg)); pointer-events: none;
+  }
+  .app .ui-win__sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ui-win__row.is-selected { background: rgb(90 185 252 / .10); }
+  .ui-win__row[data-wb-id] { cursor: pointer; }
+  .ui-win__row[data-wb-id]:hover { background: rgb(255 255 255 / .05); }
+  .wb-detail {
+    padding: 20px 24px 64px; display: grid; gap: 16px; align-content: start;
+    background: var(--u-bg); color: var(--u-ink); min-height: 520px;
+  }
+  .wb-detail__head {
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 16px;
+    padding-bottom: 14px; border-bottom: 1px solid var(--u-line);
+  }
+  .wb-detail__title {
+    margin: 4px 0 0; font: 500 20px/1.25 var(--font-display); color: var(--u-ink); letter-spacing: -0.02em;
+  }
+  .wb-detail__scope {
+    margin: 0; font: 500 13px/1.3 var(--font-mono); color: var(--p-accent);
+  }
+  .wb-detail__summary { margin: 0; font-size: 16px; line-height: 1.5; color: var(--u-ink); }
+  .wb-detail__grid { display: grid; grid-template-columns: minmax(0, 1fr) 180px; gap: 18px; align-items: start; }
+  .wb-detail__label { margin: 0 0 8px; font: 500 13px/1.2 var(--font-text); color: #a7b4c8; }
+  .wb-detail__list {
+    margin: 0; padding-left: 18px; display: grid; gap: 6px;
+    font-size: 14px; line-height: 1.48; color: var(--u-ink);
+  }
+  .wb-detail__thumb {
+    background: #1a2130; border: 1px solid var(--u-line); border-radius: var(--r-sm);
+    padding: 10px; display: block; aspect-ratio: 4 / 3; overflow: hidden;
+  }
+  .wb-detail__thumb img { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .wb-detail__tools { display: flex; flex-wrap: wrap; gap: 8px; }
+  .wb-tool-chip {
+    display: inline-flex; align-items: center; gap: 8px; padding: 6px 10px;
+    border-radius: var(--r-sm); border: 1px solid var(--u-line);
+    background: rgb(255 255 255 / .03); font-size: 13px; color: var(--u-ink);
+  }
+  .wb-tool-chip .ic-tile { width: 24px; height: 24px; padding: 3px; border-radius: 4px; background: #e9edf3; }
+
+  /* Architecture 2x2 panels (unified deep obsidian stage + subtle micro-grid) */
+  #architecture .panel { --p-h: 292px; }
+  #architecture .panel--sky {
+    background:
+      radial-gradient(85% 68% at 50% 0%, rgb(90 185 252 / .18), transparent 68%),
+      linear-gradient(rgb(255 255 255 / .028) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(255 255 255 / .028) 1px, transparent 1px),
+      linear-gradient(180deg, #0d1424, #080c15);
+    background-size: 100% 100%, 32px 32px, 32px 32px, 100% 100%;
+    border: 1px solid rgb(90 185 252 / .15);
+  }
+  #architecture .panel--sky .ui-panel {
+    box-shadow: 0 24px 60px -22px rgb(0 0 0 / .92), 0 0 0 1px rgb(90 185 252 / .20);
+  }
+  #architecture .panel--dg { background: #0d1320; border: 1px solid rgb(255 255 255 / .08); }
+  #architecture .panel--dg .dg { width: 100%; height: 100%; }
+
+  /* Craft (full-bleed Ridgeline 3D wave band + liquid-type + 2-up edge-glow cards) */
+  #craft {
+    isolation: isolate; position: relative; overflow: hidden;
+    background: #070a11;
+    display: flex; flex-direction: column;
+  }
+  #craft::before {
+    content: ""; position: absolute; inset: 0 0 auto 0; height: 300px;
+    background: linear-gradient(to bottom, #070a11 0%, rgb(7 10 17 / .88) 46%, rgb(7 10 17 / 0) 100%);
+    pointer-events: none; z-index: 0;
+  }
+  #craft::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 84px;
+    background: linear-gradient(to bottom, rgb(10 13 20 / 0) 0%, #0a0d14 100%);
+    pointer-events: none; z-index: 0;
+  }
+  #craft > .wrap { position: relative; z-index: 1; }
+  .craft-head { display: grid; gap: var(--s-3); margin-bottom: var(--s-5); }
+  #craft .mo-lt__type {
+    font-size: clamp(38px, 4.5vw, 66px); line-height: 1.04; letter-spacing: -0.035em;
+    max-width: 24ch; margin: 0;
+  }
+  .craft-head p { max-width: 58ch; margin: 0; color: var(--body-ink); font-size: var(--t-lead); }
+  .craft-cards a.card {
+    text-decoration: none; color: inherit;
+    background: rgb(14 19 31 / .88);
+    border-color: rgb(90 185 252 / .16);
+    backdrop-filter: blur(8px);
+  }
+  .craft-cards a.card:hover {
+    transform: translateY(-2px);
+    border-color: rgb(90 185 252 / .42);
+  }
+  .craft-cards a.card:hover .craft-mock { transform: scale(1.02); }
+  :root #craft .craft-cards .panel {
+    --p-h: 256px; height: var(--p-h); overflow: hidden;
+    background-color: #080c15;
+    background-image:
+      radial-gradient(85% 70% at 50% 0%, rgb(90 185 252 / .18), transparent 70%),
+      linear-gradient(rgb(255 255 255 / .03) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(255 255 255 / .03) 1px, transparent 1px),
+      linear-gradient(180deg, #0c1322, #070b14);
+    background-size: 100% 100%, 28px 28px, 28px 28px, 100% 100%;
+    border: 1px solid rgb(90 185 252 / .14);
+    display: flex; align-items: center; justify-content: center; padding: 14px;
+  }
+  .craft-mock {
+    width: 100%; max-width: 540px;
+    background: #0f1522; color: #e9edf3;
+    border-radius: var(--r-md); overflow: hidden;
+    border: 1px solid rgb(255 255 255 / .12);
+    box-shadow: 0 20px 44px -22px rgb(10 13 20 / .65);
+    font: 400 13px/1.35 var(--font-mono);
+    transition: transform 600ms var(--ease);
+    text-align: left;
+  }
+  .cm-bar {
+    display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px;
+    background: #131b2b; border-bottom: 1px solid rgb(255 255 255 / .08);
+    font-size: 13px; color: #b5c0d0;
+  }
+  .cm-dots { display: inline-flex; gap: 5px; flex: none; }
+  .cm-dots i { width: 8px; height: 8px; border-radius: 50%; background: #3b475e; display: block; }
+  .cm-title { color: #e9edf3; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cm-badge {
+    margin-left: auto; flex: none; padding: 2px 7px; border-radius: 3px;
+    font-size: 13px; font-weight: 500; line-height: 1.2;
+    background: rgb(90 185 252 / .15); color: #5ab9fc;
+  }
+  .cm-badge--ok { background: rgb(134 217 177 / .16); color: #86d9b1; }
+
+  /* Card 1: Oh My Zsh Theme Picker TUI */
+  .cm-tui {
+    display: grid; grid-template-columns: 158px minmax(0, 1fr);
+    min-height: 186px;
+  }
+  .cm-list {
+    border-right: 1px solid rgb(255 255 255 / .08); padding: 10px 8px;
+    display: grid; align-content: start; gap: 4px; background: #0c111c;
+  }
+  .cm-item {
+    display: flex; align-items: center; gap: 6px; padding: 5px 8px; border-radius: 3px;
+    color: #b5c0d0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .cm-item.is-on { background: rgb(90 185 252 / .15); color: #e9edf3; font-weight: 500; }
+  .cm-item.is-on i { color: #5ab9fc; font-style: normal; }
+  .cm-preview {
+    padding: 12px 14px; display: grid; align-content: space-between; gap: 10px; min-width: 0;
+  }
+  .cm-prompt-wrap { display: grid; gap: 8px; min-width: 0; }
+  .cm-prompt { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+  .cm-seg {
+    padding: 2px 8px; border-radius: 2px; font-size: 13px; font-weight: 500; line-height: 1.3;
+    white-space: nowrap;
+  }
+  .cm-seg--host { background: #5ab9fc; color: #0a0d14; }
+  .cm-seg--dir { background: #1c283e; color: #e9edf3; }
+  .cm-seg--git { background: #86d9b1; color: #0a0d14; }
+  .cm-cmd {
+    display: flex; align-items: center; gap: 7px; color: #e9edf3;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .cm-cmd b { color: #5ab9fc; font-weight: 600; }
+  .cm-status {
+    display: flex; align-items: center; gap: 6px; color: #86d9b1;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .cm-foot {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding-top: 8px; border-top: 1px solid rgb(255 255 255 / .08); color: #b5c0d0;
+  }
+  .cm-swatches { display: inline-flex; gap: 5px; }
+  .cm-swatches i { width: 14px; height: 10px; border-radius: 2px; display: block; border: 1px solid rgb(255 255 255 / .14); }
+
+  /* Card 2: Input Remapper Linux UI */
+  .cm-devbar {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 6px 12px; background: #0c111c; border-bottom: 1px solid rgb(255 255 255 / .08);
+    color: #b5c0d0; font-size: 13px;
+  }
+  .cm-devbar strong { color: #e9edf3; font-weight: 500; }
+  .cm-maps { padding: 10px 12px; display: grid; gap: 7px; }
+  .cm-map {
+    display: grid; grid-template-columns: minmax(0, 1fr) 16px minmax(0, 1.15fr) auto;
+    align-items: center; gap: 8px;
+  }
+  .cm-key {
+    display: inline-flex; align-items: center; padding: 3px 8px; border-radius: 3px;
+    background: #192235; border: 1px solid rgb(233 237 243 / .15);
+    color: #e9edf3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .cm-key--out { background: rgb(90 185 252 / .12); border-color: rgb(90 185 252 / .34); color: #e9edf3; }
+  .cm-arr { color: #5ab9fc; text-align: center; font-weight: 600; }
+  .cm-tag {
+    color: #b5c0d0; font-size: 13px; white-space: nowrap;
+  }
+
+  /* Experience split (no border-top above first row, crisp studio rack visual >= 25% coverage) */
+  .exp-list, .cred-list { list-style: none; margin: 0; padding: 0; }
+  .exp-list li { display: grid; gap: 3px; padding: 11px 0; border-bottom: 1px solid var(--line); }
+  .exp-list li:first-child, .cred-list li:first-child { padding-top: 0; }
+  .exp-list__top, .cred-list__top {
+    display: flex; justify-content: space-between; align-items: baseline; gap: 12px;
+  }
+  .exp-list__role { font-weight: 500; color: var(--ink); font-size: 16px; line-height: 1.3; }
+  .exp-list__period, .cred-list__period {
+    font-family: var(--font-mono); font-size: 13px; color: var(--body-ink); white-space: nowrap; flex: none;
+  }
+  .exp-list__org { color: var(--accent); font-size: 14px; font-weight: 500; }
+  .exp-list__desc { margin: 2px 0 0; color: var(--body-ink); font-size: 16px; line-height: 1.42; }
+  .exp-visual { display: grid; gap: var(--s-4); align-content: start; }
+  .exp-rack {
+    background: var(--p-surface); border: 1px solid var(--line); border-radius: var(--r-lg);
+    padding: 14px; height: 268px; display: block; overflow: hidden;
+  }
+  .exp-rack img { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .cred-list li { display: grid; gap: 2px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .cred-list__title { font-weight: 500; color: var(--ink); font-size: 15px; line-height: 1.3; }
+  .cred-list__detail { margin: 0; color: var(--body-ink); font-size: 14px; line-height: 1.35; }
+
+  /* Lab + Interactive QMK Split Keyboard Matrix (unified dark obsidian stage) */
+  #lab {
+    background:
+      radial-gradient(62% 45% at 16% 12%, rgb(90 185 252 / .11), transparent 68%),
+      radial-gradient(48% 40% at 86% 82%, rgb(134 217 177 / .07), transparent 68%),
+      #0c1220;
+    border-top: 1px solid rgb(255 255 255 / .06);
+    border-bottom: 1px solid rgb(255 255 255 / .06);
+  }
+  #lab .section-head > p { color: var(--body-ink); }
+  #lab > .wrap { min-width: 0; width: min(100% - 2 * var(--gut), var(--container)); }
+  .lab-left { display: grid; gap: var(--s-4); align-content: start; min-width: 0; }
+  .lab-left p { margin: 0; color: var(--body-ink); font-size: 16px; line-height: 1.55; }
+  .lab-diy { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; font-size: 16px; color: var(--ink); }
+  .lab-diy li { padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .lab-diy li:first-child { padding-top: 0; }
+  .lab-tools-frame {
+    display: flex; flex-wrap: wrap; gap: 8px; padding: 12px;
+    background: #131a2a; border: 1px solid var(--line); border-radius: var(--r-md);
+  }
+  .lab-tools-frame .ic-tile {
+    width: 40px; height: 40px; padding: 7px; border-radius: var(--r-sm);
+    background: #e9edf3; border: 1px solid rgb(255 255 255 / .12);
+  }
+  .lab-right { display: grid; gap: var(--s-4); align-content: start; }
+  .lab-photo {
+    background: #131a2a; border: 1px solid rgb(90 185 252 / .18); border-radius: var(--r-md);
+    height: 168px; padding: 0; display: block; overflow: hidden;
+  }
+  .lab-photo img { width: 100%; height: 100%; object-fit: cover; object-position: center 52%; display: block; }
+  .qmk-box {
+    background: #0f1522; color: #e9edf3; border: 1px solid rgb(10 13 20 / .22); border-radius: var(--r-lg);
+    padding: 18px; display: grid; gap: 10px; align-content: start;
+  }
+  .qmk-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+  .qmk-head h3 { margin: 0; font-size: 18px; font-weight: 500; color: #e9edf3; }
+  .qmk-hint { margin: 0; font-size: 14px; color: #c8d3e4; }
+  .qmk-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .qmk-tabs {
+    display: inline-flex; gap: 4px; padding: 3px; border-radius: var(--r-sm);
+    background: #080b12; border: 1px solid rgb(233 237 243 / .16);
+  }
+  .qmk-tab {
+    min-height: 36px; min-width: 48px; padding: 0 10px; border: 0; border-radius: 3px;
+    background: transparent; color: #c8d3e4; font: 500 13px/1 var(--font-mono); cursor: pointer;
+  }
+  .qmk-tab[aria-selected="true"] { background: #5ab9fc; color: #0a0d14; }
+  .qmk-sfx {
+    min-height: 36px; padding: 0 10px; border-radius: var(--r-sm);
+    border: 1px solid rgb(233 237 243 / .18); background: #080b12; color: #e9edf3;
+    font: 500 13px/1 var(--font-mono); cursor: pointer;
+  }
+  .qmk-sfx[aria-pressed="true"] { border-color: #5ab9fc; color: #5ab9fc; }
+  .qmk-oled {
+    background: #05080e; border: 1px solid rgb(90 185 252 / .34); border-radius: var(--r-sm);
+    padding: 8px 12px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 8px; font: 400 13px/1.3 var(--font-mono); color: #86d9b1;
+  }
+  .qmk-oled__meta { display: flex; gap: 12px; color: #d4dce8; }
+  .qmk-oled__meta strong { color: #5ab9fc; font-weight: 500; }
+  .qmk-halves { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .qmk-half {
+    background: #090d16; border: 1px solid rgb(233 237 243 / .14); border-radius: var(--r-sm);
+    padding: 8px; display: grid; gap: 5px;
+  }
+  .qmk-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+  .qmk-key {
+    height: 32px; border-radius: 3px; border: 1px solid rgb(233 237 243 / .14);
+    background: #171f30; color: #e9edf3; font: 500 13px/1 var(--font-mono);
+    display: grid; place-items: center; cursor: pointer; padding: 0;
+  }
+  .qmk-key.is-down { background: #5ab9fc; color: #0a0d14; border-color: #5ab9fc; }
+
+  /* Stack & FAQ */
+  .stack-icons-frame {
+    display: flex; flex-wrap: wrap; gap: 8px; margin-top: var(--s-4); padding: 12px;
+    background: var(--p-surface); border: 1px solid var(--line); border-radius: var(--r-md);
+  }
+  .stack-icons-frame .ic-tile {
+    width: 38px; height: 38px; padding: 6px; border-radius: var(--r-sm);
+    background: #e9edf3; border: 1px solid var(--line);
+  }
+  .stack-rows { list-style: none; margin: 0; padding: 0; }
+  .stack-rows li { display: grid; gap: 3px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .stack-rows li:first-child { padding-top: 0; }
+  .stack-rows .rows__name { font-weight: 500; font-size: 16px; color: var(--ink); }
+  .stack-rows p { margin: 0; font-size: 16px; color: var(--body-ink); line-height: 1.45; }
+  #faq .faq { display: grid; gap: var(--s-4); }
+  #faq .faq__item { padding-bottom: var(--s-4); border-bottom: 1px solid var(--line); }
+  #faq .faq__item h3 { margin: 0 0 6px; font-size: 18px; font-weight: 500; color: var(--ink); }
+  #faq .faq__item p { margin: 0; font-size: 16px; line-height: 1.48; color: var(--body-ink); }
+
+  /* Crisp white GitHub mark on dark footer */
+  .footer .socials img[src*="github"] { filter: invert(1); }
+
+  /* Compact 3-theme switcher in header.nav (Dark / Light / Frutiger Aero) */
+  .theme-sw {
+    display: inline-flex; align-items: center; gap: 2px; padding: 3px;
+    border-radius: var(--r-btn); border: 1px solid var(--line-strong);
+    background: color-mix(in oklab, var(--surface) 82%, transparent);
+    flex: none;
+  }
+  .theme-sw__btn {
+    width: 28px; height: 28px; padding: 0; margin: 0; border: 0;
+    border-radius: calc(var(--r-btn) - 1px);
+    background: transparent; color: var(--muted);
+    display: inline-grid; place-items: center; cursor: pointer;
+    transition: background-color 160ms var(--ease), color 160ms var(--ease), box-shadow 160ms var(--ease);
+  }
+  .theme-sw__btn:hover { color: var(--ink); }
+  .theme-sw__btn[aria-checked="true"] {
+    background: var(--accent); color: var(--accent-ink);
+  }
+  .theme-sw__btn--aero[aria-checked="true"] {
+    background: linear-gradient(180deg, #5eead4 0%, #10b981 52%, #059669 100%);
+    color: #ffffff;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / .75), 0 2px 8px -2px rgb(16 185 129 / .55);
+  }
+  .theme-sw__btn svg { width: 14px; height: 14px; display: block; }
+  .nav.is-open .nav__actions .theme-sw {
+    display: inline-flex; justify-self: center; order: 1; padding: 4px; gap: 6px;
+  }
+  .nav.is-open .nav__actions .theme-sw__btn { width: 44px; height: 38px; }
+
+  /* ==================== LIGHT THEME OVERRIDES ==================== */
+  html[data-theme="light"] .hero--statement {
+    background: #f2f6fc; border-bottom-color: rgb(13 19 32 / .10);
+  }
+  html[data-theme="light"] .hero-fx { background: #f2f6fc; }
+  html[data-theme="light"] .hero-fx > .loop-pause {
+    background: rgb(255 255 255 / .88); color: #0d1320; border-color: rgb(13 19 32 / .18);
+  }
+  html[data-theme="light"] .hero--statement .hero__facts { border-top-color: rgb(13 19 32 / .14); }
+  html[data-theme="light"] .hero--statement .hero__facts dd { color: #0d1320; }
+  html[data-theme="light"] #workbench {
+    background:
+      radial-gradient(68% 42% at 50% 0%, rgb(20 99 201 / .08), transparent 72%),
+      linear-gradient(rgb(13 19 32 / .035) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(13 19 32 / .035) 1px, transparent 1px),
+      #f4f7fb;
+    background-size: 100% 100%, 48px 48px, 48px 48px, 100% 100%;
+  }
+  html[data-theme="light"] #architecture {
+    background:
+      radial-gradient(60% 32% at 20% 8%, rgb(20 99 201 / .07), transparent 68%),
+      radial-gradient(55% 30% at 85% 68%, rgb(16 185 129 / .06), transparent 68%),
+      #f4f7fb;
+  }
+  html[data-theme="light"] #architecture .panel--sky {
+    background:
+      radial-gradient(85% 68% at 50% 0%, rgb(20 99 201 / .14), transparent 68%),
+      linear-gradient(rgb(13 19 32 / .04) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(13 19 32 / .04) 1px, transparent 1px),
+      linear-gradient(180deg, #e9eff8, #dde7f4);
+    background-size: 100% 100%, 32px 32px, 32px 32px, 100% 100%;
+    border-color: rgb(13 19 32 / .12);
+  }
+  html[data-theme="light"] #architecture .panel--dg {
+    background: #eef3fb; border-color: rgb(13 19 32 / .12);
+  }
+  html[data-theme="light"] #craft { background: #eef3fa; }
+  html[data-theme="light"] #craft::before {
+    background: linear-gradient(to bottom, #eef3fa 0%, rgb(238 243 250 / .86) 46%, rgb(238 243 250 / 0) 100%);
+  }
+  html[data-theme="light"] #craft::after {
+    background: linear-gradient(to bottom, rgb(244 247 251 / 0) 0%, #f4f7fb 100%);
+  }
+  html[data-theme="light"] .craft-cards a.card {
+    background: rgb(255 255 255 / .92); border-color: rgb(13 19 32 / .12);
+  }
+  html[data-theme="light"] .craft-cards a.card:hover { border-color: rgb(20 99 201 / .45); }
+  html[data-theme="light"] #craft .craft-cards .panel {
+    background-color: #e2eaf6;
+    background-image:
+      radial-gradient(85% 70% at 50% 0%, rgb(20 99 201 / .14), transparent 70%),
+      linear-gradient(rgb(13 19 32 / .045) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(13 19 32 / .045) 1px, transparent 1px),
+      linear-gradient(180deg, #e8eff9, #dae4f2);
+    border-color: rgb(13 19 32 / .10);
+  }
+  html[data-theme="light"] #experience,
+  html[data-theme="light"] #faq {
+    background: radial-gradient(56% 40% at 82% 14%, rgb(20 99 201 / .07), transparent 70%), #f4f7fb;
+  }
+  html[data-theme="light"] .exp-rack,
+  html[data-theme="light"] .lab-photo,
+  html[data-theme="light"] .lab-tools-frame,
+  html[data-theme="light"] .stack-icons-frame {
+    background: #ffffff; border-color: rgb(13 19 32 / .11);
+  }
+  html[data-theme="light"] #lab {
+    background:
+      radial-gradient(62% 45% at 16% 12%, rgb(20 99 201 / .08), transparent 68%),
+      #edf2f9;
+    border-top-color: rgb(13 19 32 / .08); border-bottom-color: rgb(13 19 32 / .08);
+  }
+  html[data-theme="light"] .footer .socials img[src*="github"] { filter: none; }
+
+  /* ==================== FRUTIGER AERO THEME (EMERALD / SKY GLOSSY GLASS) ==================== */
+  html[data-theme="aero"] body {
+    background: linear-gradient(180deg, #e2f9f5 0%, #ebfbf6 50%, #e1f6fa 100%);
+  }
+  html[data-theme="aero"] .nav {
+    background: linear-gradient(180deg, rgb(255 255 255 / .92) 0%, rgb(225 250 245 / .84) 50%, rgb(208 245 238 / .88) 100%);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid rgb(16 185 129 / .24);
+    box-shadow: inset 0 1px 0 #ffffff, 0 6px 24px -12px rgb(6 78 59 / .16);
+  }
+  html[data-theme="aero"] .nav__menu {
+    background: linear-gradient(180deg, rgb(255 255 255 / .96), rgb(227 251 246 / .95));
+    border-color: rgb(16 185 129 / .22);
+  }
+  html[data-theme="aero"] .btn--primary {
+    background: linear-gradient(180deg, #6ee7b7 0%, #10b981 46%, #059669 52%, #0d9488 100%);
+    color: #ffffff;
+    border: 1px solid rgb(5 150 105 / .55);
+    box-shadow:
+      inset 0 1px 1px rgb(255 255 255 / .88),
+      inset 0 -2px 5px rgb(6 78 59 / .22),
+      0 8px 22px -6px rgb(16 185 129 / .58);
+    text-shadow: 0 1px 1px rgb(4 47 46 / .32);
+  }
+  html[data-theme="aero"] .btn--primary:hover {
+    background: linear-gradient(180deg, #86efac 0%, #14b8a6 46%, #059669 52%, #0f766e 100%);
+    box-shadow:
+      inset 0 1px 1px rgb(255 255 255 / .95),
+      inset 0 -2px 5px rgb(6 78 59 / .22),
+      0 10px 26px -6px rgb(16 185 129 / .72);
+  }
+  html[data-theme="aero"] .pill {
+    border-radius: 999px;
+    background: linear-gradient(180deg, rgb(255 255 255 / .92) 0%, rgb(224 251 245 / .82) 52%, rgb(202 246 238 / .88) 100%);
+    border: 1px solid rgb(16 185 129 / .30);
+    box-shadow: inset 0 1px 0 #ffffff, 0 4px 14px -6px rgb(6 95 70 / .18);
+  }
+  html[data-theme="aero"] .theme-sw {
+    background: linear-gradient(180deg, rgb(255 255 255 / .92), rgb(217 248 242 / .86));
+    border-color: rgb(16 185 129 / .30);
+    box-shadow: inset 0 1px 0 #ffffff;
+  }
+  html[data-theme="aero"] .hero--statement {
+    background:
+      radial-gradient(62% 58% at 82% 24%, rgb(56 189 248 / .24), transparent 68%),
+      radial-gradient(54% 50% at 72% 84%, rgb(52 211 153 / .26), transparent 68%),
+      linear-gradient(165deg, #f2fffc 0%, #dcf7f1 55%, #d0f2f9 100%);
+    border-bottom-color: rgb(16 185 129 / .20);
+  }
+  html[data-theme="aero"] .hero-fx { background: transparent; }
+  html[data-theme="aero"] .hero-fx > .loop-pause {
+    background: linear-gradient(180deg, rgb(255 255 255 / .94), rgb(214 247 240 / .88));
+    color: #052e27; border-color: rgb(16 185 129 / .35);
+    box-shadow: inset 0 1px 0 #ffffff, 0 4px 12px -4px rgb(6 95 70 / .22);
+  }
+  html[data-theme="aero"] .hero--statement .hero__facts { border-top-color: rgb(5 150 105 / .22); }
+  html[data-theme="aero"] .hero--statement .hero__facts dt { color: #047857; }
+  html[data-theme="aero"] .hero--statement .hero__facts dd { color: #052e27; }
+  html[data-theme="aero"] #workbench {
+    background:
+      radial-gradient(64% 48% at 18% 8%, rgb(56 189 248 / .24), transparent 68%),
+      radial-gradient(58% 46% at 86% 82%, rgb(74 222 128 / .22), transparent 70%),
+      linear-gradient(180deg, #e5faf6 0%, #eefcf8 100%);
+  }
+  html[data-theme="aero"] #architecture {
+    background:
+      radial-gradient(58% 36% at 82% 14%, rgb(56 189 248 / .22), transparent 68%),
+      radial-gradient(56% 36% at 16% 74%, rgb(52 211 153 / .24), transparent 68%),
+      linear-gradient(180deg, #e9fcf8 0%, #dff5f9 100%);
+  }
+  html[data-theme="aero"] .card:not(.card--open) {
+    background: linear-gradient(180deg, rgb(255 255 255 / .90) 0%, rgb(238 253 249 / .78) 52%, rgb(222 249 243 / .84) 100%);
+    border-color: rgb(16 185 129 / .26);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / .96), 0 16px 38px -20px rgb(6 95 70 / .22);
+  }
+  html[data-theme="aero"] #architecture .panel--sky {
+    background:
+      radial-gradient(85% 68% at 50% 0%, rgb(56 189 248 / .34), transparent 68%),
+      linear-gradient(180deg, #d7f7f0 0%, #baeef4 100%);
+    border-color: rgb(16 185 129 / .30);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / .85);
+  }
+  html[data-theme="aero"] #architecture .panel--dg {
+    background:
+      radial-gradient(75% 65% at 50% 0%, rgb(56 189 248 / .22), transparent 70%),
+      linear-gradient(180deg, rgb(255 255 255 / .92) 0%, rgb(226 251 246 / .86) 100%);
+    border-color: rgb(16 185 129 / .28);
+    box-shadow: inset 0 1px 0 #ffffff, 0 14px 32px -18px rgb(6 95 70 / .20);
+  }
+  html[data-theme="aero"] #craft {
+    background:
+      radial-gradient(60% 50% at 85% 20%, rgb(56 189 248 / .24), transparent 70%),
+      linear-gradient(180deg, #dff8f2 0%, #d4f4f6 100%);
+  }
+  html[data-theme="aero"] #craft::before {
+    background: linear-gradient(to bottom, #dff8f2 0%, rgb(223 248 242 / .86) 46%, rgb(223 248 242 / 0) 100%);
+  }
+  html[data-theme="aero"] #craft::after {
+    background: linear-gradient(to bottom, rgb(228 248 244 / 0) 0%, #e4f8f4 100%);
+  }
+  html[data-theme="aero"] .craft-cards a.card {
+    background: linear-gradient(180deg, rgb(255 255 255 / .90) 0%, rgb(236 253 249 / .80) 52%, rgb(218 248 241 / .86) 100%);
+    border-color: rgb(16 185 129 / .28);
+    box-shadow: inset 0 1px 0 #ffffff, 0 16px 38px -18px rgb(6 95 70 / .22);
+  }
+  html[data-theme="aero"] .craft-cards a.card:hover {
+    border-color: rgb(16 185 129 / .58);
+    box-shadow: inset 0 1px 0 #ffffff, 0 20px 44px -18px rgb(5 150 105 / .34);
+  }
+  html[data-theme="aero"] #craft .craft-cards .panel {
+    background-color: #cef4ec;
+    background-image:
+      radial-gradient(85% 70% at 50% 0%, rgb(56 189 248 / .34), transparent 70%),
+      linear-gradient(180deg, #d7f8f1 0%, #bdeef1 100%);
+    border-color: rgb(16 185 129 / .28);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / .85);
+  }
+  html[data-theme="aero"] #experience,
+  html[data-theme="aero"] #faq {
+    background:
+      radial-gradient(56% 42% at 84% 14%, rgb(56 189 248 / .22), transparent 68%),
+      radial-gradient(50% 42% at 14% 86%, rgb(74 222 128 / .20), transparent 68%),
+      #e6f8f4;
+  }
+  html[data-theme="aero"] #lab {
+    background:
+      radial-gradient(62% 48% at 16% 12%, rgb(52 211 153 / .24), transparent 68%),
+      radial-gradient(54% 46% at 86% 84%, rgb(56 189 248 / .24), transparent 68%),
+      linear-gradient(180deg, #dcf7ef 0%, #d8f4f8 100%);
+    border-top-color: rgb(16 185 129 / .20); border-bottom-color: rgb(16 185 129 / .20);
+  }
+  html[data-theme="aero"] .exp-rack,
+  html[data-theme="aero"] .lab-photo,
+  html[data-theme="aero"] .lab-tools-frame,
+  html[data-theme="aero"] .stack-icons-frame {
+    background: linear-gradient(180deg, rgb(255 255 255 / .90) 0%, rgb(232 252 247 / .84) 100%);
+    border-color: rgb(16 185 129 / .26);
+    box-shadow: inset 0 1px 0 #ffffff, 0 10px 26px -14px rgb(6 95 70 / .18);
+  }
+  html[data-theme="aero"] .qmk-box {
+    background: linear-gradient(180deg, #072925 0%, #051b19 100%);
+    border-color: rgb(52 211 153 / .36);
+    box-shadow: inset 0 1px 0 rgb(167 243 208 / .22), 0 16px 36px -18px rgb(6 78 59 / .35);
+  }
+  html[data-theme="aero"] .qmk-tab[aria-selected="true"],
+  html[data-theme="aero"] .qmk-key.is-down {
+    background: linear-gradient(180deg, #6ee7b7, #10b981); color: #052e27; border-color: #34d399;
+  }
+  html[data-theme="aero"] .footer.closing {
+    background:
+      radial-gradient(64% 52% at 50% 0%, rgb(56 189 248 / .20), transparent 70%),
+      linear-gradient(180deg, #e2f8f4 0%, #d4f2f2 100%);
+  }
+  html[data-theme="aero"] .footer .socials img[src*="github"] { filter: none; }
+
+  /* Responsive laptop, tablet & phone adjustments */
+  @media (min-width: 1024px) and (max-width: 1279px) {
+    .app.ui { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); }
+    .wb-detail__grid { grid-template-columns: 1fr; }
+    .wb-detail__thumb { display: none; }
+    #architecture .panel { --p-h: 214px; }
+    #architecture .section-head { margin-bottom: var(--s-5); }
+    #experience .section-head { margin-bottom: var(--s-4); }
+    .exp-list li { padding: 7px 0; }
+    .exp-list__desc { font-size: 14px; }
+    .exp-rack { height: 220px; }
+    .cred-list li { padding: 5px 0; }
+    .lab-photo { height: 124px; }
+    :root #craft .craft-cards .panel { --p-h: 196px; padding: 10px; }
+    .cm-tui { grid-template-columns: 136px minmax(0, 1fr); min-height: 136px; }
+    .cm-extra, .cm-foot { display: none; }
+    .cm-preview { padding: 10px 12px; gap: 6px; }
+    .cm-maps { padding: 8px 10px; gap: 6px; }
+    .cm-tag { display: none; }
+    .cm-map { grid-template-columns: minmax(0, 1fr) 16px minmax(0, 1.15fr); }
+  }
+  @media (min-width: 640px) and (max-width: 1023px) {
+    .hero--statement .hero__facts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-4); }
+    #faq { --h: 1; }
+    #faq .section-head { margin-bottom: var(--s-3); }
+    #faq .stack-rows li { padding: 3px 0; gap: 2px; }
+    #faq .stack-rows p { font-size: 14px; line-height: 1.32; }
+    #faq .stack-icons-frame { margin-top: 6px; padding: 8px; gap: 6px; }
+    #faq .stack-icons-frame .ic-tile { width: 32px; height: 32px; padding: 5px; }
+    #faq .faq { gap: 6px; }
+    #faq .faq__item { padding-bottom: 5px; }
+    #faq .faq__item h3 { font-size: 16px; margin-bottom: 2px; }
+    #faq .faq__item p { font-size: 14px; line-height: 1.32; }
+    #experience { --h: 1; }
+    #experience .section-head { margin-bottom: var(--s-3); }
+    .exp-list li { padding: 5px 0; }
+    .exp-list__desc { font-size: 14px; line-height: 1.32; }
+    .exp-rack { height: 176px; padding: 8px; }
+    .cred-list li { padding: 4px 0; }
+    :root #craft .craft-cards .panel { --p-h: 328px; }
+    #lab .section-head { margin-bottom: var(--s-3); }
+    #lab .lab-tools-frame { display: none; }
+    #lab .lab-left { gap: 8px; }
+    #lab .lab-diy li { padding: 4px 0; font-size: 14px; }
+    #lab .lab-left p { font-size: 14px; line-height: 1.38; }
+    #lab .lab-photo { height: 104px; }
+    #lab .qmk-box { padding: 12px; gap: 6px; }
+    #lab .qmk-key { height: 28px; }
+    #architecture .panel { --p-h: 356px; }
+    .app.ui { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+    .app > .app__pane--list { max-height: 240px; }
+    .app > .app__pane--list::after { display: none; }
+    .app .ui-win__side { display: none; }
+    .app .ui-win__body { grid-template-columns: minmax(0, 1fr); }
+    .app > .app__pane + .app__pane { border-left: 0; border-top: 1px solid var(--u-line); }
+  }
+  @media (max-width: 639px) {
+    #craft.bg-mist, #lab.bg-band { --g-screen: calc(var(--hm, var(--h, 1)) * 100lvh); }
+    .hero--statement .pill { margin-bottom: var(--s-5); }
+    .hero--statement .hero__facts { display: none; }
+    .app.ui { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
+    .app > .app__pane--list { display: none; }
+    .app > .app__pane + .app__pane { border-left: 0; border-top: 0; }
+    .wb-detail { padding: 16px; min-height: 0; }
+    .wb-detail__grid { grid-template-columns: 1fr; }
+    .wb-detail__thumb { display: none; }
+    #architecture .panel { --p-h: 120px; }
+    #architecture .panel--dg { --p-h: 184px; }
+    #architecture .card { --c-pad: 12px; }
+    #architecture .card > p { font-size: 15px; line-height: 1.35; }
+    #craft { --hm: 2; }
+    :root #craft .craft-cards .panel { --p-h: 192px; padding: 10px; }
+    .cm-tui { grid-template-columns: 1fr; min-height: 0; }
+    .cm-list {
+      display: flex; flex-wrap: nowrap; gap: 6px; padding: 7px 10px;
+      border-right: 0; border-bottom: 1px solid rgb(255 255 255 / .08);
+    }
+    .cm-item { padding: 3px 7px; }
+    .cm-extra, .cm-foot, .cm-tag, .cm-badge { display: none; }
+    .cm-preview { padding: 9px 10px; gap: 6px; }
+    .cm-devbar { padding: 5px 10px; }
+    .cm-maps { padding: 8px 10px; gap: 5px; }
+    .cm-map { grid-template-columns: minmax(0, 1fr) 16px minmax(0, 1.15fr); gap: 6px; }
+    .exp-rack { height: 390px; padding: 12px; }
+    .exp-list li { padding: 7px 0; }
+    .exp-list__top, .cred-list__top { flex-direction: column; gap: 2px; }
+    .exp-list__desc { font-size: 15px; line-height: 1.35; }
+    .cred-list li { padding: 5px 0; }
+    #lab .section-head { margin-bottom: var(--s-5); }
+    .lab-left { gap: 16px; }
+    .lab-left p, .lab-diy { font-size: 16px; line-height: 1.5; }
+    .lab-diy { gap: 12px; }
+    .lab-photo { height: 244px; }
+    .qmk-box { padding: 18px; gap: 12px; }
+    .qmk-halves { grid-template-columns: 1fr; gap: 8px; }
+    .qmk-half { padding: 8px; gap: 5px; }
+    .qmk-tab, .qmk-sfx { min-height: 44px; }
+    .qmk-key { height: 44px; }
+    #faq .section-head { margin-bottom: var(--s-4); }
+    .stack-rows li { padding: 10px 0; gap: 4px; }
+    .stack-rows p { font-size: 16px; line-height: 1.44; }
+    .stack-icons-frame { margin-top: var(--s-4); padding: 12px; gap: 8px; }
+    .stack-icons-frame .ic-tile { width: 40px; height: 40px; padding: 7px; }
+    #faq .faq { gap: 18px; margin-top: var(--s-4); }
+    #faq .faq__item { padding-bottom: 12px; }
+    #faq .faq__item p { font-size: 16px; line-height: 1.44; }
+  }
+</style>
+</head>
+<body>
+<!-- type: software
+     deal: hero centred, nav nav-mega, close close-type, footer footer-columns, rhythm space, buttons arrow, mark stack, ground sky, palette blue-black-cornflower, type geist, radius sharp, effect gradient-mesh, card-ground painterly-landscape, css-grounds craft:bg-mist lab:bg-band
+     moments: liquid-type (#craft) -->
+
+<header class="nav">
+  <div class="wrap nav__bar">
+    <a class="skip-link" href="#top">{c.skipLink}</a>
+    <a class="nav__logo" href="#top"><span class="mark" data-mark="stack" aria-hidden="true"></span>Eduardo</a>
+    <nav class="nav__links" aria-label={c.nav.ariaLabel}>
+      <div class="nav__item">
+        <a class="nav__link" href="#workbench">{c.nav.systems} <svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <div class="nav__menu">
+          <div class="wrap grid">
+            <div class="menu-col span-3">
+              <p class="t-label">{c.nav.megaCol1Label}</p>
+              {c.nav.megaCol1Items.map((item) => (
+                <a href={item.href}>{item.title}<span>{item.sub}</span></a>
+              ))}
+            </div>
+            <div class="menu-col span-3">
+              <p class="t-label">{c.nav.megaCol2Label}</p>
+              {c.nav.megaCol2Items.map((item) => (
+                <a href={item.href}>{item.title}<span>{item.sub}</span></a>
+              ))}
+            </div>
+            <a class="menu-card span-3 start-10" href="#architecture">
+              <div class="panel"><img class="frame__img" src={`${p}models/dgx-cluster.webp`} alt={c.nav.megaCardAlt} width="640" height="480" loading="lazy" decoding="async" style="object-fit:contain;padding:12px;background:#131824"></div>
+              <span class="t-card">{c.nav.megaCardTitle}</span>
+              <span class="t-small muted">{c.nav.megaCardSub}</span>
+            </a>
+          </div>
+        </div>
+      </div>
+      <div class="nav__item"><a class="nav__link" href="#architecture">{c.nav.architecture}</a></div>
+      <div class="nav__item"><a class="nav__link" href="#experience">{c.nav.experience}</a></div>
+      <div class="nav__item"><a class="nav__link" href="#lab">{c.nav.lab}</a></div>
+      <div class="nav__item"><a class="nav__link" href="#faq">{c.nav.stack}</a></div>
+    </nav>
+    <div class="nav__actions">
+      <div class="theme-sw" role="radiogroup" aria-label={lang === 'es' ? 'Selector de tema' : 'Theme selector'}>
+        <button
+          class="theme-sw__btn"
+          type="button"
+          role="radio"
+          aria-checked="true"
+          data-theme-btn="light"
+          title={lang === 'es' ? 'Tema claro' : 'Light theme'}
+          aria-label={lang === 'es' ? 'Tema claro' : 'Light theme'}
+        >
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="2.8"/><path d="M8 1.8v1.4M8 12.8v1.4M1.8 8h1.4M12.8 8h1.4M3.6 3.6l1 1M11.4 11.4l1 1M12.4 3.6l-1 1M4.6 11.4l-1 1"/></svg>
+        </button>
+        <button
+          class="theme-sw__btn"
+          type="button"
+          role="radio"
+          aria-checked="false"
+          data-theme-btn="dark"
+          title={lang === 'es' ? 'Tema oscuro' : 'Dark theme'}
+          aria-label={lang === 'es' ? 'Tema oscuro' : 'Dark theme'}
+        >
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.2 10.2A5.5 5.5 0 0 1 5.8 2.8a5.5 5.5 0 1 0 7.4 7.4Z"/></svg>
+        </button>
+        <button
+          class="theme-sw__btn theme-sw__btn--aero"
+          type="button"
+          role="radio"
+          aria-checked="false"
+          data-theme-btn="aero"
+          title={lang === 'es' ? 'Tema Frutiger Aero (verde)' : 'Frutiger Aero (green)'}
+          aria-label={lang === 'es' ? 'Tema Frutiger Aero (verde)' : 'Frutiger Aero (green)'}
+        >
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.2 2.8C8.4 2.8 4.4 5.2 3.2 10.4c-.3 1.2.4 2.4 1.6 2.6 5.2.8 8.4-3.4 8.4-10.2Z"/><path d="M3.4 12.6 8.8 7.2"/></svg>
+        </button>
+      </div>
+      <a class="nav__link" href={c.otherLangHref}>{c.otherLangLabel}</a>
+      <a class="btn btn--primary" href={c.cvHref}>{c.nav.primaryCta}<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+    </div>
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-label={c.nav.menuLabel}>
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="top">
+  <!-- 1. HERO (statement over full-bleed Bayer dither WebGL canvas + 4 factual pillars) -->
+  <section class="hero hero--statement" data-enter aria-labelledby="hero-h">
+    <div
+      class="hero-fx"
+      data-ui-pause-host
+      data-fx="bayer-dither"
+      data-fx-seed="5"
+      data-fx-palette='{"bg":"#f2f6fc","surface":"#e1ebf8","ink":"#0d1320","accent":"#1463c9"}'
+      data-fx-params='{"pixel":3,"tones":3,"intensity":0.96,"spread":0.68,"speed":0.28,"detail":0.45,"scale":0.44,"calm":0.64,"calmX":0.22,"calmY":0.36}'
+    ></div>
+    <div class="wrap"><div class="hero-text hero__in">
+      <div>
+        <a class="pill" href="#experience"><span>{c.hero.pillLead}</span><span class="muted">{c.hero.pillSub}</span></a>
+        <h1 id="hero-h">{c.hero.h1}</h1>
+        <p class="hero__lead">{c.hero.lead}</p>
+        <div class="btn-row">
+          <a class="btn btn--primary" href={c.cvHref}>{c.hero.primaryCta}<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+          <a class="btn btn--secondary" href="#workbench">{c.hero.secondaryCta}</a>
+        </div>
+      </div>
+      <dl class="hero__facts">
+        {c.hero.facts.map((f) => (
+          <div>
+            <dt>{f.label}</dt>
+            <dd>{f.value}</dd>
+          </div>
+        ))}
+      </dl>
+    </div></div>
+  </section>
+
+  <!-- 2. INTERACTIVE SYSTEMS WORKBENCH (app-frame across .wrap) -->
+  <section class="section" id="workbench" aria-labelledby="workbench-h">
+    <div class="wrap">
+      <div class="grid grid--top">
+        <div class="span-6">
+          <h2 id="workbench-h">{c.workbench.heading}</h2>
+        </div>
+        <div class="span-6 start-7 stack-3">
+          <p class="wb-lead" style="margin:0;font-size:16px;line-height:1.55">{c.workbench.lead}</p>
+          <p style="margin:0"><a class="link" href="#architecture">{c.workbench.linkLabel}</a></p>
+        </div>
+      </div>
+
+      <div
+        class="ui app fill"
+        data-glow="edge-glow"
+        data-glow-params='{"radius":6,"width":1.6,"glow":26,"bloom":0.6,"segment":0.38,"speed":320,"wash":0.22,"fill":0}'
+        aria-label={c.workbench.appAriaLabel}
+        data-ui-pause-host
+      >
+        <div class="app__pane app__pane--list">
+          <div class="ui ui-panel ui-win" data-ui="window" data-ui-still>
+            <div class="ui-win__bar">
+              <span class="ui-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="ui-win__crumb">{c.workbench.winCrumbRoot} <i>/</i> <b>{c.workbench.winCrumbLeaf}</b></span>
+              <span class="ui-spacer"></span>
+              <span class="ui-win__search" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg><span class="ui-win__ph">{c.workbench.winSearch}</span><span class="ui-kbd">/</span></span>
+            </div>
+            <div class="ui-win__body">
+              <div class="ui-win__side" aria-hidden="true">
+                {c.workbench.sideItems.map((si) => (
+                  <span class={si.active ? 'ui-win__nav is-on' : 'ui-win__nav'}>{si.label}{si.count && <em>{si.count}</em>}</span>
+                ))}
+                <span class="ui-win__label">{c.workbench.sideViewsLabel}</span>
+                {c.workbench.sideViews.map((sv) => (
+                  <span class="ui-win__nav"><span class="ui-win__hash">#</span>{sv}</span>
+                ))}
+              </div>
+              <div class="ui-win__main">
+                <div class="ui-win__cols" aria-hidden="true">
+                  <span>{c.workbench.colSystem}</span>
+                  <span>{c.workbench.colScope}</span>
+                  <span>{c.workbench.colState}</span>
+                  <span>{c.workbench.colPlane}</span>
+                </div>
+                <ul class="ui-win__rows" role="listbox" aria-label={c.workbench.winCrumbRoot}>
+                  {c.workbench.systems.map((sys, idx) => (
+                    <li
+                      class={idx === 0 ? 'ui-win__row is-selected' : 'ui-win__row'}
+                      data-wb-id={sys.id}
+                      role="option"
+                      aria-selected={idx === 0 ? 'true' : 'false'}
+                      tabindex="0"
+                    >
+                      <span class="ui-avatar" data-tone={sys.tone}>{sys.code}</span>
+                      <span class="ui-win__who">{sys.owner}</span>
+                      <span class="ui-win__sub">{sys.shortSub}</span>
+                      <span class={`ui-win__st ${sys.statusKind === 'done' ? 'is-done' : sys.statusKind === 'you' ? 'is-you' : ''}`}>{sys.status}</span>
+                      <span class="ui-win__age">0{idx + 1}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="app__pane app__pane--open" id="wb-open-pane">
+          <div class="ui ui-panel wb-detail">
+            <div class="wb-detail__head">
+              <div>
+                <p class="wb-detail__scope" id="wb-scope">{firstSys.scope}</p>
+                <h3 class="wb-detail__title" id="wb-title">{firstSys.title}</h3>
+              </div>
+              <span class="ui-chip ui-chip--plain" id="wb-status">{firstSys.status}</span>
+            </div>
+            <p class="wb-detail__summary" id="wb-summary">{firstSys.summary}</p>
+            <div class="wb-detail__grid">
+              <div>
+                <p class="wb-detail__label">{c.workbench.detailArchLabel}</p>
+                <ul class="wb-detail__list" id="wb-arch">
+                  {firstSys.architecture.map((line) => <li>{line}</li>)}
+                </ul>
+              </div>
+              <div class="wb-detail__thumb">
+                <img id="wb-model" src={firstSys.modelSrc} alt={firstSys.modelAlt} width="640" height="480" loading="lazy" decoding="async">
+              </div>
+            </div>
+            <div>
+              <p class="wb-detail__label">{c.workbench.detailOutcomeLabel}</p>
+              <ul class="wb-detail__list" id="wb-outcomes">
+                {firstSys.outcomes.map((line) => <li>{line}</li>)}
+              </ul>
+            </div>
+            <div>
+              <p class="wb-detail__label">{c.workbench.detailToolsLabel}</p>
+              <div class="wb-detail__tools" id="wb-tools">
+                {firstSys.tools.map((tool) => (
+                  <span class="wb-tool-chip">
+                    <span class="ic-tile"><img src={`${p}assets/icons/${tool.id}.svg`} alt="" width="18" height="18" loading="lazy" decoding="async"></span>
+                    <span>{tool.label}</span>
+                  </span>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. ARCHITECTURE & VERIFICATION (2x2 .g2, 1 diagram + 1 dev UI per screen) -->
+  <section class="section g2" id="architecture" aria-labelledby="architecture-h">
+    <div class="wrap">
+      <div class="group">
+        <div class="section-head">
+          <h2 id="architecture-h">{c.architecture.heading} <span class="muted">{c.architecture.headingMuted}</span></h2>
+        </div>
+        <div class="grid">
+          <article class="card card--row card--open m-nolift span-6">
+            <h3>{c.architecture.cards[0].title}</h3>
+            <p>{c.architecture.cards[0].body}</p>
+            <div class="panel panel--dg">
+              <div class="dg" data-icon-base={`${p}assets/icons`} data-dg-still data-diagram>
+                <script type="application/json" set:html={dgxDiagramJson}></script>
+              </div>
+            </div>
+          </article>
+
+          <article class="card card--row card--open m-nolift span-6">
+            <h3>{c.architecture.cards[1].title}</h3>
+            <p>{c.architecture.cards[1].body}</p>
+            <div
+              class="panel panel--sky"
+              data-fx="grid-pulse"
+              data-fx-seed="21"
+              data-fx-palette='{"bg":"#e9eff8","surface":"#dce6f5","ink":"#1463c9","accent":"#0f766e"}'
+              data-fx-params='{"cell":34,"lineOpacity":0.16,"pulses":7,"tail":3,"glow":0.75,"trace":0.75,"calm":0.2}'
+            >
+              <div class="stage">
+                <div class="at-rise fit" style="--fit-max:440px;--ax:max(24px, 50% - 220px);--ay:28px;--ay-sm:14px" data-ui-loop>
+                  <div class="ui ui-panel ui-term" data-ui="terminal-run">
+                    <div class="ui-term__head">
+                      <span class="ui-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                      <span class="ui-term__title">{c.architecture.terminal.title}</span>
+                      <span class="ui-meta">zsh</span>
+                      <span class="ui-spacer"></span>
+                      <span class="ui-chip ui-chip--plain ui-term__branch"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="3.5" r="1.5"/><circle cx="5" cy="12.5" r="1.5"/><circle cx="11" cy="5.5" r="1.5"/><path d="M5 5v6M11 7c0 2.6-6 1.8-6 4"/></svg>{c.architecture.terminal.branch}</span>
+                    </div>
+                    <div class="ui-term__screen" data-term-screen>
+                      <div class="ui-term__track" data-term-track>
+                        <div class="ui-term__ln ui-term__cmd"><span class="ui-term__cwd">~/<span class="ui-term__up">{c.architecture.terminal.cwdParent}</span>{c.architecture.terminal.cwdLeaf}</span><span class="ui-term__sig">$</span><span class="ui-term__typed" data-term-cmd>{c.architecture.terminal.cmd}</span></div>
+                        <div class="ui-term__ln ui-term__meter" data-term-out data-term-meter><span class="ui-term__bar" style="--p:1"><i></i></span><span class="ui-term__count" data-term-count>{c.architecture.terminal.count}</span></div>
+                        {c.architecture.terminal.steps.map((st) => (
+                          <div class="ui-term__ln ui-term__log" data-term-out data-term-step><svg class="ui-term__tick" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg><span class="ui-term__path">{st.path}</span><span class="ui-term__n">{st.n}</span><span class="ui-term__t">{st.t}</span></div>
+                        ))}
+                        <div class="ui-term__ln ui-term__gap" data-term-out aria-hidden="true"></div>
+                        <div class="ui-term__ln ui-term__sum" data-term-out><span class="ui-term__key">{c.architecture.terminal.sum1Key}</span><span class="ui-term__val">{c.architecture.terminal.sum1Val}</span><span class="ui-term__dim">{c.architecture.terminal.sum1Dim}</span></div>
+                        <div class="ui-term__ln ui-term__sum" data-term-out><span class="ui-term__key">{c.architecture.terminal.sum2Key}</span><span class="ui-term__val">{c.architecture.terminal.sum2Val}</span><span class="ui-term__dim">{c.architecture.terminal.sum2Dim}</span></div>
+                        <div class="ui-term__ln ui-term__done" data-term-out data-term-done><span class="ui-term__ok"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 8.3 2.4 2.4 4.6-5"/></svg></span><b>{c.architecture.terminal.doneLabel}</b><span class="ui-term__dim">{c.architecture.terminal.doneTime}</span></div>
+                        <div class="ui-term__ln ui-term__cmd" data-term-next><span class="ui-term__cwd">~/<span class="ui-term__up">{c.architecture.terminal.cwdParent}</span>{c.architecture.terminal.cwdLeaf}</span><span class="ui-term__sig">$</span><span class="ui-term__typed"></span><i class="ui-term__caret" aria-hidden="true"></i></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <div class="grid">
+        <article class="card card--row card--open m-nolift span-6">
+          <h3>{c.architecture.cards[2].title}</h3>
+          <p>{c.architecture.cards[2].body}</p>
+          <div class="panel panel--dg">
+            <div class="dg" data-icon-base={`${p}assets/icons`} data-dg-still data-diagram>
+              <script type="application/json" set:html={hospitalDiagramJson}></script>
+            </div>
+          </div>
+        </article>
+
+        <article class="card card--row card--open m-nolift span-6">
+          <h3>{c.architecture.cards[3].title}</h3>
+          <p>{c.architecture.cards[3].body}</p>
+          <div
+            class="panel panel--sky"
+            data-fx="ascii-shade"
+            data-fx-seed="14"
+            data-fx-palette='{"bg":"#e9eff8","surface":"#dce6f5","ink":"#1e293b","accent":"#1463c9"}'
+            data-fx-params='{"cell":11,"source":0,"ramp":0,"scale":0.58,"fill":0.56,"accent":0.14,"calm":0.2}'
+          >
+            <div class="stage">
+              <div class="at-rise fit" style="--fit-max:420px;--ax:max(24px, 50% - 210px);--ay:84px;--ay-sm:14px" data-ui-still>
+                <div class="ui ui-panel ui-pipe" data-ui="pipeline-board">
+                  <div class="ui-pipe__head">
+                    <svg class="ui-icon ui-pipe__branch" viewBox="0 0 16 16" aria-hidden="true"><circle cx="4.5" cy="3.5" r="1.5"/><circle cx="4.5" cy="12.5" r="1.5"/><circle cx="11.5" cy="5" r="1.5"/><path d="M4.5 5v6M11.5 6.5c0 2.6-2.2 3.6-5.6 4.6"/></svg>
+                    <span class="ui-pipe__repo">{c.architecture.pipeline.repo}</span><i class="ui-pipe__slash">/</i><code class="ui-pipe__ref">{c.architecture.pipeline.ref}</code>
+                    <span class="ui-pipe__run">{c.architecture.pipeline.run}</span>
+                    <span class="ui-spacer"></span>
+                    <span class="ui-pipe__total"><svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8.5" r="5.5"/><path d="M8 5.5v3l2 1.25M6.5 1.75h3"/></svg><span data-pipe-total>{c.architecture.pipeline.total}</span></span>
+                    <span class="ui-chip ui-chip--ink ui-chip--live ui-pipe__chip" data-pipe-chip data-done={c.architecture.pipeline.chipDone}>{c.architecture.pipeline.chipRunning}</span>
+                  </div>
+                  <div class="ui-pipe__commit">
+                    <span class="ui-avatar" data-tone="1">ED</span>
+                    <span class="ui-pipe__msg">{c.architecture.pipeline.commitMsg}</span>
+                    <code class="ui-pipe__sha">{c.architecture.pipeline.sha}</code>
+                    <button class="ui-btn ui-btn--ghost ui-btn--sm ui-pipe__btn" type="button" tabindex="-1" data-pipe-btn data-done={c.architecture.pipeline.btnRerun}>{c.architecture.pipeline.btnCancel}</button>
+                  </div>
+                  <ol class="ui-pipe__steps">
+                    {c.architecture.pipeline.steps.map((ps) => (
+                      <li
+                        class={`ui-pipe__step ${ps.state === 'done' ? 'is-done' : ps.state === 'run' ? 'is-run' : ''}`}
+                        data-step={ps.id}
+                        style={ps.state === 'run' ? '--k:0.6' : undefined}
+                      >
+                        <span class="ui-pipe__ico"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span>
+                        <span class="ui-pipe__name">
+                          <span class="ui-pipe__tool" aria-hidden="true"><img src={`${p}assets/icons/${ps.icon}.svg`} alt="" width="16" height="16" loading="lazy" decoding="async"></span>
+                          <span class="ui-pipe__nm">{ps.name}</span>
+                        </span>
+                        <code class="ui-pipe__cmd">{ps.cmd}</code>
+                        <span class="ui-pipe__time" data-time={ps.time}>{ps.displayTime}</span>
+                        <span class="ui-pipe__bar"><i></i></span>
+                      </li>
+                    ))}
+                  </ol>
+                  <div class="ui-pipe__log" aria-hidden="true">
+                    {c.architecture.pipeline.logs.map((lg) => (
+                      <span class={lg.on ? 'ui-pipe__line is-on' : 'ui-pipe__line'} data-step={lg.step}>
+                        {lg.cmd && <b>$</b>}{lg.text}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. OPEN SOURCE & HARDWARE CRAFT (full-bleed Ridgeline 3D peaks + liquid-type + edge-glow cards) -->
+  <section
+    class="section"
+    id="craft"
+    data-fx="ridgeline"
+    data-fx-seed="9"
+    data-fx-palette='{"bg":"#eef3fa","surface":"#dde7f4","ink":"#64748b","accent":"#1463c9"}'
+    data-fx-params='{"lines":44,"peak":0.44,"envelope":0.42,"noiseScale":2.5,"lineWidth":1.2,"span":0.92,"focus":0.5,"highlight":1,"calm":0.52,"calmX":0.25,"calmY":0.20}'
+    aria-labelledby="craft-h"
+  >
+    <div class="wrap">
+      <div data-moment="liquid-type" class="craft-head">
+        <h2 id="craft-h" class="mo-lt__type">{c.craft.statement}</h2>
+        <p>{c.craft.lead}</p>
+      </div>
+      <div class="grid craft-cards">
+        {c.craft.cards.map((card) => (
+          <a
+            class="card card--row span-6"
+            data-glow="edge-glow"
+            data-glow-params='{"radius":6,"width":1.6,"glow":24,"bloom":0.6,"segment":0.42,"speed":220,"wash":0.28,"fill":1}'
+            href={card.href}
+            target="_blank"
+            rel="noreferrer"
+          >
+            <h3>{card.title}</h3>
+            <p>{card.body}</p>
+            <div class="panel" role="img" aria-label={card.imgAlt}>
+              {card.imgSrc === 'theme-picker-ui' ? (
+                <div class="craft-mock" aria-hidden="true">
+                  <div class="cm-bar">
+                    <span class="cm-dots"><i></i><i></i><i></i></span>
+                    <span class="cm-title">omyzsh-theme-picker · ~/.zshrc</span>
+                    <span class="cm-badge">zsh</span>
+                  </div>
+                  <div class="cm-tui">
+                    <div class="cm-list">
+                      <span class="cm-item is-on"><i>▸</i>powerlevel10k</span>
+                      <span class="cm-item">agnoster</span>
+                      <span class="cm-item cm-extra">robbyrussell</span>
+                      <span class="cm-item cm-extra">af-magic</span>
+                    </div>
+                    <div class="cm-preview">
+                      <div class="cm-prompt-wrap">
+                        <div class="cm-prompt">
+                          <span class="cm-seg cm-seg--host">eduardo@arch</span>
+                          <span class="cm-seg cm-seg--dir">~/infra</span>
+                          <span class="cm-seg cm-seg--git">main</span>
+                        </div>
+                        <div class="cm-cmd"><b>❯</b><span>omz theme set powerlevel10k</span></div>
+                        <div class="cm-status"><span>✓</span><span>{lang === 'es' ? '~/.zshrc actualizado · listo' : '~/.zshrc synced · ready'}</span></div>
+                      </div>
+                      <div class="cm-foot">
+                        <span class="cm-swatches">
+                          <i style="background:#0a0d14"></i>
+                          <i style="background:#5ab9fc"></i>
+                          <i style="background:#86d9b1"></i>
+                          <i style="background:#f0c674"></i>
+                          <i style="background:#e9edf3"></i>
+                        </span>
+                        <span>{lang === 'es' ? '↑↓ vista · Enter aplicar' : '↑↓ preview · Enter apply'}</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                <div class="craft-mock" aria-hidden="true">
+                  <div class="cm-bar">
+                    <span class="cm-dots"><i></i><i></i><i></i></span>
+                    <span class="cm-title">input-remapper · Linux</span>
+                    <span class="cm-badge cm-badge--ok">{lang === 'es' ? 'Activo' : 'Injected'}</span>
+                  </div>
+                  <div class="cm-devbar">
+                    <strong>RP2040 Split / USB Mouse</strong>
+                    <span>dev-ergo</span>
+                  </div>
+                  <div class="cm-maps">
+                    <div class="cm-map">
+                      <span class="cm-key">CapsLock</span>
+                      <span class="cm-arr">→</span>
+                      <span class="cm-key cm-key--out">Ctrl + Esc</span>
+                      <span class="cm-tag">tap/hold</span>
+                    </div>
+                    <div class="cm-map">
+                      <span class="cm-key">BTN_SIDE</span>
+                      <span class="cm-arr">→</span>
+                      <span class="cm-key cm-key--out">Layer NAV</span>
+                      <span class="cm-tag">mouse</span>
+                    </div>
+                    <div class="cm-map">
+                      <span class="cm-key">Super + HJKL</span>
+                      <span class="cm-arr">→</span>
+                      <span class="cm-key cm-key--out">Arrow Keys</span>
+                      <span class="cm-tag">macro</span>
+                    </div>
+                    <div class="cm-map cm-extra">
+                      <span class="cm-key">BTN_EXTRA</span>
+                      <span class="cm-arr">→</span>
+                      <span class="cm-key cm-key--out">Workspace +1</span>
+                      <span class="cm-tag">udev</span>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. EXPERIENCE, EDUCATION & CREDENTIALS -->
+  <section class="section" id="experience" style="--hm: 2" aria-labelledby="experience-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="experience-h">{c.experience.heading}</h2>
+      </div>
+      <div class="grid grid--top">
+        <div class="span-6">
+          <ul class="exp-list">
+            {c.experience.roles.map((r) => (
+              <li>
+                <div class="exp-list__top">
+                  <span class="exp-list__role">{r.role}</span>
+                  <span class="exp-list__period">{r.period}</span>
+                </div>
+                <span class="exp-list__org">{r.org}</span>
+                <p class="exp-list__desc">{r.detail}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div class="span-6 start-7 exp-visual">
+          <div class="frame exp-rack">
+            <img src={`${p}models/server-rack.webp`} alt={c.experience.rackAlt} width="640" height="480" loading="lazy" decoding="async">
+          </div>
+          <div>
+            <p class="t-label muted" style="margin:0 0 8px">{c.experience.credentialsHeading}</p>
+            <ul class="cred-list">
+              {c.experience.credentials.map((cr) => (
+                <li>
+                  <div class="cred-list__top">
+                    <span class="cred-list__title">{cr.title}</span>
+                    <span class="cred-list__period">{cr.period}</span>
+                  </div>
+                  <p class="cred-list__detail">{cr.detail}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. PERSONAL LAB & INTERACTIVE RP2040/QMK SPLIT KEYBOARD (unified dark obsidian stage) -->
+  <section class="section" id="lab" style="--hm: 2" aria-labelledby="lab-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="lab-h">{c.lab.heading}</h2>
+        <p>{c.lab.lead}</p>
+      </div>
+      <div class="grid grid--top">
+        <div class="span-6 lab-left">
+          <p>{c.lab.homelabText}</p>
+          <ul class="lab-diy">
+            {c.lab.diyItems.map((it) => <li>{it}</li>)}
+          </ul>
+          <div class="frame lab-tools-frame" aria-label={c.lab.homelabHeading}>
+            {['proxmox', 'opnsense', 'tailscale', 'cloudflare', 'docker', 'grafana'].map((ic) => (
+              <span class="ic-tile">
+                <img src={`${p}assets/icons/${ic}.svg`} alt={ic} width="26" height="26" loading="lazy" decoding="async">
+              </span>
+            ))}
+          </div>
+        </div>
+        <div class="span-6 start-7 lab-right">
+          <div class="frame lab-photo">
+            <img src={`${p}models/split-keyboard.webp`} alt={c.lab.keyboardImgAlt} width="640" height="480" loading="lazy" decoding="async">
+          </div>
+          <div class="frame qmk-box" id="qmk-lab">
+            <div class="qmk-head">
+              <h3>{c.lab.qmkHeading}</h3>
+              <div class="qmk-controls">
+                <div class="qmk-tabs" role="tablist" aria-label={c.lab.qmkLayerLabel}>
+                  <button class="qmk-tab" type="button" role="tab" aria-selected="true" data-qmk-layer="BASE">BASE</button>
+                  <button class="qmk-tab" type="button" role="tab" aria-selected="false" data-qmk-layer="SYM">SYM</button>
+                  <button class="qmk-tab" type="button" role="tab" aria-selected="false" data-qmk-layer="NAV">NAV</button>
+                </div>
+                <button class="qmk-sfx" type="button" aria-pressed="false" id="qmk-sfx-btn" data-on={c.lab.qmkSoundOn} data-off={c.lab.qmkSoundOff}>{c.lab.qmkSoundOff}</button>
+              </div>
+            </div>
+            <p class="qmk-hint">{c.lab.qmkHint}</p>
+            <div class="qmk-oled" aria-live="polite">
+              <span id="qmk-oled-buf">&gt; eduardo@qmk_</span>
+              <span class="qmk-oled__meta">
+                <span>LYR <strong id="qmk-oled-lyr">BASE</strong></span>
+                <span>KEY <strong id="qmk-oled-key">RP2040</strong></span>
+                <span>WPM <strong id="qmk-oled-wpm">0</strong></span>
+              </span>
+            </div>
+            <div class="qmk-halves">
+              <div class="qmk-half" id="qmk-left"></div>
+              <div class="qmk-half" id="qmk-right"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. TECHNICAL STACK & RECRUITER FAQ (calm section before close) -->
+  <section class="section" id="faq" style="--hm: 2" aria-labelledby="faq-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="faq-h">{c.faq.heading}</h2>
+      </div>
+      <div class="grid grid--top">
+        <div class="span-6">
+          <ul class="stack-rows">
+            {c.faq.stackRows.map((row) => (
+              <li>
+                <span class="rows__name">{row.category}</span>
+                <p>{row.items}</p>
+              </li>
+            ))}
+          </ul>
+          <div class="frame stack-icons-frame" aria-label={c.faq.stackHeading}>
+            {c.faq.stackIcons.map((ic) => (
+              <span class="ic-tile" title={ic.name}>
+                <img src={`${p}assets/icons/${ic.id}.svg`} alt={ic.name} width="24" height="24" loading="lazy" decoding="async">
+              </span>
+            ))}
+          </div>
+        </div>
+        <div class="span-6 start-7">
+          <div class="faq">
+            {c.faq.items.map((item) => (
+              <div class="faq__item">
+                <h3>{item.q}</h3>
+                <p>{item.a}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- 8. FOOTER.CLOSING (dealt: close-type + footer-columns) -->
+<footer class="footer closing" id="contact" aria-labelledby="close-h">
+  <div class="wrap">
+    <div class="closing__cta close--type">
+      <div class="section-head">
+        <h2 id="close-h">{c.footer.closeHeading}</h2>
+        <p>{c.footer.closeLead}</p>
+      </div>
+      <a class="btn btn--primary btn--xl btn--wide" href={c.cvHref}>{c.footer.primaryCta}<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+    </div>
+    <div class="closing__links">
+      <div class="grid">
+        <div class="span-4 stack-4">
+          <a class="nav__logo" href="#top"><span class="mark" data-mark="stack" aria-hidden="true"></span>Eduardo</a>
+          <p class="footer__lede">{c.footer.lede}</p>
+        </div>
+        {c.footer.cols.map((col) => (
+          <div class="span-2 footer__col">
+            <h3>{col.heading}</h3>
+            <ul>
+              {col.links.map((lk) => (
+                <li>
+                  {lk.external ? (
+                    <a href={lk.href} target="_blank" rel="noreferrer">{lk.label}</a>
+                  ) : (
+                    <a href={lk.href}>{lk.label}</a>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+      <div class="footer__legal">
+        <span>&copy; 2026 Eduardo &nbsp; <a href={c.cvHref}>{c.footer.legalCvLabel}</a></span>
+        <div class="socials">
+          <a href="https://github.com/Odraude-2" target="_blank" rel="noreferrer" aria-label="GitHub">
+            <img class="ic ic-20 ic-ink" src={`${p}assets/icons/github.svg`} alt="" width="20" height="20" loading="lazy" decoding="async">
+          </a>
+          <a href="https://www.linkedin.com/in/eduardo-castillo-vargas/" target="_blank" rel="noreferrer" aria-label="LinkedIn">
+            <img class="ic ic-20 ic-ink" src={`${p}assets/icons/linkedin.svg`} alt="" width="20" height="20" loading="lazy" decoding="async">
+          </a>
+        </div>
+        <span class="credits">{c.footer.credits}</span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script is:inline id="wb-data" type="application/json" set:html={workbenchPayload}></script>
+<script is:inline define:vars={{ assetPrefix: p }}>
+  // 1. Interactive Systems Workbench row switcher
+  (function () {
+    var dataEl = document.getElementById('wb-data');
+    if (!dataEl) return;
+    var systems = [];
+    try { systems = JSON.parse(dataEl.textContent || '[]'); } catch (e) { return; }
+    var rows = document.querySelectorAll('[data-wb-id]');
+    var elScope = document.getElementById('wb-scope');
+    var elTitle = document.getElementById('wb-title');
+    var elStatus = document.getElementById('wb-status');
+    var elSummary = document.getElementById('wb-summary');
+    var elArch = document.getElementById('wb-arch');
+    var elOutcomes = document.getElementById('wb-outcomes');
+    var elTools = document.getElementById('wb-tools');
+    var elModel = document.getElementById('wb-model');
+
+    function selectSystem(id) {
+      var sys = systems.find(function (s) { return s.id === id; });
+      if (!sys) return;
+      rows.forEach(function (r) {
+        var active = r.getAttribute('data-wb-id') === id;
+        r.classList.toggle('is-selected', active);
+        r.setAttribute('aria-selected', active ? 'true' : 'false');
+      });
+      if (elScope) elScope.textContent = sys.scope;
+      if (elTitle) elTitle.textContent = sys.title;
+      if (elStatus) elStatus.textContent = sys.status;
+      if (elSummary) elSummary.textContent = sys.summary;
+      if (elModel) { elModel.src = sys.modelSrc; elModel.alt = sys.modelAlt; }
+      if (elArch) {
+        elArch.innerHTML = '';
+        sys.architecture.forEach(function (line) {
+          var li = document.createElement('li'); li.textContent = line; elArch.appendChild(li);
+        });
+      }
+      if (elOutcomes) {
+        elOutcomes.innerHTML = '';
+        sys.outcomes.forEach(function (line) {
+          var li = document.createElement('li'); li.textContent = line; elOutcomes.appendChild(li);
+        });
+      }
+      if (elTools) {
+        elTools.innerHTML = '';
+        sys.tools.forEach(function (tool) {
+          var chip = document.createElement('span');
+          chip.className = 'wb-tool-chip';
+          var tile = document.createElement('span');
+          tile.className = 'ic-tile';
+          var img = document.createElement('img');
+          img.src = assetPrefix + 'assets/icons/' + tool.id + '.svg';
+          img.alt = ''; img.width = 18; img.height = 18;
+          tile.appendChild(img);
+          var lbl = document.createElement('span');
+          lbl.textContent = tool.label;
+          chip.appendChild(tile); chip.appendChild(lbl);
+          elTools.appendChild(chip);
+        });
+      }
+    }
+
+    rows.forEach(function (row) {
+      row.addEventListener('click', function () {
+        selectSystem(row.getAttribute('data-wb-id'));
+      });
+      row.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Enter' || ev.key === ' ') {
+          ev.preventDefault();
+          selectSystem(row.getAttribute('data-wb-id'));
+        }
+      });
+    });
+  })();
+
+  // 2. Interactive RP2040 / QMK Split Keyboard Matrix + OLED + Web Audio tactile click
+  (function () {
+    var leftHost = document.getElementById('qmk-left');
+    var rightHost = document.getElementById('qmk-right');
+    if (!leftHost || !rightHost) return;
+
+    var LEFT = {
+      BASE: [['Q','W','E','R','T'],['A','S','D','F','G'],['Z','X','C','V','B']],
+      SYM:  [['!','@','#','$','%'],['(','{','[','=','-'],['`','~','\\','|','_']],
+      NAV:  [['ESC','TAB','UP','BK','DEL'],['CTL','LT','DN','RT','ENT'],['SFT','HOM','PGU','PGD','END']]
+    };
+    var RIGHT = {
+      BASE: [['Y','U','I','O','P'],['H','J','K','L',';'],['N','M',',','.','/']],
+      SYM:  [['^','&','*','+','?'],[':',']','}',')','"'],['<','>','/','=',';']],
+      NAV:  [['F1','F2','F3','F4','F5'],['F6','F7','F8','F9','F10'],['V-','V+','MUT','RGB','RST']]
+    };
+
+    var layer = 'BASE';
+    var soundOn = false;
+    var audioCtx = null;
+    var buf = 'eduardo@qmk';
+    var times = [];
+
+    var oledBuf = document.getElementById('qmk-oled-buf');
+    var oledLyr = document.getElementById('qmk-oled-lyr');
+    var oledKey = document.getElementById('qmk-oled-key');
+    var oledWpm = document.getElementById('qmk-oled-wpm');
+    var sfxBtn = document.getElementById('qmk-sfx-btn');
+    var tabs = document.querySelectorAll('[data-qmk-layer]');
+
+    function clickAudio() {
+      if (!soundOn) return;
+      try {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        if (!audioCtx) audioCtx = new AC();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        var now = audioCtx.currentTime;
+        var osc = audioCtx.createOscillator();
+        var gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(220 + Math.random() * 40, now);
+        osc.frequency.exponentialRampToValueAtTime(72, now + 0.04);
+        gain.gain.setValueAtTime(0.1, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + 0.05);
+      } catch (e) {}
+    }
+
+    function record(k) {
+      clickAudio();
+      if (oledKey) oledKey.textContent = k;
+      var now = performance.now();
+      times = times.filter(function (t) { return now - t < 6000; });
+      times.push(now);
+      if (times.length >= 2 && oledWpm) {
+        var mins = Math.max(0.04, (now - times[0]) / 60000);
+        oledWpm.textContent = String(Math.min(180, Math.round((times.length / 5) / mins)));
+      }
+      if (k === 'BK' || k === 'DEL') buf = buf.slice(0, -1) || '_';
+      else if (k === 'ENT') buf = 'ok >_';
+      else if (k.length === 1) {
+        var clean = (buf === 'eduardo@qmk' || buf === 'ok >_' || buf === '_') ? '' : buf;
+        buf = (clean + k.toLowerCase()).slice(-18);
+      }
+      if (oledBuf) oledBuf.textContent = '> ' + buf + '_';
+    }
+
+    function renderHalf(host, matrix) {
+      host.innerHTML = '';
+      matrix.forEach(function (row) {
+        var rEl = document.createElement('div');
+        rEl.className = 'qmk-row';
+        row.forEach(function (label) {
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'qmk-key';
+          btn.textContent = label;
+          btn.setAttribute('data-qmk-key', label);
+          btn.setAttribute('aria-label', 'Key ' + label);
+          btn.addEventListener('click', function () {
+            record(label);
+            btn.classList.add('is-down');
+            setTimeout(function () { btn.classList.remove('is-down'); }, 160);
+          });
+          rEl.appendChild(btn);
+        });
+        host.appendChild(rEl);
+      });
+    }
+
+    function render() {
+      renderHalf(leftHost, LEFT[layer]);
+      renderHalf(rightHost, RIGHT[layer]);
+      if (oledLyr) oledLyr.textContent = layer;
+    }
+
+    tabs.forEach(function (tab) {
+      tab.addEventListener('click', function () {
+        layer = tab.getAttribute('data-qmk-layer') || 'BASE';
+        tabs.forEach(function (t) { t.setAttribute('aria-selected', t === tab ? 'true' : 'false'); });
+        clickAudio();
+        render();
+      });
+    });
+
+    if (sfxBtn) {
+      sfxBtn.addEventListener('click', function () {
+        soundOn = !soundOn;
+        sfxBtn.setAttribute('aria-pressed', soundOn ? 'true' : 'false');
+        sfxBtn.textContent = soundOn ? sfxBtn.getAttribute('data-on') : sfxBtn.getAttribute('data-off');
+        if (soundOn) clickAudio();
+      });
+    }
+
+    window.addEventListener('keydown', function (e) {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      var tag = e.target && e.target.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+      var k = e.key === 'Backspace' ? 'BK' : e.key === 'Enter' ? 'ENT' : (e.key.length === 1 ? e.key.toUpperCase() : '');
+      if (!k) return;
+      var el = document.querySelector('[data-qmk-key="' + CSS.escape(k) + '"]');
+      if (el) {
+        el.classList.add('is-down');
+        record(k);
+        setTimeout(function () { el.classList.remove('is-down'); }, 180);
+      }
+    });
+
+    render();
+  })();
+
+  // 3. 3-Theme Switcher (Dark / Light / Frutiger Aero) + live WebGL shader recoloring
+  (function () {
+    var btns = document.querySelectorAll('[data-theme-btn]');
+    if (!btns.length) return;
+    var metaTheme = document.querySelector('meta[name="theme-color"]');
+    var FX_PALETTES = {
+      dark: {
+        meta: '#0a0d14',
+        hero: { bg: '#070a11', surface: '#101829', ink: '#e9edf3', accent: '#5ab9fc' },
+        grid: { bg: '#0b111e', surface: '#131c2e', ink: '#5ab9fc', accent: '#86d9b1' },
+        ascii: { bg: '#0b111e', surface: '#131c2e', ink: '#e9edf3', accent: '#5ab9fc' },
+        ridge: { bg: '#070a11', surface: '#121a2a', ink: '#9db5d1', accent: '#5ab9fc' }
+      },
+      light: {
+        meta: '#f4f7fb',
+        hero: { bg: '#f2f6fc', surface: '#e1ebf8', ink: '#0d1320', accent: '#1463c9' },
+        grid: { bg: '#e9eff8', surface: '#dce6f5', ink: '#1463c9', accent: '#0f766e' },
+        ascii: { bg: '#e9eff8', surface: '#dce6f5', ink: '#1e293b', accent: '#1463c9' },
+        ridge: { bg: '#eef3fa', surface: '#dde7f4', ink: '#64748b', accent: '#1463c9' }
+      },
+      aero: {
+        meta: '#e4f8f4',
+        hero: { bg: '#e3faf5', surface: '#b7f0e6', ink: '#052e27', accent: '#10b981' },
+        grid: { bg: '#d7f7f0', surface: '#b5ecf0', ink: '#059669', accent: '#0284c7' },
+        ascii: { bg: '#d7f7f0', surface: '#b5ecf0', ink: '#064e3b', accent: '#0284c7' },
+        ridge: { bg: '#dff8f2', surface: '#c1efe8', ink: '#1f6f62', accent: '#059669' }
+      }
+    };
+
+    var fxMod = null;
+    var uiMod = null;
+    function syncShaders(theme) {
+      var pal = FX_PALETTES[theme] || FX_PALETTES.dark;
+      var heroFx = document.querySelector('.hero-fx[data-fx]');
+      var gridEl = document.querySelector('[data-fx="grid-pulse"]');
+      var asciiEl = document.querySelector('[data-fx="ascii-shade"]');
+      var ridgeEl = document.querySelector('#craft[data-fx="ridgeline"]');
+      if (heroFx) heroFx.dataset.fxPalette = JSON.stringify(pal.hero);
+      if (gridEl) gridEl.dataset.fxPalette = JSON.stringify(pal.grid);
+      if (asciiEl) asciiEl.dataset.fxPalette = JSON.stringify(pal.ascii);
+      if (ridgeEl) ridgeEl.dataset.fxPalette = JSON.stringify(pal.ridge);
+
+      Promise.all([
+        fxMod ? Promise.resolve(fxMod) : import(new URL(assetPrefix + 'assets/effects/fx.js', location.href).href).then(function (m) { fxMod = m.default; return fxMod; }),
+        uiMod ? Promise.resolve(uiMod) : import(new URL(assetPrefix + 'assets/ui/ui.js', location.href).href).then(function (m) { uiMod = m.default; return uiMod; })
+      ]).then(function (mods) {
+        var fx = mods[0], ui = mods[1];
+        if (heroFx && fx) {
+          var ctrl = fx.get(heroFx);
+          if (ctrl && ctrl.setPalette) ctrl.setPalette(pal.hero);
+        }
+        if (ui && fx && ui.grounds) {
+          ui.grounds(document, fx, { skip: function (el) { return el === heroFx; } });
+        }
+      }).catch(function () {});
+    }
+
+    function applyTheme(theme, persist, repaintFx) {
+      var next = FX_PALETTES[theme] ? theme : 'light';
+      document.documentElement.dataset.theme = next;
+      document.documentElement.dataset.tone = next === 'dark' ? 'dark' : 'light';
+      document.querySelectorAll('.dg').forEach(function (d) {
+        d.dataset.ground = next === 'dark' ? 'dark' : 'light';
+      });
+      if (metaTheme) metaTheme.setAttribute('content', FX_PALETTES[next].meta);
+      btns.forEach(function (b) {
+        b.setAttribute('aria-checked', b.getAttribute('data-theme-btn') === next ? 'true' : 'false');
+      });
+      if (persist) {
+        try { localStorage.setItem('eduardo-theme', next); } catch (e) {}
+      }
+      if (repaintFx) syncShaders(next);
+    }
+
+    var initial = document.documentElement.dataset.theme || 'light';
+    applyTheme(initial, false, false);
+    if (initial !== 'light') {
+      // Ensure WebGL shaders match a saved dark/aero theme after system.js mounts them
+      window.addEventListener('load', function () { setTimeout(function () { syncShaders(initial); }, 350); }, { once: true });
+    }
+
+    btns.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        applyTheme(btn.getAttribute('data-theme-btn'), true, true);
+      });
+    });
+  })();
+
+  // 4. Load Cloudflare Web Analytics only on live production hostnames
+  if (location.hostname === '304400.xyz' || location.hostname === 'www.304400.xyz') {
+    var s = document.createElement('script');
+    s.defer = true;
+    s.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+    s.setAttribute('data-cf-beacon', '{"token": "aa404a27333b4c32a7377853734ff78b"}');
+    document.head.appendChild(s);
+  }
+</script>
+
+<script type="module" src={`${p}assets/system.js`}></script>
+<script type="module" src={`${p}assets/motion/motion.js`}></script>
+<script type="module" src={`${p}assets/layout/layout.js`}></script>
+<script type="module" src={`${p}assets/diagrams/mount.js`}></script>
+</body>
+</html>
