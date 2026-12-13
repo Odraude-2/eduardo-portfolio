@@ -1,0 +1,161 @@
+/*
+  taste-skill feature cards - the card, its inset panel and where a fragment sits on it.
+  The rules and their reasons are in references/cards.md. Link after system.css (it refines .card
+  and .panel there) or on its own with these tokens on a ground:
+    --bg (page), --card (one step off the page), --ink, --muted, --accent, --accent-ink,
+    --font-text, --font-mono
+  Fragments in a panel take --fx-* from .stage (set below from the same tokens).
+*/
+
+/* ---------------------------------------------------------------- the card */
+.card {
+  --c-r: 20px;                      /* card radius */
+  --c-pad: 28px;                    /* text padding = the panel's side inset */
+  --c-gap: 8px;                     /* an inset panel's margin; its radius is --c-r minus this */
+  --c-border: color-mix(in oklab, var(--ink) 8%, transparent);
+  --c-text: color-mix(in oklab, var(--ink) 84%, var(--card));   /* card text: the ink, a touch softer than titles */
+  --c-hi: oklch(from var(--card) 1 0 0 / clamp(0, calc(0.09 - l * 0.09), 0.07));
+  --c-sh: oklch(from var(--card) 0 0 0 / calc(0.07 - l * 0.04));
+  position: relative; display: flex; flex-direction: column; min-width: 0;
+  padding: var(--c-pad); border-radius: var(--c-r);
+  background: var(--card); color: var(--ink);
+  border: 1px solid var(--c-border);
+  box-shadow: inset 0 1px 0 var(--c-hi), 0 1px 2px var(--c-sh);
+  overflow: clip;
+  gap: 0;
+}
+@media (min-width: 1024px) { .card { --c-pad: 32px; } }
+@media (max-width: 639px) { .card { --c-r: 18px; --c-pad: 20px; } }
+
+.card > h3, .card__title {
+  margin: 0; font-family: var(--font-text); font-size: 18px; line-height: 26px; font-weight: 560;
+  letter-spacing: -0.012em; color: var(--ink); text-wrap: balance;
+}
+/* the two lines under a title: 16px in the ink (a touch softer than the title), never small grey text */
+.card > p, .card__text {
+  margin: 8px 0 0; font-size: 16px; line-height: 24px; color: var(--c-text);
+  max-width: 46ch; text-wrap: pretty;
+}
+/* two muted lines keep one height in a row so the panels line up; only where cards sit side by side
+   (below 1024px a row is one column, and the held line would be an empty gap) */
+@media (min-width: 1024px) { .card--row > p { min-height: 2lh; } }
+.card__link {
+  display: inline-flex; align-items: center; gap: 6px; margin-top: 16px; width: max-content;
+  font-size: 15px; font-weight: 500; line-height: 22px; color: var(--ink); text-decoration: none;
+}
+.card__link svg { width: 14px; height: 14px; transition: transform 200ms cubic-bezier(.2,.7,.2,1); }
+.card__link:hover svg { transform: translateX(2px); }
+
+/* ---------------------------------------------------------------- the inset panel */
+/* Default (x.ai): aligned with the text column and running off the card's bottom edge.
+   The effect canvas mounts on the panel (data-fx) and sits under everything in it. */
+.panel {
+  --p-r: 12px;
+  display: block; padding: 0;
+  --p-h: clamp(264px, 22vw + 8px, 340px);
+  position: relative; isolation: isolate; overflow: clip;
+  min-height: var(--p-h); flex: 1 0 auto;
+  border-radius: var(--p-r) var(--p-r) 0 0;
+  background: color-mix(in oklab, var(--ink) 4%, var(--card));
+}
+/* a panel with no effect mounted stands on the page's lit ground (system.css --ground-*: sand, sky,
+   sage, painting), never a grey a shade off the white UI on it: flat on kind other (cafes, shops,
+   studios); on a tech page (site-kind tech, software or gaming) a soft mesh of the ground's own tones,
+   the Figma tile, with no grain (grain or texture would be the page's one effect). A [data-fx] panel
+   draws its effect instead. */
+.panel:not([data-fx], .panel--device) { background: var(--ground-bg, #d9ccb7); }
+:root:has(meta[name="site-kind"]:is([content="tech"], [content="software"], [content="gaming"])) .panel:not([data-fx], .panel--device) {
+  background-color: var(--ground-bg, #d9ccb7);
+  background-image:
+    radial-gradient(70% 90% at 12% 0%, color-mix(in oklab, var(--ground-surface, #e9e0d2) 92%, white), transparent 70%),
+    radial-gradient(60% 80% at 100% 100%, color-mix(in oklab, var(--ground-accent, #a8794a) 34%, var(--ground-bg, #d9ccb7)), transparent 72%),
+    radial-gradient(50% 60% at 85% 10%, color-mix(in oklab, var(--ground-surface, #e9e0d2) 60%, transparent), transparent 70%);
+}
+.card > .panel { margin-top: 32px; margin-bottom: calc(-1 * var(--c-pad) - 1px); }
+.card > .panel--device { margin-top: 24px; }
+/* system.css spaces the text above a panel itself; here the panel carries the 32px */
+.card > :has(+ .panel) { margin-bottom: 0; }
+/* a crisp 1px edge over the ground and over any fragment it crops */
+.panel::after {
+  content: ""; position: absolute; inset: 0; z-index: 4; pointer-events: none; border-radius: inherit;
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--ink) 7%, transparent), inset 0 1px 0 color-mix(in oklab, var(--ink) 4%, transparent);
+}
+/* the vignette that calms the ground where the fragment sits (--vx, --vy: its centre) */
+.panel::before {
+  content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none; width: auto; padding: 0;
+  background: radial-gradient(ellipse 70% 62% at var(--vx, 50%) var(--vy, 62%),
+    color-mix(in oklab, var(--calm, var(--card)) var(--calm-k, 34%), transparent), transparent 72%);
+}
+/* inset on all sides by --c-gap; nested radius */
+.card > .panel--inset {
+  margin: 32px calc(var(--c-gap) - var(--c-pad)) calc(var(--c-gap) - var(--c-pad));
+  border-radius: calc(var(--c-r) - var(--c-gap));
+}
+/* runs to the card's side and bottom edges (Figma's image band); the card's corners clip it */
+.card > .panel--flush {
+  margin: 32px calc(-1 * var(--c-pad) - 1px) calc(-1 * var(--c-pad) - 1px);
+  border-radius: 0;
+}
+.panel--flush::after { box-shadow: inset 0 1px 0 color-mix(in oklab, var(--ink) 7%, transparent); }
+/* the panel on top, the caption under it (tall cards) */
+.card > .panel--top {
+  order: -1; margin: calc(var(--c-gap) - var(--c-pad)) calc(var(--c-gap) - var(--c-pad)) 24px;
+  border-radius: calc(var(--c-r) - var(--c-gap)); flex: none; min-height: 0; aspect-ratio: 1 / 1;
+}
+.panel--top.panel--wide { aspect-ratio: 4 / 3; }
+
+/* a device (x.ai's "Computer" card): a status row, then the ground as its screen. The row sits on the
+   card itself, not in a frame of its own, so the card stays two levels deep (card > picture > UI) */
+.panel--device { display: flex; padding: 0; flex-direction: column; background: none; overflow: visible; isolation: auto; border-radius: 0; }
+.panel--device::before, .panel--device::after { display: none; }
+.panel__bar {
+  display: flex; align-items: center; gap: 8px; height: 32px; margin-bottom: 12px; padding: 0; flex: none;
+  font: 500 13px/20px var(--font-text); color: var(--ink);
+}
+.panel__bar .muted { color: var(--muted); font-weight: 400; }
+.panel__bar .sp { flex: 1; }
+/* the bar's status is quiet ink: the accent belongs to the one status inside the screen */
+.panel__status {
+  display: inline-flex; align-items: center; gap: 6px; height: 22px; padding: 0 8px; border-radius: 6px;
+  font: 500 var(--t-label)/1 var(--font-text); color: var(--ink);
+  background: color-mix(in oklab, var(--ink) 6%, transparent); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--ink) 8%, transparent);
+}
+.panel__bar .ui-agent { width: 20px; height: 20px; --u-ink: var(--ink); --u-bg: var(--card); }
+/* a still dot: the bar's status never spins on its own (the moving part is the screen's one loop) */
+.panel__status i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: 0.7; }
+.panel__screen {
+  position: relative; isolation: isolate; overflow: clip; flex: 1;
+  margin: 0; border-radius: var(--p-r) var(--p-r) 0 0;
+  background: color-mix(in oklab, var(--ink) 4%, var(--card));
+}
+.panel__screen::after {
+  content: ""; position: absolute; inset: 0; z-index: 4; pointer-events: none; border-radius: inherit;
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--ink) 7%, transparent);
+}
+.panel__screen::before {
+  content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background: radial-gradient(ellipse 70% 62% at var(--vx, 50%) var(--vy, 70%),
+    color-mix(in oklab, var(--calm, #000) var(--calm-k, 30%), transparent), transparent 72%);
+}
+
+/* ---------------------------------------------------------------- where a fragment sits */
+/* .stage holds the fragment(s) and gives them their palette: the fragment surface is one step
+   lighter than the card on dark grounds and white on light ones */
+.stage, .panel > .stage, .panel__screen > .stage {
+  position: absolute; inset: 0; z-index: 1; max-width: none;
+  --ui-font: var(--font-text); --ui-mono: var(--font-mono); --ui-radius: 12px;
+  --fx-bg: var(--frag, oklch(from var(--card) clamp(calc(l + 0.05), calc((l - 0.5) * 1000), 1) calc(c * 0.5) h));
+  --fx-surface: var(--card); --fx-ink: var(--ink); --fx-muted: var(--muted);
+  --fx-accent: var(--accent); --fx-accent-ink: var(--accent-ink);
+}
+.stage > * { position: absolute; max-width: none; }
+@media (min-width: 640px) { .stage > * > [data-ui] { max-width: none; } }
+.at-rise { left: var(--ax, 18%); top: var(--ay, 48px); }
+.stage > .fit { right: var(--ax, 32px); }
+.stage > .fit > :is([data-ui], .ui) { width: 100%; max-width: var(--fit-max, 100%); margin-inline: auto; }
+@media (max-width: 639px) {
+  .stage > .at-rise { left: var(--ax-sm, 16px); right: var(--ax-sm, 16px); top: var(--ay-sm, 24px); max-width: none; }
+  .stage > .at-rise > :is([data-ui], .ui) { max-width: 100%; }
+}
+
+@keyframes ui-spin { to { transform: rotate(360deg); } }

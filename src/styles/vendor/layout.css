@@ -1,0 +1,52 @@
+/* Layout tokens & hero--statement rules */
+:root {
+  --ly-nav: var(--nav, 72px);
+  --ly-screen: calc(100svh - var(--ly-nav));
+  --ly-pad: var(--padt, 120px);
+  --ly-hero-pad: var(--hgap, 48px);
+  --ly-head-gap: var(--head-gap, 48px);
+  --ly-fit: calc(100svh - var(--padt, 120px) - var(--padb, 72px) - var(--bar, 0px));
+  --ly-hero-h: calc(100svh - var(--nav, 72px) - var(--hgap, 48px) - var(--hpadb, 64px) - var(--bar, 0px));
+  --ly-scale: 1;
+  --ly-h1: calc(var(--ly-scale) * clamp(40px, 3.048vw + 28.11px, 72px));
+  --ly-h1-quiet: calc(var(--ly-scale) * clamp(34px, 2.095vw + 25.83px, 56px));
+  --ly-lead: clamp(17px, 0.286vw + 15.89px, 20px);
+}
+
+h1, h2, h3 { font-stretch: var(--display-stretch, 100%); font-variation-settings: var(--display-axes, normal); }
+.card h3, .card h4 { font-stretch: 100%; font-variation-settings: normal; }
+
+main > .section .section-head { margin-bottom: var(--ly-head-gap); }
+
+.hero { position: relative; isolation: isolate; }
+.hero > .wrap > .hero-text { height: 100%; }
+.hero__in { display: flex; flex-direction: column; }
+.hero h1 { font-size: var(--ly-h1); line-height: 1.02; letter-spacing: var(--display-tracking-xl, var(--display-tracking)); text-wrap: balance; }
+.hero .hero__lead { font-size: var(--ly-lead); line-height: 1.5; max-width: 42ch; text-wrap: pretty; color: var(--ink); }
+.hero .hero__lead .muted, .hero__lead.muted { color: var(--muted); }
+
+.hero__facts {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--gutter);
+  row-gap: var(--s-5);
+  border-top: 1px solid var(--line);
+  padding-top: var(--s-5);
+  margin: 0;
+}
+.hero__facts > div { grid-column: auto / span 3; display: grid; gap: var(--s-1); }
+.hero__facts dt { font-size: var(--t-small); color: var(--muted); }
+.hero__facts dd { margin: 0; font-size: var(--t-body); font-weight: 500; }
+@media (max-width: 639px) { .hero__facts > div { grid-column: auto / span 6; } }
+
+.hero--statement .hero__in { justify-content: space-between; }
+.hero--statement h1 { font-size: var(--ly-h1-quiet); line-height: 1.1; max-width: 21ch; }
+.hero--statement .hero__lead { margin-top: var(--s-5); }
+.hero--statement .btn-row { margin-top: var(--s-6); }
+.hero--statement .hero__facts { margin-top: var(--s-8); }
+@media (max-width: 639px) { .hero--statement .hero__facts { display: none; } }
+
+@media (max-width: 639px) and (max-height: 700px) {
+  :root { --hgap: 24px; }
+  main > .hero .hero__facts { display: none; }
+}

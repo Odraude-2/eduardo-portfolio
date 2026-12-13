@@ -1,0 +1,197 @@
+---
+import type { PortfolioCopy } from '../data/portfolioContent';
+
+interface Props {
+  arch: PortfolioCopy['architecture'];
+}
+
+const { arch } = Astro.props;
+const dgxDiagramJson = JSON.stringify(arch.dgxDiagram);
+const hospitalDiagramJson = JSON.stringify(arch.hospitalDiagram);
+---
+
+<section class="section g2" id="architecture" aria-labelledby="architecture-h">
+  <div class="wrap">
+    <div class="group">
+      <div class="section-head">
+        <h2 id="architecture-h">{arch.heading} <span class="muted">{arch.headingMuted}</span></h2>
+      </div>
+      <div class="grid">
+        <article class="card card--row card--open m-nolift span-6">
+          <h3>{arch.cards[0].title}</h3>
+          <p>{arch.cards[0].body}</p>
+          <div class="panel panel--dg">
+            <div class="dg" data-icon-base="/assets/icons" data-dg-still data-diagram>
+              <script is:inline type="application/json" set:html={dgxDiagramJson} />
+            </div>
+          </div>
+        </article>
+
+        <article class="card card--row card--open m-nolift span-6">
+          <h3>{arch.cards[1].title}</h3>
+          <p>{arch.cards[1].body}</p>
+          <div
+            class="panel panel--sky"
+            data-fx="grid-pulse"
+            data-fx-seed="21"
+            data-fx-palette='{"bg":"#e9eff8","surface":"#dce6f5","ink":"#1463c9","accent":"#0f766e"}'
+            data-fx-params='{"cell":34,"lineOpacity":0.16,"pulses":7,"tail":3,"glow":0.75,"trace":0.75,"calm":0.2}'
+          >
+            <div class="stage">
+              <div class="at-rise fit" style="--fit-max:440px;--ax:max(24px, 50% - 220px);--ay:28px;--ay-sm:14px" data-ui-loop>
+                <div class="ui ui-panel ui-term" data-ui="terminal-run">
+                  <div class="ui-term__head">
+                    <span class="ui-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                    <span class="ui-term__title">{arch.terminal.title}</span>
+                    <span class="ui-meta">zsh</span>
+                    <span class="ui-spacer"></span>
+                    <span class="ui-chip ui-chip--plain ui-term__branch">
+                      <svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="5" cy="3.5" r="1.5" />
+                        <circle cx="5" cy="12.5" r="1.5" />
+                        <circle cx="11" cy="5.5" r="1.5" />
+                        <path d="M5 5v6M11 7c0 2.6-6 1.8-6 4" />
+                      </svg>
+                      {arch.terminal.branch}
+                    </span>
+                  </div>
+                  <div class="ui-term__screen" data-term-screen>
+                    <div class="ui-term__track" data-term-track>
+                      <div class="ui-term__ln ui-term__cmd">
+                        <span class="ui-term__cwd">~/<span class="ui-term__up">{arch.terminal.cwdParent}</span>{arch.terminal.cwdLeaf}</span>
+                        <span class="ui-term__sig">$</span>
+                        <span class="ui-term__typed" data-term-cmd>{arch.terminal.cmd}</span>
+                      </div>
+                      <div class="ui-term__ln ui-term__meter" data-term-out data-term-meter>
+                        <span class="ui-term__bar" style="--p:1"><i></i></span>
+                        <span class="ui-term__count" data-term-count>{arch.terminal.count}</span>
+                      </div>
+                      {arch.terminal.steps.map((st) => (
+                        <div class="ui-term__ln ui-term__log" data-term-out data-term-step>
+                          <svg class="ui-term__tick" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.4 2.8 2.8 6.2-6.4" /></svg>
+                          <span class="ui-term__path">{st.path}</span>
+                          <span class="ui-term__n">{st.n}</span>
+                          <span class="ui-term__t">{st.t}</span>
+                        </div>
+                      ))}
+                      <div class="ui-term__ln ui-term__gap" data-term-out aria-hidden="true"></div>
+                      <div class="ui-term__ln ui-term__sum" data-term-out>
+                        <span class="ui-term__key">{arch.terminal.sum1Key}</span>
+                        <span class="ui-term__val">{arch.terminal.sum1Val}</span>
+                        <span class="ui-term__dim">{arch.terminal.sum1Dim}</span>
+                      </div>
+                      <div class="ui-term__ln ui-term__sum" data-term-out>
+                        <span class="ui-term__key">{arch.terminal.sum2Key}</span>
+                        <span class="ui-term__val">{arch.terminal.sum2Val}</span>
+                        <span class="ui-term__dim">{arch.terminal.sum2Dim}</span>
+                      </div>
+                      <div class="ui-term__ln ui-term__done" data-term-out data-term-done>
+                        <span class="ui-term__ok"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 8.3 2.4 2.4 4.6-5" /></svg></span>
+                        <b>{arch.terminal.doneLabel}</b>
+                        <span class="ui-term__dim">{arch.terminal.doneTime}</span>
+                      </div>
+                      <div class="ui-term__ln ui-term__cmd" data-term-next>
+                        <span class="ui-term__cwd">~/<span class="ui-term__up">{arch.terminal.cwdParent}</span>{arch.terminal.cwdLeaf}</span>
+                        <span class="ui-term__sig">$</span>
+                        <span class="ui-term__typed"></span>
+                        <i class="ui-term__caret" aria-hidden="true"></i>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+
+    <div class="grid">
+      <article class="card card--row card--open m-nolift span-6">
+        <h3>{arch.cards[2].title}</h3>
+        <p>{arch.cards[2].body}</p>
+        <div class="panel panel--dg">
+          <div class="dg" data-icon-base="/assets/icons" data-dg-still data-diagram>
+            <script is:inline type="application/json" set:html={hospitalDiagramJson} />
+          </div>
+        </div>
+      </article>
+
+      <article class="card card--row card--open m-nolift span-6">
+        <h3>{arch.cards[3].title}</h3>
+        <p>{arch.cards[3].body}</p>
+        <div
+          class="panel panel--sky"
+          data-fx="ascii-shade"
+          data-fx-seed="14"
+          data-fx-palette='{"bg":"#e9eff8","surface":"#dce6f5","ink":"#1e293b","accent":"#1463c9"}'
+          data-fx-params='{"cell":11,"source":0,"ramp":0,"scale":0.58,"fill":0.56,"accent":0.14,"calm":0.2}'
+        >
+          <div class="stage">
+            <div class="at-rise fit" style="--fit-max:420px;--ax:max(24px, 50% - 210px);--ay:84px;--ay-sm:14px" data-ui-still>
+              <div class="ui ui-panel ui-pipe" data-ui="pipeline-board">
+                <div class="ui-pipe__head">
+                  <svg class="ui-icon ui-pipe__branch" viewBox="0 0 16 16" aria-hidden="true">
+                    <circle cx="4.5" cy="3.5" r="1.5" />
+                    <circle cx="4.5" cy="12.5" r="1.5" />
+                    <circle cx="11.5" cy="5" r="1.5" />
+                    <path d="M4.5 5v6M11.5 6.5c0 2.6-2.2 3.6-5.6 4.6" />
+                  </svg>
+                  <span class="ui-pipe__repo">{arch.pipeline.repo}</span><i class="ui-pipe__slash">/</i>
+                  <code class="ui-pipe__ref">{arch.pipeline.ref}</code>
+                  <span class="ui-pipe__run">{arch.pipeline.run}</span>
+                  <span class="ui-spacer"></span>
+                  <span class="ui-pipe__total">
+                    <svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true">
+                      <circle cx="8" cy="8.5" r="5.5" />
+                      <path d="M8 5.5v3l2 1.25M6.5 1.75h3" />
+                    </svg>
+                    <span data-pipe-total>{arch.pipeline.total}</span>
+                  </span>
+                  <span class="ui-chip ui-chip--ink ui-chip--live ui-pipe__chip" data-pipe-chip data-done={arch.pipeline.chipDone}>
+                    {arch.pipeline.chipRunning}
+                  </span>
+                </div>
+                <div class="ui-pipe__commit">
+                  <span class="ui-avatar" data-tone="1">ED</span>
+                  <span class="ui-pipe__msg">{arch.pipeline.commitMsg}</span>
+                  <code class="ui-pipe__sha">{arch.pipeline.sha}</code>
+                  <button class="ui-btn ui-btn--ghost ui-btn--sm ui-pipe__btn" type="button" tabindex="-1" data-pipe-btn data-done={arch.pipeline.btnRerun}>
+                    {arch.pipeline.btnCancel}
+                  </button>
+                </div>
+                <ol class="ui-pipe__steps">
+                  {arch.pipeline.steps.map((ps) => (
+                    <li
+                      class={`ui-pipe__step ${ps.state === 'done' ? 'is-done' : ps.state === 'run' ? 'is-run' : ''}`}
+                      data-step={ps.id}
+                      style={ps.state === 'run' ? '--k:0.6' : undefined}
+                    >
+                      <span class="ui-pipe__ico"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 8.2 2.3 2.3 4.7-5" /></svg></span>
+                      <span class="ui-pipe__name">
+                        <span class="ui-pipe__tool" aria-hidden="true">
+                          <img src={`/assets/icons/${ps.icon}.svg`} alt="" width="16" height="16" loading="lazy" decoding="async" />
+                        </span>
+                        <span class="ui-pipe__nm">{ps.name}</span>
+                      </span>
+                      <code class="ui-pipe__cmd">{ps.cmd}</code>
+                      <span class="ui-pipe__time" data-time={ps.time}>{ps.displayTime}</span>
+                      <span class="ui-pipe__bar"><i></i></span>
+                    </li>
+                  ))}
+                </ol>
+                <div class="ui-pipe__log" aria-hidden="true">
+                  {arch.pipeline.logs.map((lg) => (
+                    <span class={lg.on ? 'ui-pipe__line is-on' : 'ui-pipe__line'} data-step={lg.step}>
+                      {lg.cmd && <b>$</b>}{lg.text}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>

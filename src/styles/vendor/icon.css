@@ -1,0 +1,22 @@
+/* Minimal icon & logo tile styles */
+:root { --ic-white: #fff; --ic-ok: var(--ok, #2f9e5b); }
+
+.ic { --ic-s: 24px; display: inline-block; flex: none; height: var(--ic-s); width: auto; max-width: none; vertical-align: middle; object-fit: contain; }
+.ic-20 { --ic-s: 20px; }
+
+.ic-tile {
+  --tile: 40px;
+  --tile-bg: color-mix(in oklab, var(--ic-white) 72%, var(--bg));
+  --tile-line: var(--line);
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: var(--tile);
+  height: var(--tile);
+  border-radius: calc(var(--tile) * 0.28);
+  background: var(--tile-bg);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--tile-line), 0 1px 2px color-mix(in oklab, var(--ink) 7%, transparent);
+}
+.ic-tile > .ic { --ic-s: calc(var(--tile) * 0.6); }
+.ic-tile > img.ic { width: var(--ic-s); object-fit: contain; }

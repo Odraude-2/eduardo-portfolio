@@ -1,0 +1,124 @@
+---
+import type { PageLang, PortfolioCopy } from '../data/portfolioContent';
+
+interface Props {
+  craft: PortfolioCopy['craft'];
+  lang: PageLang;
+}
+
+const { craft, lang } = Astro.props;
+const isEs = lang === 'es';
+---
+
+<section
+  class="section"
+  id="craft"
+  data-fx="ridgeline"
+  data-fx-seed="9"
+  data-fx-palette='{"bg":"#eef3fa","surface":"#dde7f4","ink":"#64748b","accent":"#1463c9"}'
+  data-fx-params='{"lines":44,"peak":0.44,"envelope":0.42,"noiseScale":2.5,"lineWidth":1.2,"span":0.92,"focus":0.5,"highlight":1,"calm":0.52,"calmX":0.25,"calmY":0.20}'
+  aria-labelledby="craft-h"
+>
+  <div class="wrap">
+    <div data-moment="liquid-type" class="craft-head">
+      <h2 id="craft-h" class="mo-lt__type">{craft.statement}</h2>
+      <p>{craft.lead}</p>
+    </div>
+    <div class="grid craft-cards">
+      {craft.cards.map((card) => (
+        <a
+          class="card card--row span-6"
+          data-glow="edge-glow"
+          data-glow-params='{"radius":6,"width":1.6,"glow":24,"bloom":0.6,"segment":0.42,"speed":220,"wash":0.28,"fill":1}'
+          href={card.href}
+          target="_blank"
+          rel="noreferrer"
+        >
+          <h3>{card.title}</h3>
+          <p>{card.body}</p>
+          <div class="panel" role="img" aria-label={card.imgAlt}>
+            {card.kind === 'theme-picker' ? (
+              <div class="craft-mock" aria-hidden="true">
+                <div class="cm-bar">
+                  <span class="cm-dots"><i></i><i></i><i></i></span>
+                  <span class="cm-title">omyzsh-theme-picker · ~/.zshrc</span>
+                  <span class="cm-badge">zsh</span>
+                </div>
+                <div class="cm-tui">
+                  <div class="cm-list">
+                    <span class="cm-item is-on"><i>▸</i>powerlevel10k</span>
+                    <span class="cm-item">agnoster</span>
+                    <span class="cm-item cm-extra">robbyrussell</span>
+                    <span class="cm-item cm-extra">af-magic</span>
+                  </div>
+                  <div class="cm-preview">
+                    <div class="cm-prompt-wrap">
+                      <div class="cm-prompt">
+                        <span class="cm-seg cm-seg--host">eduardo@arch</span>
+                        <span class="cm-seg cm-seg--dir">~/infra</span>
+                        <span class="cm-seg cm-seg--git">main</span>
+                      </div>
+                      <div class="cm-cmd"><b>❯</b><span>omz theme set powerlevel10k</span></div>
+                      <div class="cm-status">
+                        <span>✓</span>
+                        <span>{isEs ? '~/.zshrc actualizado · listo' : '~/.zshrc synced · ready'}</span>
+                      </div>
+                    </div>
+                    <div class="cm-foot">
+                      <span class="cm-swatches">
+                        <i style="background:#0a0d14"></i>
+                        <i style="background:#5ab9fc"></i>
+                        <i style="background:#86d9b1"></i>
+                        <i style="background:#f0c674"></i>
+                        <i style="background:#e9edf3"></i>
+                      </span>
+                      <span>{isEs ? '↑↓ vista · Enter aplicar' : '↑↓ preview · Enter apply'}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <div class="craft-mock" aria-hidden="true">
+                <div class="cm-bar">
+                  <span class="cm-dots"><i></i><i></i><i></i></span>
+                  <span class="cm-title">input-remapper · Linux</span>
+                  <span class="cm-badge cm-badge--ok">{isEs ? 'Activo' : 'Injected'}</span>
+                </div>
+                <div class="cm-devbar">
+                  <strong>RP2040 Split / USB Mouse</strong>
+                  <span>dev-ergo</span>
+                </div>
+                <div class="cm-maps">
+                  <div class="cm-map">
+                    <span class="cm-key">CapsLock</span>
+                    <span class="cm-arr">→</span>
+                    <span class="cm-key cm-key--out">Ctrl + Esc</span>
+                    <span class="cm-tag">tap/hold</span>
+                  </div>
+                  <div class="cm-map">
+                    <span class="cm-key">BTN_SIDE</span>
+                    <span class="cm-arr">→</span>
+                    <span class="cm-key cm-key--out">Layer NAV</span>
+                    <span class="cm-tag">mouse</span>
+                  </div>
+                  <div class="cm-map">
+                    <span class="cm-key">Super + HJKL</span>
+                    <span class="cm-arr">→</span>
+                    <span class="cm-key cm-key--out">Arrow Keys</span>
+                    <span class="cm-tag">macro</span>
+                  </div>
+                  <div class="cm-map cm-extra">
+                    <span class="cm-key">BTN_EXTRA</span>
+                    <span class="cm-arr">→</span>
+                    <span class="cm-key cm-key--out">Workspace +1</span>
+                    <span class="cm-tag">udev</span>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        </a>
+      ))}
+    </div>
+  </div>
+</section>

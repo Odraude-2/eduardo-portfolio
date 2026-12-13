@@ -1,0 +1,66 @@
+---
+import { LAB_TOOL_ICONS, type PortfolioCopy } from '../data/portfolioContent';
+
+interface Props {
+  lab: PortfolioCopy['lab'];
+}
+
+const { lab } = Astro.props;
+---
+
+<section class="section" id="lab" style="--hm: 2" aria-labelledby="lab-h">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 id="lab-h">{lab.heading}</h2>
+      <p>{lab.lead}</p>
+    </div>
+    <div class="grid grid--top">
+      <div class="span-6 lab-left">
+        <p>{lab.homelabText}</p>
+        <ul class="lab-diy">
+          {lab.diyItems.map((it) => <li>{it}</li>)}
+        </ul>
+        <div class="frame lab-tools-frame" aria-label={lab.homelabHeading}>
+          {LAB_TOOL_ICONS.map((ic) => (
+            <span class="ic-tile">
+              <img src={`/assets/icons/${ic}.svg`} alt={ic} width="26" height="26" loading="lazy" decoding="async" />
+            </span>
+          ))}
+        </div>
+      </div>
+      <div class="span-6 start-7 lab-right">
+        <div class="frame lab-photo">
+          <img src="/models/split-keyboard.webp" alt={lab.keyboardImgAlt} width="640" height="480" loading="lazy" decoding="async" />
+        </div>
+        <div class="frame qmk-box" id="qmk-lab">
+          <div class="qmk-head">
+            <h3>{lab.qmkHeading}</h3>
+            <div class="qmk-controls">
+              <div class="qmk-tabs" role="tablist" aria-label={lab.qmkLayerLabel}>
+                <button class="qmk-tab" type="button" role="tab" aria-selected="true" data-qmk-layer="BASE">BASE</button>
+                <button class="qmk-tab" type="button" role="tab" aria-selected="false" data-qmk-layer="SYM">SYM</button>
+                <button class="qmk-tab" type="button" role="tab" aria-selected="false" data-qmk-layer="NAV">NAV</button>
+              </div>
+              <button class="qmk-sfx" type="button" aria-pressed="false" id="qmk-sfx-btn" data-on={lab.qmkSoundOn} data-off={lab.qmkSoundOff}>
+                {lab.qmkSoundOff}
+              </button>
+            </div>
+          </div>
+          <p class="qmk-hint">{lab.qmkHint}</p>
+          <div class="qmk-oled" aria-live="polite">
+            <span id="qmk-oled-buf">&gt; eduardo@qmk_</span>
+            <span class="qmk-oled__meta">
+              <span>LYR <strong id="qmk-oled-lyr">BASE</strong></span>
+              <span>KEY <strong id="qmk-oled-key">RP2040</strong></span>
+              <span>WPM <strong id="qmk-oled-wpm">0</strong></span>
+            </span>
+          </div>
+          <div class="qmk-halves">
+            <div class="qmk-half" id="qmk-left"></div>
+            <div class="qmk-half" id="qmk-right"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

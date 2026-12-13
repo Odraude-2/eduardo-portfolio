@@ -1,0 +1,57 @@
+---
+import '../styles/fonts.css';
+---
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>404 · Eduardo</title>
+  <meta name="robots" content="noindex" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <style is:inline>
+    :root { --bg: #f4f7fb; --ink: #0d1320; --muted: #4b5568; --accent: #1463c9; --line: rgb(13 19 32 / 0.14); }
+    html[data-theme="dark"] { --bg: #0a0d14; --ink: #e9edf3; --muted: #8891a1; --accent: #5ab9fc; --line: rgb(233 237 243 / 0.16); }
+    html[data-theme="aero"] { --bg: #e4f8f4; --ink: #052e27; --muted: #1f5c52; --accent: #059669; --line: rgb(16 185 129 / 0.28); }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100svh; display: grid; place-items: center; padding: 24px;
+      background: var(--bg); color: var(--ink); font: 400 16px/1.5 "Geist", system-ui, sans-serif;
+    }
+    main { max-width: 440px; width: 100%; display: grid; gap: 14px; }
+    .code { font: 500 13px/1 "Geist Mono", ui-monospace, monospace; color: var(--accent); letter-spacing: 0.08em; }
+    h1 { margin: 0; font: 500 clamp(28px, 5vw, 40px)/1.1 "Geist", system-ui, sans-serif; letter-spacing: -0.03em; }
+    p { margin: 0; color: var(--muted); }
+    .links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+    a {
+      display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px;
+      border-radius: 4px; text-decoration: none; font-weight: 500; font-size: 15px;
+      border: 1px solid var(--line); color: var(--ink);
+    }
+    a.primary { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+    html[data-theme="dark"] a.primary { color: #0a0d14; }
+  </style>
+  <script is:inline>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem('eduardo-theme'); } catch (e) {}
+      if (saved === 'dark' || saved === 'aero' || saved === 'light') {
+        document.documentElement.dataset.theme = saved;
+      }
+    })();
+  </script>
+</head>
+<body>
+  <main>
+    <span class="code">HTTP 404</span>
+    <h1>Page not found</h1>
+    <p>The page you requested does not exist or has moved. Return to the portfolio in English or Spanish.</p>
+    <div class="links">
+      <a class="primary" href="/">Portfolio (EN)</a>
+      <a href="/es/">Portafolio (ES)</a>
+      <a href="/cv/">Printable CV</a>
+    </div>
+  </main>
+</body>
+</html>

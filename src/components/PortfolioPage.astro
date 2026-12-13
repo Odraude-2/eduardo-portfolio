@@ -1,0 +1,189 @@
+---
+import '../styles/portfolio.css';
+import { getPortfolioCopy, type PageLang } from '../data/portfolioContent';
+import { SITE_CONFIG } from '../data/site';
+import IconArrow from './IconArrow.astro';
+import SiteHeader from './SiteHeader.astro';
+import WorkbenchSection from './WorkbenchSection.astro';
+import ArchitectureSection from './ArchitectureSection.astro';
+import CraftSection from './CraftSection.astro';
+import LabSection from './LabSection.astro';
+import SiteFooter from './SiteFooter.astro';
+
+interface Props {
+  lang: PageLang;
+}
+
+const { lang } = Astro.props;
+const c = getPortfolioCopy(lang);
+const canonicalUrl = lang === 'es' ? `${SITE_CONFIG.siteUrl}/es/` : `${SITE_CONFIG.siteUrl}/`;
+const workbenchPayload = JSON.stringify(c.workbench.systems);
+---
+
+<!doctype html>
+<html lang={c.lang} data-type="software" data-radius="sharp" data-ground="sky" data-buttons="arrow" data-theme="light" data-tone="light" data-motion>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>{c.title}</title>
+  <meta name="description" content={c.description} />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content={canonicalUrl} />
+  <meta property="og:title" content={c.title} />
+  <meta property="og:description" content={c.description} />
+  <meta property="og:image" content={`${SITE_CONFIG.siteUrl}/share.jpg`} />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <meta name="theme-color" content="#f4f7fb" />
+  <link rel="canonical" href={canonicalUrl} />
+  <link rel="alternate" hreflang="en" href={`${SITE_CONFIG.siteUrl}/`} />
+  <link rel="alternate" hreflang="es" href={`${SITE_CONFIG.siteUrl}/es/`} />
+  <link rel="alternate" hreflang="x-default" href={`${SITE_CONFIG.siteUrl}/`} />
+  <meta name="site-kind" content="software" />
+  <meta name="page-type" content="software" />
+  <link rel="preload" href="/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/fonts/geist-mono-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <script is:inline>
+    (function () {
+      var d = document.documentElement, saved = null;
+      try { saved = localStorage.getItem('eduardo-theme'); } catch (e) {}
+      var t = saved === 'light' || saved === 'aero' || saved === 'dark' ? saved : 'light';
+      d.dataset.theme = t;
+      d.dataset.tone = t === 'dark' ? 'dark' : 'light';
+      d.classList.add('m-enter', 'mo-js');
+      setTimeout(function () { d.classList.add('m-enter-done'); }, 700);
+      setTimeout(function () { d.classList.add('mo-safe'); }, 2500);
+    })();
+  </script>
+</head>
+<body>
+  <SiteHeader c={c} />
+
+  <main id="top">
+    <section class="hero hero--statement" data-enter aria-labelledby="hero-h">
+      <div
+        class="hero-fx"
+        data-ui-pause-host
+        data-fx="bayer-dither"
+        data-fx-seed="5"
+        data-fx-palette='{"bg":"#f2f6fc","surface":"#e1ebf8","ink":"#0d1320","accent":"#1463c9"}'
+        data-fx-params='{"pixel":3,"tones":3,"intensity":0.96,"spread":0.68,"speed":0.28,"detail":0.45,"scale":0.44,"calm":0.64,"calmX":0.22,"calmY":0.36}'
+      ></div>
+      <div class="wrap">
+        <div class="hero-text hero__in">
+          <div>
+            <a class="pill" href="#experience"><span>{c.hero.pillLead}</span><span class="muted">{c.hero.pillSub}</span></a>
+            <h1 id="hero-h">{c.hero.h1}</h1>
+            <p class="hero__lead">{c.hero.lead}</p>
+            <div class="btn-row">
+              <a class="btn btn--primary" href={c.cvHref}>{c.hero.primaryCta}<IconArrow /></a>
+              <a class="btn btn--secondary" href="#workbench">{c.hero.secondaryCta}</a>
+            </div>
+          </div>
+          <dl class="hero__facts">
+            {c.hero.facts.map((f) => (
+              <div>
+                <dt>{f.label}</dt>
+                <dd>{f.value}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <WorkbenchSection wb={c.workbench} />
+    <ArchitectureSection arch={c.architecture} />
+    <CraftSection craft={c.craft} lang={lang} />
+
+    <section class="section" id="experience" style="--hm: 2" aria-labelledby="experience-h">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="experience-h">{c.experience.heading}</h2>
+        </div>
+        <div class="grid grid--top">
+          <div class="span-6">
+            <ul class="exp-list">
+              {c.experience.roles.map((r) => (
+                <li>
+                  <div class="exp-list__top">
+                    <span class="exp-list__role">{r.role}</span>
+                    <span class="exp-list__period">{r.period}</span>
+                  </div>
+                  <span class="exp-list__org">{r.org}</span>
+                  <p class="exp-list__desc">{r.detail}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div class="span-6 start-7 exp-visual">
+            <div class="frame exp-rack">
+              <img src="/models/server-rack.webp" alt={c.experience.rackAlt} width="640" height="480" loading="lazy" decoding="async" />
+            </div>
+            <div>
+              <p class="t-label muted exp-cred-label">{c.experience.credentialsHeading}</p>
+              <ul class="cred-list">
+                {c.experience.credentials.map((cr) => (
+                  <li>
+                    <div class="cred-list__top">
+                      <span class="cred-list__title">{cr.title}</span>
+                      <span class="cred-list__period">{cr.period}</span>
+                    </div>
+                    <p class="cred-list__detail">{cr.detail}</p>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <LabSection lab={c.lab} />
+
+    <section class="section" id="faq" style="--hm: 2" aria-labelledby="faq-h">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="faq-h">{c.faq.heading}</h2>
+        </div>
+        <div class="grid grid--top">
+          <div class="span-6">
+            <ul class="stack-rows">
+              {c.faq.stackRows.map((row) => (
+                <li>
+                  <span class="rows__name">{row.category}</span>
+                  <p>{row.items}</p>
+                </li>
+              ))}
+            </ul>
+            <div class="frame stack-icons-frame" aria-label={c.faq.stackHeading}>
+              {c.faq.stackIcons.map((ic) => (
+                <span class="ic-tile" title={ic.name}>
+                  <img src={`/assets/icons/${ic.id}.svg`} alt={ic.name} width="24" height="24" loading="lazy" decoding="async" />
+                </span>
+              ))}
+            </div>
+          </div>
+          <div class="span-6 start-7">
+            <div class="faq">
+              {c.faq.items.map((item) => (
+                <div class="faq__item">
+                  <h3>{item.q}</h3>
+                  <p>{item.a}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <SiteFooter footer={c.footer} cvHref={c.cvHref} />
+
+  <script is:inline id="wb-data" type="application/json" set:html={workbenchPayload} />
+  <script>
+    import '../scripts/portfolio';
+  </script>
+</body>
+</html>

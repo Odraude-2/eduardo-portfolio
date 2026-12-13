@@ -1,0 +1,62 @@
+---
+import type { PortfolioCopy } from '../data/portfolioContent';
+import { SITE_CONFIG } from '../data/site';
+import IconArrow from './IconArrow.astro';
+
+interface Props {
+  footer: PortfolioCopy['footer'];
+  cvHref: string;
+}
+
+const { footer, cvHref } = Astro.props;
+---
+
+<footer class="footer closing" id="contact" aria-labelledby="close-h">
+  <div class="wrap">
+    <div class="closing__cta close--type">
+      <div class="section-head">
+        <h2 id="close-h">{footer.closeHeading}</h2>
+        <p>{footer.closeLead}</p>
+      </div>
+      <a class="btn btn--primary btn--xl btn--wide" href={cvHref}>{footer.primaryCta}<IconArrow /></a>
+    </div>
+    <div class="closing__links">
+      <div class="grid">
+        <div class="span-4 stack-4">
+          <a class="nav__logo" href="#top">
+            <span class="mark" data-mark="stack" aria-hidden="true"></span>{SITE_CONFIG.displayName}
+          </a>
+          <p class="footer__lede">{footer.lede}</p>
+        </div>
+        {footer.cols.map((col) => (
+          <div class="span-2 footer__col">
+            <h3>{col.heading}</h3>
+            <ul>
+              {col.links.map((lk) => (
+                <li>
+                  {lk.external ? (
+                    <a href={lk.href} target="_blank" rel="noreferrer">{lk.label}</a>
+                  ) : (
+                    <a href={lk.href}>{lk.label}</a>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+      <div class="footer__legal">
+        <span>&copy; 2026 {SITE_CONFIG.displayName} &nbsp; <a href={cvHref}>{footer.legalCvLabel}</a></span>
+        <div class="socials">
+          <a href={SITE_CONFIG.githubUrl} target="_blank" rel="noreferrer" aria-label="GitHub">
+            <img class="ic ic-20 ic-ink" src="/assets/icons/github.svg" alt="" width="20" height="20" loading="lazy" decoding="async" />
+          </a>
+          <a href={SITE_CONFIG.linkedinUrl} target="_blank" rel="noreferrer" aria-label="LinkedIn">
+            <img class="ic ic-20 ic-ink" src="/assets/icons/linkedin.svg" alt="" width="20" height="20" loading="lazy" decoding="async" />
+          </a>
+        </div>
+        <span class="credits">{footer.credits}</span>
+      </div>
+    </div>
+  </div>
+</footer>

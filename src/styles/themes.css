@@ -1,0 +1,327 @@
+/* ==================== BASE (DARK) TOKENS ==================== */
+:root {
+  --p-bg: #0a0d14;
+  --p-surface: #131824;
+  --p-ink: #e9edf3;
+  --p-muted: #8891a1;
+  --p-accent: #5ab9fc;
+  --p-accent-ink: #0a0d14;
+  --p-action: #5ab9fc;
+  --p-action-ink: #0a0d14;
+  --p-inv-bg: #e9edf3;
+  --p-inv-surface: #d7dbe1;
+  --p-inv-ink: #0a0d14;
+  --p-inv-muted: #54575f;
+  --p-inv-accent: #0a0d14;
+  --p-inv-accent-ink: #e9edf3;
+  --p-inv-action: #0a0d14;
+  --p-inv-action-ink: #e9edf3;
+  --font-display: "Geist", system-ui, sans-serif;
+  --font-text: "Geist", system-ui, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --display-weight: 500;
+  --display-tracking: -0.035em;
+  --display-tracking-xl: -0.045em;
+  --body-ink: #d4dce8;
+}
+
+html[data-ground="sky"] {
+  --ground-bg: #0c1220;
+  --ground-surface: #131c2e;
+  --ground-ink: #e9edf3;
+  --ground-muted: #8891a1;
+  --ground-accent: #5ab9fc;
+}
+
+/* ==================== LIGHT THEME ==================== */
+html[data-theme="light"] {
+  --p-bg: #f4f7fb;
+  --p-surface: #ffffff;
+  --p-ink: #0d1320;
+  --p-muted: #4b5568;
+  --p-accent: #1463c9;
+  --p-accent-ink: #ffffff;
+  --p-action: #0d1320;
+  --p-action-ink: #ffffff;
+  --p-inv-bg: #0d1320;
+  --p-inv-surface: #162033;
+  --p-inv-ink: #f4f7fb;
+  --p-inv-muted: #94a3b8;
+  --p-inv-accent: #5ab9fc;
+  --p-inv-accent-ink: #0a0d14;
+  --p-inv-action: #ffffff;
+  --p-inv-action-ink: #0d1320;
+  --body-ink: #1e293b;
+  --ground-bg: #e7eef8;
+  --ground-surface: #f4f8fe;
+  --ground-ink: #0d1320;
+  --ground-muted: #4b5568;
+  --ground-accent: #1463c9;
+  color-scheme: light;
+}
+
+html[data-theme="light"] .hero--statement {
+  background: #f2f6fc;
+  border-bottom-color: rgb(13 19 32 / 0.1);
+}
+html[data-theme="light"] .hero-fx { background: #f2f6fc; }
+html[data-theme="light"] .hero-fx > .loop-pause {
+  background: rgb(255 255 255 / 0.88);
+  color: #0d1320;
+  border-color: rgb(13 19 32 / 0.18);
+}
+html[data-theme="light"] .hero--statement .hero__facts { border-top-color: rgb(13 19 32 / 0.14); }
+html[data-theme="light"] .hero--statement .hero__facts dd { color: #0d1320; }
+html[data-theme="light"] #workbench {
+  background:
+    radial-gradient(68% 42% at 50% 0%, rgb(20 99 201 / 0.08), transparent 72%),
+    linear-gradient(rgb(13 19 32 / 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(13 19 32 / 0.035) 1px, transparent 1px),
+    #f4f7fb;
+  background-size: 100% 100%, 48px 48px, 48px 48px, 100% 100%;
+}
+html[data-theme="light"] #architecture {
+  background:
+    radial-gradient(60% 32% at 20% 8%, rgb(20 99 201 / 0.07), transparent 68%),
+    radial-gradient(55% 30% at 85% 68%, rgb(16 185 129 / 0.06), transparent 68%),
+    #f4f7fb;
+}
+html[data-theme="light"] #architecture .panel--sky {
+  background:
+    radial-gradient(85% 68% at 50% 0%, rgb(20 99 201 / 0.14), transparent 68%),
+    linear-gradient(rgb(13 19 32 / 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(13 19 32 / 0.04) 1px, transparent 1px),
+    linear-gradient(180deg, #e9eff8, #dde7f4);
+  background-size: 100% 100%, 32px 32px, 32px 32px, 100% 100%;
+  border-color: rgb(13 19 32 / 0.12);
+}
+html[data-theme="light"] #architecture .panel--dg {
+  background: #eef3fb;
+  border-color: rgb(13 19 32 / 0.12);
+}
+html[data-theme="light"] #craft { background: #eef3fa; }
+html[data-theme="light"] #craft::before {
+  background: linear-gradient(to bottom, #eef3fa 0%, rgb(238 243 250 / 0.86) 46%, rgb(238 243 250 / 0) 100%);
+}
+html[data-theme="light"] #craft::after {
+  background: linear-gradient(to bottom, rgb(244 247 251 / 0) 0%, #f4f7fb 100%);
+}
+html[data-theme="light"] .craft-cards a.card {
+  background: rgb(255 255 255 / 0.92);
+  border-color: rgb(13 19 32 / 0.12);
+}
+html[data-theme="light"] .craft-cards a.card:hover { border-color: rgb(20 99 201 / 0.45); }
+html[data-theme="light"] #craft .craft-cards .panel {
+  background-color: #e2eaf6;
+  background-image:
+    radial-gradient(85% 70% at 50% 0%, rgb(20 99 201 / 0.14), transparent 70%),
+    linear-gradient(rgb(13 19 32 / 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(13 19 32 / 0.045) 1px, transparent 1px),
+    linear-gradient(180deg, #e8eff9, #dae4f2);
+  border-color: rgb(13 19 32 / 0.1);
+}
+html[data-theme="light"] #experience,
+html[data-theme="light"] #faq {
+  background: radial-gradient(56% 40% at 82% 14%, rgb(20 99 201 / 0.07), transparent 70%), #f4f7fb;
+}
+html[data-theme="light"] .exp-rack,
+html[data-theme="light"] .lab-photo,
+html[data-theme="light"] .lab-tools-frame,
+html[data-theme="light"] .stack-icons-frame {
+  background: #ffffff;
+  border-color: rgb(13 19 32 / 0.11);
+}
+html[data-theme="light"] #lab {
+  background:
+    radial-gradient(62% 45% at 16% 12%, rgb(20 99 201 / 0.08), transparent 68%),
+    #edf2f9;
+  border-top-color: rgb(13 19 32 / 0.08);
+  border-bottom-color: rgb(13 19 32 / 0.08);
+}
+
+/* ==================== FRUTIGER AERO THEME ==================== */
+html[data-theme="aero"] {
+  --p-bg: #e4f8f4;
+  --p-surface: #f4fdfb;
+  --p-ink: #052e27;
+  --p-muted: #1f5c52;
+  --p-accent: #059669;
+  --p-accent-ink: #ffffff;
+  --p-action: #059669;
+  --p-action-ink: #ffffff;
+  --p-inv-bg: #06312a;
+  --p-inv-surface: #0b443b;
+  --p-inv-ink: #ecfdf9;
+  --p-inv-muted: #99ddd0;
+  --p-inv-accent: #34d399;
+  --p-inv-accent-ink: #052e27;
+  --p-inv-action: #34d399;
+  --p-inv-action-ink: #052e27;
+  --body-ink: #0b3d35;
+  --ground-bg: #cbf3eb;
+  --ground-surface: #e9fcf8;
+  --ground-ink: #052e27;
+  --ground-muted: #1f5c52;
+  --ground-accent: #059669;
+  --r-sm: 10px;
+  --r-md: 16px;
+  --r-lg: 22px;
+  --r-btn: 999px;
+  --aero-border: rgb(16 185 129 / 0.28);
+  --aero-glass: linear-gradient(180deg, rgb(255 255 255 / 0.9) 0%, rgb(236 253 249 / 0.8) 52%, rgb(218 248 241 / 0.86) 100%);
+  --aero-shadow: inset 0 1px 0 #ffffff, 0 16px 38px -18px rgb(6 95 70 / 0.22);
+  color-scheme: light;
+}
+html[data-theme="aero"] .card { --c-r: 22px; }
+html[data-theme="aero"] .panel { --p-r: 16px; }
+
+html[data-theme="aero"] body {
+  background: linear-gradient(180deg, #e2f9f5 0%, #ebfbf6 50%, #e1f6fa 100%);
+}
+html[data-theme="aero"] .nav {
+  background: linear-gradient(180deg, #ffffff 0%, #e4faf5 50%, #d2f4ec 100%);
+  border-bottom: 1px solid rgb(16 185 129 / 0.24);
+  box-shadow: inset 0 1px 0 #ffffff, 0 6px 24px -12px rgb(6 78 59 / 0.16);
+}
+html[data-theme="aero"] .nav__menu {
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.96), rgb(227 251 246 / 0.95));
+  border-color: rgb(16 185 129 / 0.22);
+}
+html[data-theme="aero"] .btn--primary {
+  background: linear-gradient(180deg, #6ee7b7 0%, #10b981 46%, #059669 52%, #0d9488 100%);
+  color: #ffffff;
+  border: 1px solid rgb(5 150 105 / 0.55);
+  box-shadow:
+    inset 0 1px 1px rgb(255 255 255 / 0.88),
+    inset 0 -2px 5px rgb(6 78 59 / 0.22),
+    0 8px 22px -6px rgb(16 185 129 / 0.58);
+  text-shadow: 0 1px 1px rgb(4 47 46 / 0.32);
+}
+html[data-theme="aero"] .btn--primary:hover {
+  background: linear-gradient(180deg, #86efac 0%, #14b8a6 46%, #059669 52%, #0f766e 100%);
+  box-shadow:
+    inset 0 1px 1px rgb(255 255 255 / 0.95),
+    inset 0 -2px 5px rgb(6 78 59 / 0.22),
+    0 10px 26px -6px rgb(16 185 129 / 0.72);
+}
+html[data-theme="aero"] .pill {
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.92) 0%, rgb(224 251 245 / 0.82) 52%, rgb(202 246 238 / 0.88) 100%);
+  border: 1px solid rgb(16 185 129 / 0.3);
+  box-shadow: inset 0 1px 0 #ffffff, 0 4px 14px -6px rgb(6 95 70 / 0.18);
+}
+html[data-theme="aero"] .theme-sw,
+html[data-theme="aero"] .theme-mob-btn {
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.92), rgb(217 248 242 / 0.86));
+  border-color: rgb(16 185 129 / 0.3);
+  box-shadow: inset 0 1px 0 #ffffff;
+}
+html[data-theme="aero"] .hero--statement {
+  background:
+    radial-gradient(62% 58% at 82% 24%, rgb(56 189 248 / 0.24), transparent 68%),
+    radial-gradient(54% 50% at 72% 84%, rgb(52 211 153 / 0.26), transparent 68%),
+    linear-gradient(165deg, #f2fffc 0%, #dcf7f1 55%, #d0f2f9 100%);
+  border-bottom-color: rgb(16 185 129 / 0.2);
+}
+html[data-theme="aero"] .hero-fx { background: transparent; }
+html[data-theme="aero"] .hero-fx > .loop-pause {
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.94), rgb(214 247 240 / 0.88));
+  color: #052e27;
+  border-color: rgb(16 185 129 / 0.35);
+  box-shadow: inset 0 1px 0 #ffffff, 0 4px 12px -4px rgb(6 95 70 / 0.22);
+}
+html[data-theme="aero"] .hero--statement .hero__facts { border-top-color: rgb(5 150 105 / 0.22); }
+html[data-theme="aero"] .hero--statement .hero__facts dt { color: #047857; }
+html[data-theme="aero"] .hero--statement .hero__facts dd { color: #052e27; }
+html[data-theme="aero"] #workbench {
+  background:
+    radial-gradient(64% 48% at 18% 8%, rgb(56 189 248 / 0.24), transparent 68%),
+    radial-gradient(58% 46% at 86% 82%, rgb(74 222 128 / 0.22), transparent 70%),
+    linear-gradient(180deg, #e5faf6 0%, #eefcf8 100%);
+}
+html[data-theme="aero"] #architecture {
+  background:
+    radial-gradient(58% 36% at 82% 14%, rgb(56 189 248 / 0.22), transparent 68%),
+    radial-gradient(56% 36% at 16% 74%, rgb(52 211 153 / 0.24), transparent 68%),
+    linear-gradient(180deg, #e9fcf8 0%, #dff5f9 100%);
+}
+html[data-theme="aero"] .card:not(.card--open),
+html[data-theme="aero"] .craft-cards a.card {
+  background: var(--aero-glass);
+  border-color: var(--aero-border);
+  box-shadow: var(--aero-shadow);
+}
+html[data-theme="aero"] .craft-cards a.card:hover {
+  border-color: rgb(16 185 129 / 0.58);
+  box-shadow: inset 0 1px 0 #ffffff, 0 20px 44px -18px rgb(5 150 105 / 0.34);
+}
+html[data-theme="aero"] #architecture .panel--sky,
+html[data-theme="aero"] #craft .craft-cards .panel {
+  background-color: #cef4ec;
+  background-image:
+    radial-gradient(85% 70% at 50% 0%, rgb(56 189 248 / 0.34), transparent 70%),
+    linear-gradient(180deg, #d7f8f1 0%, #bdeef1 100%);
+  border-color: var(--aero-border);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.85);
+}
+html[data-theme="aero"] #architecture .panel--dg {
+  background:
+    radial-gradient(75% 65% at 50% 0%, rgb(56 189 248 / 0.22), transparent 70%),
+    linear-gradient(180deg, rgb(255 255 255 / 0.92) 0%, rgb(226 251 246 / 0.86) 100%);
+  border-color: var(--aero-border);
+  box-shadow: inset 0 1px 0 #ffffff, 0 14px 32px -18px rgb(6 95 70 / 0.2);
+}
+html[data-theme="aero"] #craft {
+  background:
+    radial-gradient(60% 50% at 85% 20%, rgb(56 189 248 / 0.24), transparent 70%),
+    linear-gradient(180deg, #dff8f2 0%, #d4f4f6 100%);
+}
+html[data-theme="aero"] #craft::before {
+  background: linear-gradient(to bottom, #dff8f2 0%, rgb(223 248 242 / 0.86) 46%, rgb(223 248 242 / 0) 100%);
+}
+html[data-theme="aero"] #craft::after {
+  background: linear-gradient(to bottom, rgb(228 248 244 / 0) 0%, #e4f8f4 100%);
+}
+html[data-theme="aero"] #experience,
+html[data-theme="aero"] #faq {
+  background:
+    radial-gradient(56% 42% at 84% 14%, rgb(56 189 248 / 0.22), transparent 68%),
+    radial-gradient(50% 42% at 14% 86%, rgb(74 222 128 / 0.2), transparent 68%),
+    #e6f8f4;
+}
+html[data-theme="aero"] #lab {
+  background:
+    radial-gradient(62% 48% at 16% 12%, rgb(52 211 153 / 0.24), transparent 68%),
+    radial-gradient(54% 46% at 86% 84%, rgb(56 189 248 / 0.24), transparent 68%),
+    linear-gradient(180deg, #dcf7ef 0%, #d8f4f8 100%);
+  border-top-color: rgb(16 185 129 / 0.2);
+  border-bottom-color: rgb(16 185 129 / 0.2);
+}
+html[data-theme="aero"] .exp-rack,
+html[data-theme="aero"] .lab-photo,
+html[data-theme="aero"] .lab-tools-frame,
+html[data-theme="aero"] .stack-icons-frame {
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.9) 0%, rgb(232 252 247 / 0.84) 100%);
+  border-color: rgb(16 185 129 / 0.26);
+  box-shadow: inset 0 1px 0 #ffffff, 0 10px 26px -14px rgb(6 95 70 / 0.18);
+}
+html[data-theme="aero"] .qmk-box {
+  background: linear-gradient(180deg, #072925 0%, #051b19 100%);
+  border-color: rgb(52 211 153 / 0.36);
+  box-shadow: inset 0 1px 0 rgb(167 243 208 / 0.22), 0 16px 36px -18px rgb(6 78 59 / 0.35);
+}
+html[data-theme="aero"] .qmk-tab[aria-selected="true"],
+html[data-theme="aero"] .qmk-key.is-down {
+  background: linear-gradient(180deg, #6ee7b7, #10b981);
+  color: #052e27;
+  border-color: #34d399;
+}
+html[data-theme="aero"] .footer.closing {
+  background:
+    radial-gradient(64% 52% at 50% 0%, rgb(56 189 248 / 0.2), transparent 70%),
+    linear-gradient(180deg, #e2f8f4 0%, #d4f2f2 100%);
+}
+html[data-theme="light"] .footer .socials img[src*="github"],
+html[data-theme="aero"] .footer .socials img[src*="github"] {
+  filter: none;
+}

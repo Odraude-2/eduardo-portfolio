@@ -1,0 +1,35 @@
+---
+interface Props {
+  kind: 'light' | 'dark' | 'aero';
+  dataThemeIcon?: 'light' | 'dark' | 'aero';
+}
+
+const { kind, dataThemeIcon } = Astro.props;
+---
+
+<svg
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  aria-hidden="true"
+  data-theme-icon={dataThemeIcon}
+>
+  {kind === 'light' && (
+    <>
+      <circle cx="8" cy="8" r="2.8" />
+      <path d="M8 1.8v1.4M8 12.8v1.4M1.8 8h1.4M12.8 8h1.4M3.6 3.6l1 1M11.4 11.4l1 1M12.4 3.6l-1 1M4.6 11.4l-1 1" />
+    </>
+  )}
+  {kind === 'dark' && (
+    <path d="M13.2 10.2A5.5 5.5 0 0 1 5.8 2.8a5.5 5.5 0 1 0 7.4 7.4Z" />
+  )}
+  {kind === 'aero' && (
+    <>
+      <path d="M13.2 2.8C8.4 2.8 4.4 5.2 3.2 10.4c-.3 1.2.4 2.4 1.6 2.6 5.2.8 8.4-3.4 8.4-10.2Z" />
+      <path d="M3.4 12.6 8.8 7.2" />
+    </>
+  )}
+</svg>

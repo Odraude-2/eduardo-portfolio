@@ -1,0 +1,140 @@
+---
+import type { PortfolioCopy } from '../data/portfolioContent';
+
+interface Props {
+  wb: PortfolioCopy['workbench'];
+}
+
+const { wb } = Astro.props;
+const firstSys = wb.systems[0];
+---
+
+<section class="section" id="workbench" aria-labelledby="workbench-h">
+  <div class="wrap">
+    <div class="grid grid--top">
+      <div class="span-6">
+        <h2 id="workbench-h">{wb.heading}</h2>
+      </div>
+      <div class="span-6 start-7 stack-3">
+        <p class="wb-lead wb-lead-text">{wb.lead}</p>
+        <p class="wb-link-wrap"><a class="link" href="#architecture">{wb.linkLabel}</a></p>
+      </div>
+    </div>
+
+    <div
+      class="ui app fill"
+      data-glow="edge-glow"
+      data-glow-params='{"radius":6,"width":1.6,"glow":26,"bloom":0.6,"segment":0.38,"speed":320,"wash":0.22,"fill":0}'
+      aria-label={wb.appAriaLabel}
+      data-ui-pause-host
+    >
+      <div class="wb-mob-tabs" role="tablist" aria-label={wb.winCrumbRoot}>
+        {wb.systems.map((sys, idx) => (
+          <button
+            class={idx === 0 ? 'wb-mob-tab is-selected' : 'wb-mob-tab'}
+            type="button"
+            role="tab"
+            aria-selected={idx === 0 ? 'true' : 'false'}
+            data-wb-tab={sys.id}
+          >
+            {sys.owner}
+          </button>
+        ))}
+      </div>
+
+      <div class="app__pane app__pane--list">
+        <div class="ui ui-panel ui-win" data-ui="window" data-ui-still>
+          <div class="ui-win__bar">
+            <span class="ui-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="ui-win__crumb">{wb.winCrumbRoot} <i>/</i> <b>{wb.winCrumbLeaf}</b></span>
+            <span class="ui-spacer"></span>
+            <span class="ui-win__search" aria-hidden="true">
+              <svg class="ui-icon" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5" /><path d="m10.5 10.5 3 3" /></svg>
+              <span class="ui-win__ph">{wb.winSearch}</span>
+              <span class="ui-kbd">/</span>
+            </span>
+          </div>
+          <div class="ui-win__body">
+            <div class="ui-win__side" aria-hidden="true">
+              {wb.sideItems.map((si) => (
+                <span class={si.active ? 'ui-win__nav is-on' : 'ui-win__nav'}>{si.label}{si.count && <em>{si.count}</em>}</span>
+              ))}
+              <span class="ui-win__label">{wb.sideViewsLabel}</span>
+              {wb.sideViews.map((sv) => (
+                <span class="ui-win__nav"><span class="ui-win__hash">#</span>{sv}</span>
+              ))}
+            </div>
+            <div class="ui-win__main">
+              <div class="ui-win__cols" aria-hidden="true">
+                <span>{wb.colSystem}</span>
+                <span>{wb.colScope}</span>
+                <span>{wb.colState}</span>
+                <span>{wb.colPlane}</span>
+              </div>
+              <ul class="ui-win__rows" role="listbox" aria-label={wb.winCrumbRoot}>
+                {wb.systems.map((sys, idx) => (
+                  <li
+                    class={idx === 0 ? 'ui-win__row is-selected' : 'ui-win__row'}
+                    data-wb-id={sys.id}
+                    role="option"
+                    aria-selected={idx === 0 ? 'true' : 'false'}
+                    tabindex="0"
+                  >
+                    <span class="ui-avatar" data-tone={sys.tone}>{sys.code}</span>
+                    <span class="ui-win__who">{sys.owner}</span>
+                    <span class="ui-win__sub">{sys.shortSub}</span>
+                    <span class={`ui-win__st ${sys.statusKind === 'done' ? 'is-done' : sys.statusKind === 'you' ? 'is-you' : ''}`}>{sys.status}</span>
+                    <span class="ui-win__age">0{idx + 1}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="app__pane app__pane--open" id="wb-open-pane">
+        <div class="ui ui-panel wb-detail">
+          <div class="wb-detail__head">
+            <div>
+              <p class="wb-detail__scope" id="wb-scope">{firstSys.scope}</p>
+              <h3 class="wb-detail__title" id="wb-title">{firstSys.title}</h3>
+            </div>
+            <span class="ui-chip ui-chip--plain" id="wb-status">{firstSys.status}</span>
+          </div>
+          <p class="wb-detail__summary" id="wb-summary">{firstSys.summary}</p>
+          <div class="wb-detail__grid">
+            <div>
+              <p class="wb-detail__label">{wb.detailArchLabel}</p>
+              <ul class="wb-detail__list" id="wb-arch">
+                {firstSys.architecture.map((line) => <li>{line}</li>)}
+              </ul>
+            </div>
+            <div class="wb-detail__thumb">
+              <img id="wb-model" src={firstSys.modelSrc} alt={firstSys.modelAlt} width="640" height="480" loading="lazy" decoding="async" />
+            </div>
+          </div>
+          <div>
+            <p class="wb-detail__label">{wb.detailOutcomeLabel}</p>
+            <ul class="wb-detail__list" id="wb-outcomes">
+              {firstSys.outcomes.map((line) => <li>{line}</li>)}
+            </ul>
+          </div>
+          <div>
+            <p class="wb-detail__label">{wb.detailToolsLabel}</p>
+            <div class="wb-detail__tools" id="wb-tools">
+              {firstSys.tools.map((tool) => (
+                <span class="wb-tool-chip">
+                  <span class="ic-tile">
+                    <img src={`/assets/icons/${tool.id}.svg`} alt="" width="18" height="18" loading="lazy" decoding="async" />
+                  </span>
+                  <span>{tool.label}</span>
+                </span>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

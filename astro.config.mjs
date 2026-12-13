@@ -1,13 +1,6 @@
 import { defineConfig } from 'astro/config';
-import react from '@astrojs/react';
-import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
-  integrations: [react()],
-  vite: {
-    plugins: [tailwindcss()],
-    optimizeDeps: {
-      include: ['three', 'gsap', 'motion', 'lucide-react'],
-    },
-  },
+  site: 'https://304400.xyz',
+  compressHTML: true,
 });
