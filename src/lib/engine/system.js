@@ -132,13 +132,13 @@ async function visuals() {
   const frags = [...document.querySelectorAll('[data-ui]')];
   if (!grounds.length && !frags.length && !glows.length) return;
 
-  const phone = window.matchMedia('(max-width: 639px)').matches || kindOther();
-  const moving = phone ? [] : grounds.filter(el => el.closest('.hero, .section--hero'));
+  const still = kindOther();
+  const moving = still ? [] : grounds.filter(el => el.closest('.hero, .section--hero'));
   const live = el => moving.includes(el);
 
   const fx = grounds.length || glows.length ? (await import('./fx.js')).default : null;
 
-  const loops = el => !phone && !!el.closest('[data-ui-loop], [data-ui-cycles]');
+  const loops = el => !still && !!el.closest('[data-ui-loop], [data-ui-cycles]');
   frags.forEach(el => { if (!loops(el)) el.setAttribute('data-ui-still', ''); });
 
   if (fx) lightGrounds();

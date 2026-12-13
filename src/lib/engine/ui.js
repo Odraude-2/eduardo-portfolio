@@ -90,10 +90,9 @@ export function plan(root = document) {
   if (!doc.querySelector || !doc.querySelector('[data-ui-loop]')) return;
   const kind = doc.querySelector('meta[name="site-kind"]');
   const other = (doc.documentElement && doc.documentElement.dataset.type === 'place') || (!!kind && kind.content.trim().toLowerCase() === 'other');
-  const phone = other || (typeof matchMedia === 'function' && matchMedia('(max-width: 639px)').matches);
   for (const el of root.querySelectorAll('[data-ui-load], [data-ui]')) {
-    if (el.parentElement && el.parentElement.closest('[data-ui-load]')) continue;   // inside a loaded one
-    if (phone || !el.closest(LOOPS)) el.setAttribute('data-ui-still', '');
+    if (el.parentElement && el.parentElement.closest('[data-ui-load]')) continue;
+    if (other || !el.closest(LOOPS)) el.setAttribute('data-ui-still', '');
   }
 }
 
@@ -612,10 +611,11 @@ async function liveOn(el, fx, st) {
   if (el.__fx && !el.__fx.baked) return;
   const gen = ++st.gen;
   unground(el);
-  const api = await mountAt(fx, el, groundSpec(el, fx, st.extra), 1).catch(e => { console.warn('ui: ground', e); return null; });
+  const dpr = Math.min(1.5, Math.max(1, (typeof devicePixelRatio === 'number' && devicePixelRatio) || 1));
+  const api = await mountAt(fx, el, groundSpec(el, fx, st.extra), dpr).catch(e => { console.warn('ui: ground', e); return null; });
   if (!api) return;
   if (gen !== st.gen || !st.near) { api.destroy(); return; }
-  api.pause();                    // no frame loop: it draws when shown, resized or set() by its fragment
+  if (!el.hasAttribute('data-fx-live')) api.pause();
   const set = api.set;
   api.set = next => { st.extra = { ...st.extra, ...next }; return set(next); };
 }

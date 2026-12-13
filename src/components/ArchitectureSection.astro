@@ -21,7 +21,7 @@ const hospitalDiagramJson = JSON.stringify(arch.hospitalDiagram);
           <h3>{arch.cards[0].title}</h3>
           <p>{arch.cards[0].body}</p>
           <div class="panel panel--dg">
-            <div class="dg" data-icon-base="/assets/icons" data-dg-still data-diagram>
+            <div class="dg" data-icon-base="/assets/icons" data-dg-phone="loop" data-diagram>
               <script is:inline type="application/json" set:html={dgxDiagramJson} />
             </div>
           </div>
@@ -33,6 +33,7 @@ const hospitalDiagramJson = JSON.stringify(arch.hospitalDiagram);
           <div
             class="panel panel--sky"
             data-fx="grid-pulse"
+            data-fx-live
             data-fx-seed="21"
             data-fx-palette='{"bg":"#e9eff8","surface":"#dce6f5","ink":"#1463c9","accent":"#0f766e"}'
             data-fx-params='{"cell":34,"lineOpacity":0.16,"pulses":7,"tail":3,"glow":0.75,"trace":0.75,"calm":0.2}'
@@ -111,7 +112,7 @@ const hospitalDiagramJson = JSON.stringify(arch.hospitalDiagram);
         <h3>{arch.cards[2].title}</h3>
         <p>{arch.cards[2].body}</p>
         <div class="panel panel--dg">
-          <div class="dg" data-icon-base="/assets/icons" data-dg-still data-diagram>
+          <div class="dg" data-icon-base="/assets/icons" data-dg-phone="loop" data-diagram>
             <script is:inline type="application/json" set:html={hospitalDiagramJson} />
           </div>
         </div>
@@ -123,12 +124,13 @@ const hospitalDiagramJson = JSON.stringify(arch.hospitalDiagram);
         <div
           class="panel panel--sky"
           data-fx="ascii-shade"
+          data-fx-live
           data-fx-seed="14"
           data-fx-palette='{"bg":"#e9eff8","surface":"#dce6f5","ink":"#1e293b","accent":"#1463c9"}'
           data-fx-params='{"cell":11,"source":0,"ramp":0,"scale":0.58,"fill":0.56,"accent":0.14,"calm":0.2}'
         >
           <div class="stage">
-            <div class="at-rise fit" style="--fit-max:420px;--ax:max(24px, 50% - 210px);--ay:84px;--ay-sm:14px" data-ui-still>
+            <div class="at-rise fit" style="--fit-max:420px;--ax:max(24px, 50% - 210px);--ay:84px;--ay-sm:14px" data-ui-loop>
               <div class="ui ui-panel ui-pipe" data-ui="pipeline-board">
                 <div class="ui-pipe__head">
                   <svg class="ui-icon ui-pipe__branch" viewBox="0 0 16 16" aria-hidden="true">
