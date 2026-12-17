@@ -140,6 +140,23 @@ function initWorkbench(): void {
       } catch {}
     });
   });
+
+  // Fallback scrollability fade hint when CSS scroll-driven animations are unsupported
+  const tabBar = document.querySelector<HTMLElement>('.wb-mob-tabs');
+  if (tabBar && !CSS.supports('animation-timeline', 'scroll()') && tabBar.firstElementChild && tabBar.lastElementChild) {
+    const first = tabBar.firstElementChild;
+    const last = tabBar.lastElementChild;
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const { target, intersectionRatio } of entries) {
+          tabBar.classList.toggle(target === first ? 'more-start' : 'more-end', intersectionRatio < 1);
+        }
+      },
+      { root: tabBar, threshold: 1, rootMargin: '1px' },
+    );
+    io.observe(first);
+    io.observe(last);
+  }
 }
 
 function initQmkKeyboard(): void {
@@ -282,6 +299,7 @@ function initThemeSwitcher(): void {
   if (!btns.length) return;
 
   const metaTheme = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+  const metaColorScheme = document.querySelector<HTMLMetaElement>('meta[name="color-scheme"]');
 
   function writePaletteAttrs(theme: ThemeId): HTMLElement | null {
     const pal = FX_PALETTES[theme];
@@ -313,12 +331,14 @@ function initThemeSwitcher(): void {
 
   function applyTheme(raw: string | undefined, persist: boolean, repaintFx: boolean): void {
     const next: ThemeId = raw === 'dark' || raw === 'aero' || raw === 'light' ? raw : 'light';
+    const scheme = next === 'dark' ? 'dark' : 'light';
     document.documentElement.dataset.theme = next;
-    document.documentElement.dataset.tone = next === 'dark' ? 'dark' : 'light';
+    document.documentElement.dataset.tone = scheme;
     document.querySelectorAll<HTMLElement>('.dg').forEach((d) => {
-      d.dataset.ground = next === 'dark' ? 'dark' : 'light';
+      d.dataset.ground = scheme;
     });
     metaTheme?.setAttribute('content', FX_PALETTES[next].meta);
+    metaColorScheme?.setAttribute('content', scheme);
     btns.forEach((b) => b.setAttribute('aria-checked', String(b.dataset.themeBtn === next)));
 
     if (persist) {
@@ -344,6 +364,12 @@ function initThemeSwitcher(): void {
     const cur = (document.documentElement.dataset.theme as ThemeId | undefined) ?? 'light';
     const next = THEME_ORDER[(THEME_ORDER.indexOf(cur) + 1) % THEME_ORDER.length];
     applyTheme(next, true, true);
+  });
+
+  window.addEventListener('storage', (e) => {
+    if (e.key === 'eduardo-theme' && e.newValue) {
+      applyTheme(e.newValue, false, true);
+    }
   });
 }
 

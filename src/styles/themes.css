@@ -23,6 +23,15 @@
   --display-tracking: -0.035em;
   --display-tracking-xl: -0.045em;
   --body-ink: #d4dce8;
+  color-scheme: light dark;
+}
+
+:root:has(> head > meta[name="color-scheme"][content="dark"]) {
+  color-scheme: dark;
+}
+
+:root:has(> head > meta[name="color-scheme"][content="light"]) {
+  color-scheme: light;
 }
 
 html[data-ground="sky"] {

@@ -1660,7 +1660,7 @@ async function auto(root = document, opts = {}) {
     try {
       if (inline) spec = JSON.parse(inline.textContent);
       else if (v.startsWith('{')) spec = JSON.parse(v);
-      else if (v) { const all = await presets(opts.presets); spec = all[v] && JSON.parse(JSON.stringify(all[v])); }
+      else if (v) { const all = await presets(opts.presets); spec = all[v] && structuredClone(all[v]); }
     } catch (err) {
       // usually a label with an apostrophe inside data-diagram='{...}', which ends the attribute there
       console.error(`diagram.js: the spec on this element is not valid JSON (${err.message}). A label with ' or " in it: put the spec in a <script type="application/json"> inside the .dg instead of data-diagram='{...}'.`, el);

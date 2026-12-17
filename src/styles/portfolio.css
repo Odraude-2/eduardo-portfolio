@@ -463,6 +463,7 @@
   display: grid;
   gap: 10px;
   align-content: start;
+  contain: layout style paint;
 }
 .qmk-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
 .qmk-head h3 { margin: 0; font-size: 18px; font-weight: 500; color: #e9edf3; }
@@ -698,6 +699,26 @@ html[data-theme="aero"] .theme-mob-btn [data-theme-icon="aero"] {
   .app > .app__pane + .app__pane { border-left: 0; border-top: 1px solid var(--u-line); }
 }
 
+@property --wb-fade-start {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --wb-fade-end {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@keyframes wb-reveal-fade-start {
+  to { --wb-fade-start: var(--wb-fade-size); }
+}
+
+@keyframes wb-hide-fade-end {
+  from { --wb-fade-end: var(--wb-fade-size); }
+}
+
 @media (max-width: 639px) {
   .nav__bar { gap: 8px; }
   .nav:not(.is-open) .nav__actions .btn { padding-inline: 12px; font-size: 14px; }
@@ -730,9 +751,25 @@ html[data-theme="aero"] .theme-mob-btn [data-theme-icon="aero"] {
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
     padding: 12px 14px;
+    scroll-padding-inline: 2.5rem;
     border-bottom: 1px solid var(--u-line);
     background: color-mix(in oklab, var(--u-bg) 92%, var(--u-ink) 4%);
+    --wb-fade-size: 2.5rem;
+    mask:
+      linear-gradient(black, black) no-clip subtract,
+      linear-gradient(to right, black, transparent) 0 0 / var(--wb-fade-start) 100% no-repeat no-clip,
+      linear-gradient(to right, transparent, black) 100% 0 / var(--wb-fade-end) 100% no-repeat no-clip;
+    transition: --wb-fade-start 0.2s, --wb-fade-end 0.2s;
   }
+  @supports (animation-timeline: scroll()) {
+    .wb-mob-tabs {
+      animation: wb-reveal-fade-start linear both, wb-hide-fade-end linear both;
+      animation-timeline: scroll(self inline);
+      animation-range: 0 var(--wb-fade-size), calc(100% - var(--wb-fade-size)) 100%;
+    }
+  }
+  .wb-mob-tabs.more-start { --wb-fade-start: var(--wb-fade-size); }
+  .wb-mob-tabs.more-end { --wb-fade-end: var(--wb-fade-size); }
   .wb-mob-tabs::-webkit-scrollbar { display: none; }
   .wb-mob-tab {
     flex: none;

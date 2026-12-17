@@ -59,8 +59,9 @@ export function mount(el) {
   return el.__momentP;
 }
 
-let docP = null, resolveReady;
-export const ready = new Promise(r => { resolveReady = r; });
+let docP = null;
+const { promise: ready, resolve: resolveReady } = Promise.withResolvers();
+export { ready };
 
 export function mountAll(root = document) {
   if (root === document && docP) return docP;
