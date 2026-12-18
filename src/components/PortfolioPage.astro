@@ -46,8 +46,22 @@ const workbenchPayload = JSON.stringify(c.workbench.systems);
   <link rel="preload" href="/fonts/geist-mono-latin.woff2" as="font" type="font/woff2" crossorigin />
   <script is:inline>
     (function () {
-      var d = document.documentElement, saved = null;
-      try { saved = localStorage.getItem('eduardo-theme'); } catch (e) {}
+      var d = document.documentElement, saved = null, savedLang = null;
+      try {
+        saved = localStorage.getItem('eduardo-theme');
+        savedLang = localStorage.getItem('eduardo-lang');
+      } catch (e) {}
+      if (location.pathname === '/' && !savedLang) {
+        var langs = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ''];
+        for (var i = 0; i < langs.length; i++) {
+          var code = (langs[i] || '').toLowerCase();
+          if (code === 'es' || code.indexOf('es-') === 0) {
+            location.replace('/es/' + location.search + location.hash);
+            return;
+          }
+          if (code === 'en' || code.indexOf('en-') === 0) break;
+        }
+      }
       var t = saved === 'light' || saved === 'aero' || saved === 'dark' ? saved : 'light';
       d.dataset.theme = t;
       d.dataset.tone = t === 'dark' ? 'dark' : 'light';

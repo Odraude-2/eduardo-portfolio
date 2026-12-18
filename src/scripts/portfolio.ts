@@ -373,6 +373,19 @@ function initThemeSwitcher(): void {
   });
 }
 
+function initLangSwitcher(): void {
+  document.querySelectorAll<HTMLAnchorElement>('[data-lang-switch]').forEach((link) => {
+    link.addEventListener('click', () => {
+      const target = link.dataset.langSwitch;
+      if (target === 'en' || target === 'es') {
+        try {
+          localStorage.setItem('eduardo-lang', target);
+        } catch {}
+      }
+    });
+  });
+}
+
 function initCloudflareAnalytics(): void {
   if (location.hostname !== '304400.xyz' && location.hostname !== 'www.304400.xyz') return;
   const s = document.createElement('script');
@@ -386,6 +399,7 @@ function boot(): void {
   initWorkbench();
   initQmkKeyboard();
   initThemeSwitcher();
+  initLangSwitcher();
   initSystem();
   dg.auto(document);
   initCloudflareAnalytics();

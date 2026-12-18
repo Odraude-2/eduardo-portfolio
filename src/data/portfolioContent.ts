@@ -149,7 +149,7 @@ export interface PortfolioCopy {
     closeLead: string;
     primaryCta: string;
     lede: string;
-    cols: { heading: string; links: { label: string; href: string; external?: boolean }[] }[];
+    cols: { heading: string; links: { label: string; href: string; external?: boolean; switchLang?: PageLang }[] }[];
     legalCvLabel: string;
     credits: string;
   };
@@ -1146,7 +1146,7 @@ export function getPortfolioCopy(lang: PageLang): PortfolioCopy {
           heading: en ? 'Résumé' : 'Currículum',
           links: [
             { label: en ? 'Printable CV' : 'CV imprimible', href: cvHref },
-            { label: en ? 'Versión en español' : 'English version', href: otherLangHref },
+            { label: en ? 'Versión en español' : 'English version', href: otherLangHref, switchLang: en ? 'es' : 'en' },
           ],
         },
         {

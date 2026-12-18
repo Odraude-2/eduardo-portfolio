@@ -86,7 +86,7 @@ const themes = [
           </button>
         ))}
       </div>
-      <a class="nav__link" href={c.otherLangHref}>{c.otherLangLabel}</a>
+      <a class="nav__link" href={c.otherLangHref} data-lang-switch={c.lang === 'en' ? 'es' : 'en'}>{c.otherLangLabel}</a>
       <a class="btn btn--primary" href={c.cvHref}>{c.nav.primaryCta}<IconArrow /></a>
     </div>
     <button

@@ -37,7 +37,7 @@ const { footer, cvHref } = Astro.props;
                   {lk.external ? (
                     <a href={lk.href} target="_blank" rel="noreferrer">{lk.label}</a>
                   ) : (
-                    <a href={lk.href}>{lk.label}</a>
+                    <a href={lk.href} data-lang-switch={lk.switchLang}>{lk.label}</a>
                   )}
                 </li>
               ))}

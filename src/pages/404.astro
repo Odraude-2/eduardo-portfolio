@@ -53,10 +53,17 @@ import '../styles/fonts.css';
     <h1>Page not found</h1>
     <p>The page you requested does not exist or has moved. Return to the portfolio in English or Spanish.</p>
     <div class="links">
-      <a class="primary" href="/">Portfolio (EN)</a>
-      <a href="/es/">Portafolio (ES)</a>
+      <a class="primary" href="/" data-lang-switch="en">Portfolio (EN)</a>
+      <a href="/es/" data-lang-switch="es">Portafolio (ES)</a>
       <a href="/cv/">Printable CV</a>
     </div>
   </main>
+  <script is:inline>
+    document.querySelectorAll('[data-lang-switch]').forEach(function (a) {
+      a.addEventListener('click', function () {
+        try { localStorage.setItem('eduardo-lang', a.getAttribute('data-lang-switch')); } catch (e) {}
+      });
+    });
+  </script>
 </body>
 </html>
